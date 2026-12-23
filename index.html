@@ -3,382 +3,1085 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | LA MER สงขลา</title>
+  <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Kanit', sans-serif;
-      background-color: #09090b;
-      color: #ffffff;
+      font-family: 'Anuphan', sans-serif;
+      background-color: #050507;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .spotlight-bg {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(249, 115, 22, 0.28), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(234, 179, 8, 0.16), transparent 40%),
+        #050507;
     }
     .glass {
-      background: rgba(24, 24, 27, 0.78);
-      backdrop-filter: blur(12px);
+      background: rgba(18, 18, 22, 0.84);
+      backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .glow-orange {
-      box-shadow: 0 0 40px -10px rgba(249, 115, 22, 0.45);
+    .btn-gold {
+      background: linear-gradient(135deg, #f97316 0%, #f59e0b 55%, #eab308 100%);
+      color: #09090b;
+      box-shadow: 0 10px 30px -8px rgba(249, 115, 22, 0.6);
     }
-    .table-btn {
-      transition: all 0.18s ease;
+    .btn-gold:hover { filter: brightness(1.08); }
+    .hidden-view { display: none !important; }
+    .floor-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        #0c0c10;
+      background-size: 28px 28px;
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      border-radius: 1.25rem;
+      overflow: hidden;
     }
-    .table-btn:active {
-      transform: scale(0.95);
+    .floor-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
+    .floor-item.draggable { cursor: grab; }
+    .floor-item.draggable:active { cursor: grabbing; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="spotlight-bg min-h-screen flex flex-col">
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-extrabold text-zinc-950 text-sm shadow-lg shadow-orange-500/20">
-          MM
-        </div>
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/75 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl btn-gold flex items-center justify-center font-bold text-sm">MM</div>
         <div class="leading-tight">
-          <div class="font-bold text-base tracking-wide">
-            <span class="text-orange-500">MICE</span>MAKERS
-          </div>
-          <div class="text-[11px] text-zinc-400">คืนนี้มีหรอย CONCERT</div>
+          <div class="font-bold tracking-wide text-sm sm:text-base"><span class="text-orange-500">MICE</span>MAKERS</div>
+          <div id="navSubtitle" class="text-[11px] text-zinc-400">คืนนี้มีหรอย CONCERT</div>
         </div>
-      </div>
+      </button>
 
-      <div class="flex items-center gap-2">
-        <a href="#booking-section" class="bg-orange-500 hover:bg-orange-400 text-zinc-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition">
-          จองโต๊ะ VIP
-        </a>
-      </div>
+      <nav class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <button onclick="navigate('home')" class="text-zinc-300 hover:text-white px-2 py-1.5">หน้าแรก</button>
+        <button id="navBuyBtn" onclick="startBooking()" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
+        <button onclick="navigate('admin-login')" class="border border-white/15 hover:border-orange-500/60 text-zinc-300 hover:text-orange-400 px-3 py-2 rounded-xl">/admin</button>
+      </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-10">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
 
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-zinc-900 via-zinc-950 to-orange-950/40 p-6 sm:p-10 glow-orange">
-      <div class="absolute -top-24 -right-24 w-72 h-72 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-red-600/15 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="relative z-10 max-w-2xl space-y-4">
-        <div class="inline-flex items-center gap-2 bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-medium px-3.5 py-1.5 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
-          เปิดจองโต๊ะแล้ววันนี้ • ที่นั่งมีจำนวนจำกัด
+    <!-- ==================== HOMEPAGE ==================== -->
+    <section id="view-home" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[75vh]">
+      <div class="lg:col-span-6 space-y-5 order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold tracking-widest text-amber-300">
+          MICEMAKERS PRESENTS
         </div>
 
-        <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight tracking-tight">
-          คืนนี้มีหรอย<br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-red-500">
-            CONCERT
-          </span>
+        <h1 id="heroTitle" class="text-4xl sm:text-6xl font-bold leading-[1.08] tracking-tight">
+          คืนนี้มีหรอย <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300">CONCERT</span>
         </h1>
 
-        <p class="text-zinc-300 text-base sm:text-lg">
-          มันส์เต็มระบบกับศิลปิน <strong class="text-white font-semibold">วงทัพห้า</strong> พร้อมบรรยากาศสุดพิเศษริมทะเล
+        <p id="heroSubtitle" class="text-zinc-300 text-base sm:text-lg">
+          เตรียมพบกับค่ำคืนแห่งเสียงเพลงและความสนุกแบบจัดเต็ม
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div class="glass rounded-2xl p-3.5">
-            <div class="text-xs text-zinc-400">วันที่จัดงาน</div>
-            <div class="font-semibold text-sm sm:text-base mt-0.5">27 ก.พ. 2570</div>
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-2 border-l-4 border-l-orange-500">
+          <div class="text-xs tracking-[0.2em] text-amber-400 font-semibold">SPECIAL ARTIST</div>
+          <div id="heroArtist" class="text-2xl sm:text-3xl font-bold text-white">วงทัพห้า</div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-300 pt-1">
+            <span>📅 <strong id="heroDate" class="text-white">27 FEBRUARY 2570</strong></span>
+            <span>📍 <strong id="heroVenue" class="text-white">LA MER SONGKHLA</strong></span>
           </div>
-          <div class="glass rounded-2xl p-3.5">
-            <div class="text-xs text-zinc-400">สถานที่</div>
-            <div class="font-semibold text-sm sm:text-base mt-0.5">LA MER, สงขลา</div>
-          </div>
-          <div class="glass rounded-2xl p-3.5 border-orange-500/30">
-            <div class="text-xs text-orange-400">ราคาโต๊ะ VIP</div>
-            <div class="font-bold text-sm sm:text-base mt-0.5 text-orange-400">500 บาท / โต๊ะ</div>
+        </div>
+
+        <p id="heroPromo" class="text-amber-200/90 text-sm sm:text-base italic">
+          “เตรียมตัวให้พร้อม แล้วมาสนุกไปด้วยกันในค่ำคืนที่เต็มไปด้วยเสียงเพลงและความมันส์”
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startBooking()" class="btn-gold rounded-2xl px-8 py-4 font-bold flex flex-col items-center justify-center transition">
+            <span id="heroBtnMain" class="text-lg tracking-wider">BUY TICKET</span>
+            <span id="heroBtnSub" class="text-xs font-semibold opacity-90">ซื้อบัตรเลย</span>
+          </button>
+          <a href="https://maps.app.goo.gl/LHD4ErVF6532AbRi6g?g_st=ic" target="_blank" rel="noopener"
+            class="glass hover:border-orange-500/50 rounded-2xl px-6 py-4 flex items-center justify-center gap-2 text-sm font-semibold text-zinc-200 transition">
+            📍 แผนที่สถานที่จัดงาน
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+        <div class="relative w-full max-w-lg rounded-[2rem] p-[2px] bg-gradient-to-br from-orange-500 via-amber-400 to-transparent shadow-[0_0_60px_-15px_rgba(249,115,22,0.55)]">
+          <div class="rounded-[1.9rem] overflow-hidden bg-zinc-950 relative min-h-[340px] flex items-center justify-center">
+            <img
+              id="artistImg"
+              src="https://postimg.cc/xkjfJPVS"
+              alt="วงทัพห้า - คืนนี้มีหรอย CONCERT"
+              class="w-full h-auto max-h-[540px] object-cover object-top"
+              onerror="handleMediaError('artistImg', 'artistFallback')"
+            />
+            <div id="artistFallback" class="hidden p-6 text-center space-y-2 text-xs text-amber-200">
+              <div class="font-bold text-sm text-orange-400">ไม่สามารถโหลดภาพศิลปินจากลิงก์ที่กำหนดได้โดยตรง</div>
+              <p class="text-zinc-400">ลิงก์ postimg.cc มักไม่ส่งไฟล์ภาพตรงในแท็กรูปภาพ กรุณาเปลี่ยนเป็น Direct Link ในหน้า /admin</p>
+              <a id="artistLink" href="https://postimg.cc/xkjfJPVS" target="_blank" rel="noopener" class="inline-block underline text-amber-300">เปิดลิงก์รูปศิลปินวงทัพห้า</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Rules / Notice -->
-    <section class="glass rounded-2xl p-5 border-l-4 border-l-orange-500">
-      <h2 class="font-semibold text-orange-400 text-sm sm:text-base mb-2">📌 เงื่อนไขการจองโต๊ะ</h2>
-      <ul class="text-xs sm:text-sm text-zinc-300 space-y-1.5 list-disc list-inside">
-        <li>ราคาค่าจองโต๊ะ VIP โต๊ะละ <strong>500 บาท</strong> (เลือกได้มากกว่า 1 โต๊ะ)</li>
-        <li>กรุณาโอนเงินและแนบสลิปภายใน 15 นาทีหลังกรอกข้อมูล เพื่อยืนยันสิทธิ์โต๊ะ</li>
-        <li>สำหรับโต๊ะที่จองไว้แล้ว กรุณามาถึงก่อนเวลา <strong>20:00 น.</strong> เพื่อแสดงหลักฐานการจอง</li>
-        <li>หากมีการเปลี่ยนแปลงหรือต้องการความช่วยเหลือ สามารถติดต่อทีมงานได้ทันทีด้านล่าง</li>
-      </ul>
-    </section>
-
-    <!-- Booking Area -->
-    <div id="booking-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-24">
-
-      <!-- Left: Table Selection -->
-      <section class="lg:col-span-7 glass rounded-3xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold">1. เลือกตำแหน่งโต๊ะ VIP</h2>
-            <p class="text-xs text-zinc-400">แตะที่หมายเลขโต๊ะเพื่อเลือก หรือแตะซ้ำเพื่อยกเลิก</p>
-          </div>
-          <div class="flex items-center gap-3 text-xs text-zinc-300">
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-800 border border-zinc-600 inline-block"></span> ว่าง</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500 inline-block"></span> เลือกอยู่</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-950 border border-zinc-800 inline-block"></span> เต็ม</span>
-          </div>
-        </div>
-
-        <!-- Stage -->
-        <div class="rounded-2xl bg-gradient-to-r from-orange-600/20 via-orange-500/30 to-orange-600/20 border border-orange-500/50 py-3 text-center">
-          <div class="text-xs text-orange-300 tracking-[0.25em] font-semibold">MAIN STAGE</div>
-          <div class="text-sm font-bold text-white">เวทีหลัก — วงทัพห้า</div>
-        </div>
-
-        <!-- Tables Grid -->
-        <div class="space-y-3">
-          <div class="text-xs text-zinc-400 flex justify-between">
-            <span>โซนหน้าเวที (Front Row)</span>
-            <span class="text-orange-400">โต๊ะละ 500 บาท</span>
-          </div>
-          <div id="tableGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
-        </div>
-
-        <!-- Selection Summary -->
-        <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-4">
-          <div class="text-sm">
-            <div class="text-zinc-400 text-xs">โต๊ะที่เลือก</div>
-            <div id="selectedList" class="text-orange-400 font-semibold">ยังไม่ได้เลือกโต๊ะ</div>
-          </div>
-          <div class="text-right">
-            <div class="text-zinc-400 text-xs">ยอดชำระทั้งหมด</div>
-            <div class="text-xl font-extrabold text-white">
-              <span id="totalPrice" class="text-orange-500">0</span> <span class="text-xs font-normal text-zinc-400">บาท</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right: Payment & Form -->
-      <section class="lg:col-span-5 glass rounded-3xl p-5 sm:p-6 space-y-5">
+    <!-- ==================== STEP 1: TICKET ==================== -->
+    <section id="view-ticket" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-xl font-bold">2. ชำระเงิน & กรอกข้อมูล</h2>
-          <p class="text-xs text-zinc-400">โอนเงินตามยอดรวม แล้วกรอกข้อมูลด้านล่าง</p>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 1 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ซื้อบัตรคอนเสิร์ต</h2>
         </div>
+        <button onclick="navigate('home')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับหน้าแรก</button>
+      </div>
 
-        <!-- Bank Info -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-orange-400 font-semibold">ช่องทางโอนเงิน</span>
-            <span class="text-[11px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full">พร้อมเพย์ / ธนาคาร</span>
-          </div>
-          <div class="text-sm text-zinc-200">
-            <div><span class="text-zinc-400">ธนาคาร:</span> กสิกรไทย (หรือแก้ไขเป็นบัญชีจริง)</div>
-            <div class="flex items-center justify-between mt-1">
-              <span><span class="text-zinc-400">เลขบัญชี:</span> <strong id="bankAcc" class="tracking-wider text-white">XXX-X-XXXXX-X</strong></span>
-              <button type="button" onclick="copyBank()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-orange-400 px-2.5 py-1 rounded-lg transition">
-                คัดลอก
-              </button>
+      <div class="glass rounded-3xl p-5 sm:p-7 space-y-6">
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-zinc-200">เลือกจำนวนบัตร</label>
+          <div class="flex items-center justify-between bg-zinc-950 border border-white/10 rounded-2xl p-4">
+            <button type="button" onclick="changeTicketQty(-1)" class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xl font-bold">−</button>
+            <div class="text-center">
+              <div id="ticketQtyDisplay" class="text-3xl font-bold text-amber-400">1</div>
+              <div class="text-xs text-zinc-400">ใบ</div>
             </div>
-            <div class="mt-0.5"><span class="text-zinc-400">ชื่อบัญชี:</span> ทีมงาน MICEMAKERS</div>
-          </div>
-        </div>
-
-        <!-- Form -->
-        <form id="bookingForm" class="space-y-3.5">
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">ชื่อ - นามสกุล *</label>
-            <input id="custName" type="text" required placeholder="เช่น กิตติพงศ์ ใจดี"
-              class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500" />
+            <button type="button" onclick="changeTicketQty(1)" class="w-11 h-11 rounded-xl btn-gold text-xl font-bold">+</button>
           </div>
 
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">เบอร์โทรศัพท์ *</label>
-            <input id="custPhone" type="tel" required placeholder="08X-XXX-XXXX"
-              class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500" />
-          </div>
-
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">อีเมล *</label>
-            <input id="custEmail" type="email" required placeholder="you@email.com"
-              class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500" />
-          </div>
-
-          <div>
-            <label class="block text-xs text-zinc-300 mb-1">แนบสลิปโอนเงิน *</label>
-            <input id="slipFile" type="file" accept="image/*" required
-              class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-500 file:text-zinc-950 file:font-semibold hover:file:bg-orange-400 cursor-pointer" />
-            <div id="slipPreviewWrap" class="hidden mt-2">
-              <img id="slipPreview" src="" alt="ตัวอย่างสลิป" class="max-h-40 rounded-xl border border-zinc-700 mx-auto" />
+          <div class="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 text-sm space-y-1">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">รูปแบบราคา</span>
+              <span id="ticketBreakdown" class="text-amber-300 font-medium text-right">บัตรเดี่ยว 1 × 159 บาท</span>
+            </div>
+            <div class="flex justify-between text-base font-bold pt-1 border-t border-white/10">
+              <span>รวมค่าบัตร</span>
+              <span id="ticketTotalDisplay" class="text-orange-400">159 บาท</span>
             </div>
           </div>
-
-          <button type="submit"
-            class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-400 hover:to-red-400 text-zinc-950 font-bold py-3 rounded-xl transition shadow-lg shadow-orange-500/20 cursor-pointer mt-2">
-            ยืนยันการจองโต๊ะ
-          </button>
-        </form>
-      </section>
-    </div>
-
-    <!-- Ticket / Result Modal -->
-    <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-md bg-zinc-900 border border-orange-500/40 rounded-3xl p-6 space-y-5 shadow-2xl">
-        <div class="text-center space-y-1">
-          <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-2xl mx-auto">
-            ✓
-          </div>
-          <h3 class="text-xl font-bold text-white">บันทึกคำขอจองเรียบร้อย!</h3>
-          <p class="text-xs text-zinc-400">กรุณาแคปหน้าจอนี้เก็บไว้เป็นหลักฐาน</p>
+          <p class="text-[11px] text-zinc-400">
+            * บัตรเดี่ยว 159 บาท/คน | แพ็กเกจ 4 ใบ 599 บาท (สูงสุด 1 แพ็กเกจต่อรายการจอง เกิน 4 ใบคิดเพิ่มใบละ 159 บาท)
+          </p>
         </div>
 
-        <div class="bg-zinc-950 border border-dashed border-orange-500/40 rounded-2xl p-4 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-zinc-400">รหัสการจอง</span>
-            <strong id="tCode" class="text-orange-400 font-mono"></strong>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">ชื่อ-นามสกุล *</label>
+            <input id="custName" type="text" placeholder="กรอกชื่อและนามสกุล"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
           </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">งาน</span>
-            <strong class="text-white">คืนนี้มีหรอย CONCERT</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">ผู้จอง</span>
-            <strong id="tName" class="text-white"></strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">เบอร์โทร</span>
-            <strong id="tPhone" class="text-white"></strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">โต๊ะที่จอง</span>
-            <strong id="tTables" class="text-orange-400"></strong>
-          </div>
-          <div class="flex justify-between border-t border-zinc-800 pt-2">
-            <span class="text-zinc-400">ยอดชำระรวม</span>
-            <strong id="tTotal" class="text-emerald-400"></strong>
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">เบอร์โทรศัพท์ *</label>
+            <input id="custPhone" type="tel" placeholder="เช่น 0812345678"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
           </div>
         </div>
 
-        <button type="button" onclick="closeModal()"
-          class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-2.5 rounded-xl transition cursor-pointer">
-          ปิดหน้าต่าง
+        <div class="bg-zinc-950/90 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-semibold text-amber-400">เงื่อนไขการซื้อบัตร</div>
+          <ol class="text-xs text-zinc-300 space-y-1 list-decimal list-inside">
+            <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
+            <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
+            <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
+            <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
+            <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
+          </ol>
+          <label class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-white">
+            <input id="acceptTicketTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรทั้งหมดด้วยตนเอง</span>
+          </label>
+        </div>
+
+        <button onclick="proceedToVipChoice()" class="w-full btn-gold rounded-2xl py-4 font-bold text-base">
+          ดำเนินการต่อ →
         </button>
       </div>
+    </section>
+
+    <!-- ==================== STEP 2: VIP CHOICE ==================== -->
+    <section id="view-vip-choice" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ตัวเลือกจองโต๊ะ VIP</h2>
+        </div>
+        <button onclick="navigate('ticket')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← แก้ไขจำนวนบัตร</button>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8 space-y-6 text-center">
+        <div class="inline-block bg-orange-500/15 border border-orange-500/40 text-amber-300 text-xs font-mono px-3 py-1 rounded-full">
+          Booking ID: <span id="vipChoiceBookingId"></span>
+        </div>
+
+        <h3 class="text-2xl sm:text-3xl font-bold leading-snug">
+          ต้องการจองโต๊ะ VIP ใกล้ชิดศิลปินหรือไม่?
+        </h3>
+        <p class="text-amber-400 font-semibold text-lg">ค่าจองโต๊ะ VIP 500 บาท / โต๊ะ</p>
+
+        <div class="bg-red-950/50 border border-red-500/40 rounded-2xl p-4 text-left text-xs text-red-200 space-y-1">
+          <div class="font-bold text-red-300 text-sm">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+          <div>• ต้องมาใช้โต๊ะก่อน 20.00 น. ไม่มีการขยายเวลาหรือสงวนสิทธิ์หลัง 20.00 น.</div>
+          <div>• ค่าจองโต๊ะ VIP 500 บาท ไม่คืนเงินทุกกรณี</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button onclick="openVipMap()" class="btn-gold rounded-2xl py-4 px-5 font-bold text-base">
+            จองโต๊ะ VIP – 500 บาท
+          </button>
+          <button onclick="skipVip()" class="bg-zinc-900 hover:bg-zinc-800 border border-white/15 rounded-2xl py-4 px-5 font-semibold text-zinc-200 text-base">
+            ข้าม ไม่ต้องการจองโต๊ะ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIP FLOOR PLAN ==================== -->
+    <section id="view-vip-map" class="hidden-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3 — เลือกโต๊ะ VIP</p>
+          <h2 class="text-2xl font-bold">ผังโต๊ะดิจิทัล (เผยแพร่ล่าสุด)</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="skipVip()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-white/15 px-3 py-2 rounded-xl text-zinc-200">ข้าม ไม่ต้องการจองโต๊ะ</button>
+          <button onclick="navigate('vip-choice')" class="text-xs border border-white/10 px-3 py-2 rounded-xl text-zinc-400">← ย้อนกลับ</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> AVAILABLE</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> PENDING</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 inline-block"></span> CONFIRMED</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-700 inline-block"></span> CLOSED</span>
+          </div>
+          <span class="text-amber-300">แตะโต๊ะสีเขียวที่ว่างเพื่อเลือก</span>
+        </div>
+
+        <div id="customerFloorCanvas" class="floor-canvas"></div>
+
+        <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="text-xs text-zinc-400">โต๊ะ VIP ที่เลือก</div>
+              <div id="selectedTableLabel" class="text-lg font-bold text-amber-400">ยังไม่ได้เลือกโต๊ะ</div>
+            </div>
+            <div class="text-sm text-zinc-300">ค่าจองโต๊ะ: <strong class="text-white">500 บาท</strong></div>
+          </div>
+
+          <div class="bg-red-950/50 border border-red-500/40 rounded-xl p-3 text-xs text-red-200 space-y-1">
+            <div class="font-bold text-red-300">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+            <label class="flex items-start gap-2 pt-1 cursor-pointer text-white">
+              <input id="acceptVipTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+              <span>ยอมรับเงื่อนไขการจอง VIP (ต้องมาก่อน 20.00 น. และไม่คืนเงิน 500 บาททุกกรณี)</span>
+            </label>
+          </div>
+
+          <button onclick="confirmVipTable()" class="w-full btn-gold rounded-2xl py-3.5 font-bold">
+            ยืนยันโต๊ะ VIP และไปหน้าชำระเงิน →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: PAYMENT & SLIP ==================== -->
+    <section id="view-payment" class="hidden-view max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 3 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ชำระเงิน & อัปโหลดสลิป</h2>
+        </div>
+        <button onclick="navigate('vip-choice')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับไปตรวจสอบรายการ</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-400">Booking ID</span>
+            <div class="flex items-center gap-2">
+              <strong id="payBookingId" class="font-mono text-amber-400 text-sm"></strong>
+              <button onclick="copyText(document.getElementById('payBookingId').textContent)" class="text-[11px] bg-zinc-800 px-2 py-0.5 rounded">คัดลอก</button>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-zinc-400">ชื่อลูกค้า</span><span id="payName" class="font-medium"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">จำนวนบัตร</span><span id="payQty"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">รายการ VIP</span><span id="payVipStatus"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">หมายเลขโต๊ะ</span><span id="payTableNum"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ราคาบัตร</span><span id="payTicketAmt"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ค่าจองโต๊ะ VIP</span><span id="payVipAmt"></span></div>
+            <div class="flex justify-between text-lg font-bold border-t border-white/10 pt-2">
+              <span>ยอดชำระรวม</span>
+              <span id="payGrandTotal" class="text-orange-400"></span>
+            </div>
+          </div>
+
+          <div id="bankDetailsBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3.5 text-xs space-y-1 text-zinc-300"></div>
+
+          <div class="bg-white rounded-2xl p-3 text-center space-y-2">
+            <img
+              id="qrPayImg"
+              src="https://postimg.cc/qz6yR2hH"
+              alt="QR Code ชำระเงิน"
+              class="max-h-72 mx-auto rounded-xl object-contain"
+              onerror="handleMediaError('qrPayImg', 'qrPayFallback')"
+            />
+            <div id="qrPayFallback" class="hidden text-xs text-zinc-700 py-2 space-y-1">
+              <div>ไม่สามารถแสดง QR Code โดยตรงจากลิงก์ที่กำหนดได้</div>
+              <a id="qrPayLink" href="https://postimg.cc/qz6yR2hH" target="_blank" rel="noopener" class="underline text-orange-600 font-semibold">เปิดดู QR Code ชำระเงิน</a>
+            </div>
+            <div class="text-xs font-semibold text-zinc-800">สแกน QR Code เพื่อชำระเงินตามยอดรวมด้านบน</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-bold">แนบหลักฐานการโอนเงิน</h3>
+          <p class="text-xs text-zinc-400">รองรับ JPG, JPEG, PNG (สูงสุด 5 MB)</p>
+
+          <input id="slipInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handleSlipPreview()"
+            class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-3 text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-orange-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+
+          <div id="slipPreviewBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3 text-center">
+            <img id="slipPreviewImg" src="" alt="ตัวอย่างสลิป" class="max-h-56 mx-auto rounded-xl object-contain" /><!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Anuphan', sans-serif;
+      background-color: #050507;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .spotlight-bg {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(249, 115, 22, 0.28), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(234, 179, 8, 0.16), transparent 40%),
+        #050507;
+    }
+    .glass {
+      background: rgba(18, 18, 22, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f97316 0%, #f59e0b 55%, #eab308 100%);
+      color: #09090b;
+      box-shadow: 0 10px 30px -8px rgba(249, 115, 22, 0.6);
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .hidden-view { display: none !important; }
+    .floor-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        #0c0c10;
+      background-size: 28px 28px;
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .floor-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .floor-item.draggable { cursor: grab; }
+    .floor-item.draggable:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="spotlight-bg min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/75 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl btn-gold flex items-center justify-center font-bold text-sm">MM</div>
+        <div class="leading-tight">
+          <div class="font-bold tracking-wide text-sm sm:text-base"><span class="text-orange-500">MICE</span>MAKERS</div>
+          <div id="navSubtitle" class="text-[11px] text-zinc-400">คืนนี้มีหรอย CONCERT</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <button onclick="navigate('home')" class="text-zinc-300 hover:text-white px-2 py-1.5">หน้าแรก</button>
+        <button id="navBuyBtn" onclick="startBooking()" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
+        <button onclick="navigate('admin-login')" class="border border-white/15 hover:border-orange-500/60 text-zinc-300 hover:text-orange-400 px-3 py-2 rounded-xl">/admin</button>
+      </nav>
     </div>
+  </header>
 
-  </main>
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
 
-  <!-- Footer -->
-  <footer class="border-t border-zinc-800/80 bg-zinc-950 py-6 mt-12">
-    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
-      <div>© 2026 MICEMAKERS – คืนนี้มีหรอย CONCERT • LA MER, สงขลา</div>
-      <div>ติดต่อสอบถามทีมงาน: เพิ่มเบอร์โทร/LINE ทีมงานได้ที่นี่</div>
+    <!-- ==================== HOMEPAGE ==================== -->
+    <section id="view-home" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[75vh]">
+      <div class="lg:col-span-6 space-y-5 order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold tracking-widest text-amber-300">
+          MICEMAKERS PRESENTS
+        </div>
+
+        <h1 id="heroTitle" class="text-4xl sm:text-6xl font-bold leading-[1.08] tracking-tight">
+          คืนนี้มีหรอย <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300">CONCERT</span>
+        </h1>
+
+        <p id="heroSubtitle" class="text-zinc-300 text-base sm:text-lg">
+          เตรียมพบกับค่ำคืนแห่งเสียงเพลงและความสนุกแบบจัดเต็ม
+        </p>
+
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-2 border-l-4 border-l-orange-500">
+          <div class="text-xs tracking-[0.2em] text-amber-400 font-semibold">SPECIAL ARTIST</div>
+          <div id="heroArtist" class="text-2xl sm:text-3xl font-bold text-white">วงทัพห้า</div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-300 pt-1">
+            <span>📅 <strong id="heroDate" class="text-white">27 FEBRUARY 2570</strong></span>
+            <span>📍 <strong id="heroVenue" class="text-white">LA MER SONGKHLA</strong></span>
+          </div>
+        </div>
+
+        <p id="heroPromo" class="text-amber-200/90 text-sm sm:text-base italic">
+          “เตรียมตัวให้พร้อม แล้วมาสนุกไปด้วยกันในค่ำคืนที่เต็มไปด้วยเสียงเพลงและความมันส์”
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startBooking()" class="btn-gold rounded-2xl px-8 py-4 font-bold flex flex-col items-center justify-center transition">
+            <span id="heroBtnMain" class="text-lg tracking-wider">BUY TICKET</span>
+            <span id="heroBtnSub" class="text-xs font-semibold opacity-90">ซื้อบัตรเลย</span>
+          </button>
+          <a href="https://maps.app.goo.gl/LHD4ErVF6532AbRi6g?g_st=ic" target="_blank" rel="noopener"
+            class="glass hover:border-orange-500/50 rounded-2xl px-6 py-4 flex items-center justify-center gap-2 text-sm font-semibold text-zinc-200 transition">
+            📍 แผนที่สถานที่จัดงาน
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+        <div class="relative w-full max-w-lg rounded-[2rem] p-[2px] bg-gradient-to-br from-orange-500 via-amber-400 to-transparent shadow-[0_0_60px_-15px_rgba(249,115,22,0.55)]">
+          <div class="rounded-[1.9rem] overflow-hidden bg-zinc-950 relative min-h-[340px] flex items-center justify-center">
+            <img
+              id="artistImg"
+              src="https://postimg.cc/xkjfJPVS"
+              alt="วงทัพห้า - คืนนี้มีหรอย CONCERT"
+              class="w-full h-auto max-h-[540px] object-cover object-top"
+              onerror="handleMediaError('artistImg', 'artistFallback')"
+            />
+            <div id="artistFallback" class="hidden p-6 text-center space-y-2 text-xs text-amber-200">
+              <div class="font-bold text-sm text-orange-400">ไม่สามารถโหลดภาพศิลปินจากลิงก์ที่กำหนดได้โดยตรง</div>
+              <p class="text-zinc-400">ลิงก์ postimg.cc มักไม่ส่งไฟล์ภาพตรงในแท็กรูปภาพ กรุณาเปลี่ยนเป็น Direct Link ในหน้า /admin</p>
+              <a id="artistLink" href="https://postimg.cc/xkjfJPVS" target="_blank" rel="noopener" class="inline-block underline text-amber-300">เปิดลิงก์รูปศิลปินวงทัพห้า</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 1: TICKET ==================== -->
+    <section id="view-ticket" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 1 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ซื้อบัตรคอนเสิร์ต</h2>
+        </div>
+        <button onclick="navigate('home')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับหน้าแรก</button>
+      </div>
+
+      <div class="glass rounded-3xl p-5 sm:p-7 space-y-6">
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-zinc-200">เลือกจำนวนบัตร</label>
+          <div class="flex items-center justify-between bg-zinc-950 border border-white/10 rounded-2xl p-4">
+            <button type="button" onclick="changeTicketQty(-1)" class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xl font-bold">−</button>
+            <div class="text-center">
+              <div id="ticketQtyDisplay" class="text-3xl font-bold text-amber-400">1</div>
+              <div class="text-xs text-zinc-400">ใบ</div>
+            </div>
+            <button type="button" onclick="changeTicketQty(1)" class="w-11 h-11 rounded-xl btn-gold text-xl font-bold">+</button>
+          </div>
+
+          <div class="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 text-sm space-y-1">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">รูปแบบราคา</span>
+              <span id="ticketBreakdown" class="text-amber-300 font-medium text-right">บัตรเดี่ยว 1 × 159 บาท</span>
+            </div>
+            <div class="flex justify-between text-base font-bold pt-1 border-t border-white/10">
+              <span>รวมค่าบัตร</span>
+              <span id="ticketTotalDisplay" class="text-orange-400">159 บาท</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-400">
+            * บัตรเดี่ยว 159 บาท/คน | แพ็กเกจ 4 ใบ 599 บาท (สูงสุด 1 แพ็กเกจต่อรายการจอง เกิน 4 ใบคิดเพิ่มใบละ 159 บาท)
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">ชื่อ-นามสกุล *</label>
+            <input id="custName" type="text" placeholder="กรอกชื่อและนามสกุล"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">เบอร์โทรศัพท์ *</label>
+            <input id="custPhone" type="tel" placeholder="เช่น 0812345678"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-semibold text-amber-400">เงื่อนไขการซื้อบัตร</div>
+          <ol class="text-xs text-zinc-300 space-y-1 list-decimal list-inside">
+            <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
+            <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
+            <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
+            <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
+            <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
+          </ol>
+          <label class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-white">
+            <input id="acceptTicketTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรทั้งหมดด้วยตนเอง</span>
+          </label>
+        </div>
+
+        <button onclick="proceedToVipChoice()" class="w-full btn-gold rounded-2xl py-4 font-bold text-base">
+          ดำเนินการต่อ →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: VIP CHOICE ==================== -->
+    <section id="view-vip-choice" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ตัวเลือกจองโต๊ะ VIP</h2>
+        </div>
+        <button onclick="navigate('ticket')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← แก้ไขจำนวนบัตร</button>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8 space-y-6 text-center">
+        <div class="inline-block bg-orange-500/15 border border-orange-500/40 text-amber-300 text-xs font-mono px-3 py-1 rounded-full">
+          Booking ID: <span id="vipChoiceBookingId"></span>
+        </div>
+
+        <h3 class="text-2xl sm:text-3xl font-bold leading-snug">
+          ต้องการจองโต๊ะ VIP ใกล้ชิดศิลปินหรือไม่?
+        </h3>
+        <p class="text-amber-400 font-semibold text-lg">ค่าจองโต๊ะ VIP 500 บาท / โต๊ะ</p>
+
+        <div class="bg-red-950/50 border border-red-500/40 rounded-2xl p-4 text-left text-xs text-red-200 space-y-1">
+          <div class="font-bold text-red-300 text-sm">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+          <div>• ต้องมาใช้โต๊ะก่อน 20.00 น. ไม่มีการขยายเวลาหรือสงวนสิทธิ์หลัง 20.00 น.</div>
+          <div>• ค่าจองโต๊ะ VIP 500 บาท ไม่คืนเงินทุกกรณี</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button onclick="openVipMap()" class="btn-gold rounded-2xl py-4 px-5 font-bold text-base">
+            จองโต๊ะ VIP – 500 บาท
+          </button>
+          <button onclick="skipVip()" class="bg-zinc-900 hover:bg-zinc-800 border border-white/15 rounded-2xl py-4 px-5 font-semibold text-zinc-200 text-base">
+            ข้าม ไม่ต้องการจองโต๊ะ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIP FLOOR PLAN ==================== -->
+    <section id="view-vip-map" class="hidden-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3 — เลือกโต๊ะ VIP</p>
+          <h2 class="text-2xl font-bold">ผังโต๊ะดิจิทัล (เผยแพร่ล่าสุด)</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="skipVip()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-white/15 px-3 py-2 rounded-xl text-zinc-200">ข้าม ไม่ต้องการจองโต๊ะ</button>
+          <button onclick="navigate('vip-choice')" class="text-xs border border-white/10 px-3 py-2 rounded-xl text-zinc-400">← ย้อนกลับ</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> AVAILABLE</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> PENDING</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 inline-block"></span> CONFIRMED</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-700 inline-block"></span> CLOSED</span>
+          </div>
+          <span class="text-amber-300">แตะโต๊ะสีเขียวที่ว่างเพื่อเลือก</span>
+        </div>
+
+        <div id="customerFloorCanvas" class="floor-canvas"></div>
+
+        <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="text-xs text-zinc-400">โต๊ะ VIP ที่เลือก</div>
+              <div id="selectedTableLabel" class="text-lg font-bold text-amber-400">ยังไม่ได้เลือกโต๊ะ</div>
+            </div>
+            <div class="text-sm text-zinc-300">ค่าจองโต๊ะ: <strong class="text-white">500 บาท</strong></div>
+          </div>
+
+          <div class="bg-red-950/50 border border-red-500/40 rounded-xl p-3 text-xs text-red-200 space-y-1">
+            <div class="font-bold text-red-300">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+            <label class="flex items-start gap-2 pt-1 cursor-pointer text-white">
+              <input id="acceptVipTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+              <span>ยอมรับเงื่อนไขการจอง VIP (ต้องมาก่อน 20.00 น. และไม่คืนเงิน 500 บาททุกกรณี)</span>
+            </label>
+          </div>
+
+          <button onclick="confirmVipTable()" class="w-full btn-gold rounded-2xl py-3.5 font-bold">
+            ยืนยันโต๊ะ VIP และไปหน้าชำระเงิน →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: PAYMENT & SLIP ==================== -->
+    <section id="view-payment" class="hidden-view max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 3 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ชำระเงิน & อัปโหลดสลิป</h2>
+        </div>
+        <button onclick="navigate('vip-choice')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับไปตรวจสอบรายการ</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-400">Booking ID</span>
+            <div class="flex items-center gap-2">
+              <strong id="payBookingId" class="font-mono text-amber-400 text-sm"></strong>
+              <button onclick="copyText(document.getElementById('payBookingId').textContent)" class="text-[11px] bg-zinc-800 px-2 py-0.5 rounded">คัดลอก</button>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-zinc-400">ชื่อลูกค้า</span><span id="payName" class="font-medium"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">จำนวนบัตร</span><span id="payQty"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">รายการ VIP</span><span id="payVipStatus"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">หมายเลขโต๊ะ</span><span id="payTableNum"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ราคาบัตร</span><span id="payTicketAmt"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ค่าจองโต๊ะ VIP</span><span id="payVipAmt"></span></div>
+            <div class="flex justify-between text-lg font-bold border-t border-white/10 pt-2">
+              <span>ยอดชำระรวม</span>
+              <span id="payGrandTotal" class="text-orange-400"></span>
+            </div>
+          </div>
+
+          <div id="bankDetailsBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3.5 text-xs space-y-1 text-zinc-300"></div>
+
+          <div class="bg-white rounded-2xl p-3 text-center space-y-2">
+            <img
+              id="qrPayImg"
+              src="https://postimg.cc/qz6yR2hH"
+              alt="QR Code ชำระเงิน"
+              class="max-h-72 mx-auto rounded-xl object-contain"
+              onerror="handleMediaError('qrPayImg', 'qrPayFallback')"
+            />
+            <div id="qrPayFallback" class="hidden text-xs text-zinc-700 py-2 space-y-1">
+              <div>ไม่สามารถแสดง QR Code โดยตรงจากลิงก์ที่กำหนดได้</div>
+              <a id="qrPayLink" href="https://postimg.cc/qz6yR2hH" target="_blank" rel="noopener" class="underline text-orange-600 font-semibold">เปิดดู QR Code ชำระเงิน</a>
+            </div>
+            <div class="text-xs font-semibold text-zinc-800">สแกน QR Code เพื่อชำระเงินตามยอดรวมด้านบน</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-bold">แนบหลักฐานการโอนเงิน</h3>
+          <p class="text-xs text-zinc-400">รองรับ JPG, JPEG, PNG (สูงสุด 5 MB)</p>
+
+          <input id="slipInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handleSlipPreview()"
+            class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-3 text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-orange-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+
+          <div id="slipPreviewBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3 text-center">
+            <img id="slipPreviewImg" src="" alt="ตัวอย่างสลิป" class="max-h-56 mx-auto rounded-xl object-contain" /><!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Anuphan', sans-serif;
+      background-color: #050507;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .spotlight-bg {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(249, 115, 22, 0.28), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(234, 179, 8, 0.16), transparent 40%),
+        #050507;
+    }
+    .glass {
+      background: rgba(18, 18, 22, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f97316 0%, #f59e0b 55%, #eab308 100%);
+      color: #09090b;
+      box-shadow: 0 10px 30px -8px rgba(249, 115, 22, 0.6);
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .hidden-view { display: none !important; }
+    .floor-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        #0c0c10;
+      background-size: 28px 28px;
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .floor-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .floor-item.draggable { cursor: grab; }
+    .floor-item.draggable:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="spotlight-bg min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/75 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl btn-gold flex items-center justify-center font-bold text-sm">MM</div>
+        <div class="leading-tight">
+          <div class="font-bold tracking-wide text-sm sm:text-base"><span class="text-orange-500">MICE</span>MAKERS</div>
+          <div id="navSubtitle" class="text-[11px] text-zinc-400">คืนนี้มีหรอย CONCERT</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <button onclick="navigate('home')" class="text-zinc-300 hover:text-white px-2 py-1.5">หน้าแรก</button>
+        <button id="navBuyBtn" onclick="startBooking()" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
+        <button onclick="navigate('admin-login')" class="border border-white/15 hover:border-orange-500/60 text-zinc-300 hover:text-orange-400 px-3 py-2 rounded-xl">/admin</button>
+      </nav>
     </div>
-  </footer>
+  </header>
 
-  <script>
-    const PRICE_PER_TABLE = 500;
-    // แก้รายชื่อโต๊ะที่ถูกจองเต็มแล้วตรงนี้
-    const bookedTables = ["VIP-03", "VIP-07", "VIP-11"];
-    // จำนวนโต๊ะทั้งหมด (ตอนนี้ตั้งไว้ 16 โต๊ะ)
-    const tables = Array.from({ length: 16 }, (_, i) => `VIP-${String(i + 1).padStart(2, "0")}`);
-    let selectedTables = [];
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10">
 
-    const tableGrid = document.getElementById("tableGrid");
-    const selectedList = document.getElementById("selectedList");
-    const totalPrice = document.getElementById("totalPrice");
-    const slipFile = document.getElementById("slipFile");
-    const slipPreviewWrap = document.getElementById("slipPreviewWrap");
-    const slipPreview = document.getElementById("slipPreview");
-    const bookingForm = document.getElementById("bookingForm");
-    const ticketModal = document.getElementById("ticketModal");
+    <!-- ==================== HOMEPAGE ==================== -->
+    <section id="view-home" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[75vh]">
+      <div class="lg:col-span-6 space-y-5 order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold tracking-widest text-amber-300">
+          MICEMAKERS PRESENTS
+        </div>
 
-    function renderTables() {
-      tableGrid.innerHTML = "";
-      tables.forEach((id) => {
-        const isBooked = bookedTables.includes(id);
-        const isSelected = selectedTables.includes(id);
+        <h1 id="heroTitle" class="text-4xl sm:text-6xl font-bold leading-[1.08] tracking-tight">
+          คืนนี้มีหรอย <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300">CONCERT</span>
+        </h1>
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.disabled = isBooked;
-        btn.className = "table-btn rounded-xl py-3 px-2 border text-center flex flex-col items-center justify-center gap-0.5 ";
+        <p id="heroSubtitle" class="text-zinc-300 text-base sm:text-lg">
+          เตรียมพบกับค่ำคืนแห่งเสียงเพลงและความสนุกแบบจัดเต็ม
+        </p>
 
-        if (isBooked) {
-          btn.className += "bg-zinc-950 border-zinc-800 text-zinc-600 cursor-not-allowed";
-          btn.innerHTML = `<span class="text-sm font-semibold line-through">${id}</span><span class="text-[10px]">เต็มแล้ว</span>`;
-        } else if (isSelected) {
-          btn.className += "bg-orange-500 border-orange-400 text-zinc-950 shadow-lg shadow-orange-500/25 cursor-pointer";
-          btn.innerHTML = `<span class="text-sm font-extrabold">${id}</span><span class="text-[10px] font-semibold">เลือกอยู่</span>`;
-        } else {
-          btn.className += "bg-zinc-800/80 border-zinc-700 text-white hover:border-orange-500 hover:bg-zinc-800 cursor-pointer";
-          btn.innerHTML = `<span class="text-sm font-semibold">${id}</span><span class="text-[10px] text-zinc-400">ว่าง</span>`;
-        }
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-2 border-l-4 border-l-orange-500">
+          <div class="text-xs tracking-[0.2em] text-amber-400 font-semibold">SPECIAL ARTIST</div>
+          <div id="heroArtist" class="text-2xl sm:text-3xl font-bold text-white">วงทัพห้า</div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-300 pt-1">
+            <span>📅 <strong id="heroDate" class="text-white">27 FEBRUARY 2570</strong></span>
+            <span>📍 <strong id="heroVenue" class="text-white">LA MER SONGKHLA</strong></span>
+          </div>
+        </div>
 
-        btn.addEventListener("click", () => {
-          if (selectedTables.includes(id)) {
-            selectedTables = selectedTables.filter((t) => t !== id);
-          } else {
-            selectedTables.push(id);
-          }
-          renderTables();
-          updateSummary();
-        });
+        <p id="heroPromo" class="text-amber-200/90 text-sm sm:text-base italic">
+          “เตรียมตัวให้พร้อม แล้วมาสนุกไปด้วยกันในค่ำคืนที่เต็มไปด้วยเสียงเพลงและความมันส์”
+        </p>
 
-        tableGrid.appendChild(btn);
-      });
-    }
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startBooking()" class="btn-gold rounded-2xl px-8 py-4 font-bold flex flex-col items-center justify-center transition">
+            <span id="heroBtnMain" class="text-lg tracking-wider">BUY TICKET</span>
+            <span id="heroBtnSub" class="text-xs font-semibold opacity-90">ซื้อบัตรเลย</span>
+          </button>
+          <a href="https://maps.app.goo.gl/LHD4ErVF6532AbRi6g?g_st=ic" target="_blank" rel="noopener"
+            class="glass hover:border-orange-500/50 rounded-2xl px-6 py-4 flex items-center justify-center gap-2 text-sm font-semibold text-zinc-200 transition">
+            📍 แผนที่สถานที่จัดงาน
+          </a>
+        </div>
+      </div>
 
-    function updateSummary() {
-      if (selectedTables.length === 0) {
-        selectedList.textContent = "ยังไม่ได้เลือกโต๊ะ";
-      } else {
-        selectedList.textContent = selectedTables.join(", ");
-      }
-      totalPrice.textContent = (selectedTables.length * PRICE_PER_TABLE).toLocaleString();
-    }
+      <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+        <div class="relative w-full max-w-lg rounded-[2rem] p-[2px] bg-gradient-to-br from-orange-500 via-amber-400 to-transparent shadow-[0_0_60px_-15px_rgba(249,115,22,0.55)]">
+          <div class="rounded-[1.9rem] overflow-hidden bg-zinc-950 relative min-h-[340px] flex items-center justify-center">
+            <img
+              id="artistImg"
+              src="https://postimg.cc/xkjfJPVS"
+              alt="วงทัพห้า - คืนนี้มีหรอย CONCERT"
+              class="w-full h-auto max-h-[540px] object-cover object-top"
+              onerror="handleMediaError('artistImg', 'artistFallback')"
+            />
+            <div id="artistFallback" class="hidden p-6 text-center space-y-2 text-xs text-amber-200">
+              <div class="font-bold text-sm text-orange-400">ไม่สามารถโหลดภาพศิลปินจากลิงก์ที่กำหนดได้โดยตรง</div>
+              <p class="text-zinc-400">ลิงก์ postimg.cc มักไม่ส่งไฟล์ภาพตรงในแท็กรูปภาพ กรุณาเปลี่ยนเป็น Direct Link ในหน้า /admin</p>
+              <a id="artistLink" href="https://postimg.cc/xkjfJPVS" target="_blank" rel="noopener" class="inline-block underline text-amber-300">เปิดลิงก์รูปศิลปินวงทัพห้า</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    function copyBank() {
-      const acc = document.getElementById("bankAcc").textContent.trim();
-      navigator.clipboard.writeText(acc).then(() => {
-        alert("คัดลอกเลขบัญชีเรียบร้อย: " + acc);
-      });
-    }
+    <!-- ==================== STEP 1: TICKET ==================== -->
+    <section id="view-ticket" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 1 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ซื้อบัตรคอนเสิร์ต</h2>
+        </div>
+        <button onclick="navigate('home')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับหน้าแรก</button>
+      </div>
 
-    slipFile.addEventListener("change", () => {
-      const file = slipFile.files[0];
-      if (!file) {
-        slipPreviewWrap.classList.add("hidden");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        slipPreview.src = e.target.result;
-        slipPreviewWrap.classList.remove("hidden");
-      };
-      reader.readAsDataURL(file);
-    });
+      <div class="glass rounded-3xl p-5 sm:p-7 space-y-6">
+        <div class="space-y-3">
+          <label class="block text-sm font-semibold text-zinc-200">เลือกจำนวนบัตร</label>
+          <div class="flex items-center justify-between bg-zinc-950 border border-white/10 rounded-2xl p-4">
+            <button type="button" onclick="changeTicketQty(-1)" class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xl font-bold">−</button>
+            <div class="text-center">
+              <div id="ticketQtyDisplay" class="text-3xl font-bold text-amber-400">1</div>
+              <div class="text-xs text-zinc-400">ใบ</div>
+            </div>
+            <button type="button" onclick="changeTicketQty(1)" class="w-11 h-11 rounded-xl btn-gold text-xl font-bold">+</button>
+          </div>
 
-    bookingForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (selectedTables.length === 0) {
-        alert("กรุณาเลือกโต๊ะ VIP อย่างน้อย 1 โต๊ะก่อนยืนยันครับ");
-        return;
-      }
+          <div class="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 text-sm space-y-1">
+            <div class="flex justify-between">
+              <span class="text-zinc-300">รูปแบบราคา</span>
+              <span id="ticketBreakdown" class="text-amber-300 font-medium text-right">บัตรเดี่ยว 1 × 159 บาท</span>
+            </div>
+            <div class="flex justify-between text-base font-bold pt-1 border-t border-white/10">
+              <span>รวมค่าบัตร</span>
+              <span id="ticketTotalDisplay" class="text-orange-400">159 บาท</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-400">
+            * บัตรเดี่ยว 159 บาท/คน | แพ็กเกจ 4 ใบ 599 บาท (สูงสุด 1 แพ็กเกจต่อรายการจอง เกิน 4 ใบคิดเพิ่มใบละ 159 บาท)
+          </p>
+        </div>
 
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const total = (selectedTables.length * PRICE_PER_TABLE).toLocaleString() + " บาท";
-      const code = "MM-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">ชื่อ-นามสกุล *</label>
+            <input id="custName" type="text" placeholder="กรอกชื่อและนามสกุล"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-200 mb-1.5">เบอร์โทรศัพท์ *</label>
+            <input id="custPhone" type="tel" placeholder="เช่น 0812345678"
+              class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
 
-      document.getElementById("tCode").textContent = code;
-      document.getElementById("tName").textContent = name;
-      document.getElementById("tPhone").textContent = phone;
-      document.getElementById("tTables").textContent = selectedTables.join(", ");
-      document.getElementById("tTotal").textContent = total;
+        <div class="bg-zinc-950/90 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-semibold text-amber-400">เงื่อนไขการซื้อบัตร</div>
+          <ol class="text-xs text-zinc-300 space-y-1 list-decimal list-inside">
+            <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
+            <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
+            <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
+            <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
+            <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
+          </ol>
+          <label class="flex items-start gap-2.5 pt-2 cursor-pointer text-xs text-white">
+            <input id="acceptTicketTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรทั้งหมดด้วยตนเอง</span>
+          </label>
+        </div>
 
-      ticketModal.classList.remove("hidden");
-    });
+        <button onclick="proceedToVipChoice()" class="w-full btn-gold rounded-2xl py-4 font-bold text-base">
+          ดำเนินการต่อ →
+        </button>
+      </div>
+    </section>
 
-    function closeModal() {
-      ticketModal.classList.add("hidden");
-    }
+    <!-- ==================== STEP 2: VIP CHOICE ==================== -->
+    <section id="view-vip-choice" class="hidden-view max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ตัวเลือกจองโต๊ะ VIP</h2>
+        </div>
+        <button onclick="navigate('ticket')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← แก้ไขจำนวนบัตร</button>
+      </div>
 
-    renderTables();
-    updateSummary();
-  </script>
-</body>
-</html>
+      <div class="glass rounded-3xl p-6 sm:p-8 space-y-6 text-center">
+        <div class="inline-block bg-orange-500/15 border border-orange-500/40 text-amber-300 text-xs font-mono px-3 py-1 rounded-full">
+          Booking ID: <span id="vipChoiceBookingId"></span>
+        </div>
+
+        <h3 class="text-2xl sm:text-3xl font-bold leading-snug">
+          ต้องการจองโต๊ะ VIP ใกล้ชิดศิลปินหรือไม่?
+        </h3>
+        <p class="text-amber-400 font-semibold text-lg">ค่าจองโต๊ะ VIP 500 บาท / โต๊ะ</p>
+
+        <div class="bg-red-950/50 border border-red-500/40 rounded-2xl p-4 text-left text-xs text-red-200 space-y-1">
+          <div class="font-bold text-red-300 text-sm">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+          <div>• ต้องมาใช้โต๊ะก่อน 20.00 น. ไม่มีการขยายเวลาหรือสงวนสิทธิ์หลัง 20.00 น.</div>
+          <div>• ค่าจองโต๊ะ VIP 500 บาท ไม่คืนเงินทุกกรณี</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button onclick="openVipMap()" class="btn-gold rounded-2xl py-4 px-5 font-bold text-base">
+            จองโต๊ะ VIP – 500 บาท
+          </button>
+          <button onclick="skipVip()" class="bg-zinc-900 hover:bg-zinc-800 border border-white/15 rounded-2xl py-4 px-5 font-semibold text-zinc-200 text-base">
+            ข้าม ไม่ต้องการจองโต๊ะ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIP FLOOR PLAN ==================== -->
+    <section id="view-vip-map" class="hidden-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 2 / 3 — เลือกโต๊ะ VIP</p>
+          <h2 class="text-2xl font-bold">ผังโต๊ะดิจิทัล (เผยแพร่ล่าสุด)</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="skipVip()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-white/15 px-3 py-2 rounded-xl text-zinc-200">ข้าม ไม่ต้องการจองโต๊ะ</button>
+          <button onclick="navigate('vip-choice')" class="text-xs border border-white/10 px-3 py-2 rounded-xl text-zinc-400">← ย้อนกลับ</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> AVAILABLE</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> PENDING</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 inline-block"></span> CONFIRMED</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-700 inline-block"></span> CLOSED</span>
+          </div>
+          <span class="text-amber-300">แตะโต๊ะสีเขียวที่ว่างเพื่อเลือก</span>
+        </div>
+
+        <div id="customerFloorCanvas" class="floor-canvas"></div>
+
+        <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="text-xs text-zinc-400">โต๊ะ VIP ที่เลือก</div>
+              <div id="selectedTableLabel" class="text-lg font-bold text-amber-400">ยังไม่ได้เลือกโต๊ะ</div>
+            </div>
+            <div class="text-sm text-zinc-300">ค่าจองโต๊ะ: <strong class="text-white">500 บาท</strong></div>
+          </div>
+
+          <div class="bg-red-950/50 border border-red-500/40 rounded-xl p-3 text-xs text-red-200 space-y-1">
+            <div class="font-bold text-red-300">เวลา 20.00 น. โต๊ะหลุดทันที หากลูกค้ายังไม่มาใช้โต๊ะ</div>
+            <label class="flex items-start gap-2 pt-1 cursor-pointer text-white">
+              <input id="acceptVipTerms" type="checkbox" class="mt-0.5 accent-orange-500 w-4 h-4" />
+              <span>ยอมรับเงื่อนไขการจอง VIP (ต้องมาก่อน 20.00 น. และไม่คืนเงิน 500 บาททุกกรณี)</span>
+            </label>
+          </div>
+
+          <button onclick="confirmVipTable()" class="w-full btn-gold rounded-2xl py-3.5 font-bold">
+            ยืนยันโต๊ะ VIP และไปหน้าชำระเงิน →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: PAYMENT & SLIP ==================== -->
+    <section id="view-payment" class="hidden-view max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-400 font-semibold tracking-widest">STEP 3 / 3</p>
+          <h2 class="text-2xl sm:text-3xl font-bold">ชำระเงิน & อัปโหลดสลิป</h2>
+        </div>
+        <button onclick="navigate('vip-choice')" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-lg">← กลับไปตรวจสอบรายการ</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-400">Booking ID</span>
+            <div class="flex items-center gap-2">
+              <strong id="payBookingId" class="font-mono text-amber-400 text-sm"></strong>
+              <button onclick="copyText(document.getElementById('payBookingId').textContent)" class="text-[11px] bg-zinc-800 px-2 py-0.5 rounded">คัดลอก</button>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-zinc-400">ชื่อลูกค้า</span><span id="payName" class="font-medium"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">จำนวนบัตร</span><span id="payQty"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">รายการ VIP</span><span id="payVipStatus"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">หมายเลขโต๊ะ</span><span id="payTableNum"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ราคาบัตร</span><span id="payTicketAmt"></span></div>
+            <div class="flex justify-between"><span class="text-zinc-400">ค่าจองโต๊ะ VIP</span><span id="payVipAmt"></span></div>
+            <div class="flex justify-between text-lg font-bold border-t border-white/10 pt-2">
+              <span>ยอดชำระรวม</span>
+              <span id="payGrandTotal" class="text-orange-400"></span>
+            </div>
+          </div>
+
+          <div id="bankDetailsBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3.5 text-xs space-y-1 text-zinc-300"></div>
+
+          <div class="bg-white rounded-2xl p-3 text-center space-y-2">
+            <img
+              id="qrPayImg"
+              src="https://postimg.cc/qz6yR2hH"
+              alt="QR Code ชำระเงิน"
+              class="max-h-72 mx-auto rounded-xl object-contain"
+              onerror="handleMediaError('qrPayImg', 'qrPayFallback')"
+            />
+            <div id="qrPayFallback" class="hidden text-xs text-zinc-700 py-2 space-y-1">
+              <div>ไม่สามารถแสดง QR Code โดยตรงจากลิงก์ที่กำหนดได้</div>
+              <a id="qrPayLink" href="https://postimg.cc/qz6yR2hH" target="_blank" rel="noopener" class="underline text-orange-600 font-semibold">เปิดดู QR Code ชำระเงิน</a>
+            </div>
+            <div class="text-xs font-semibold text-zinc-800">สแกน QR Code เพื่อชำระเงินตามยอดรวมด้านบน</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-bold">แนบหลักฐานการโอนเงิน</h3>
+          <p class="text-xs text-zinc-400">รองรับ JPG, JPEG, PNG (สูงสุด 5 MB)</p>
+
+          <input id="slipInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handleSlipPreview()"
+            class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-3 text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-orange-500 file:text-zinc-950 file:font-bold cursor-pointer" />
+
+          <div id="slipPreviewBox" class="hidden bg-zinc-950 border border-white/10 rounded-2xl p-3 text-center">
+            <img id="slipPreviewImg" src="" alt="ตัวอย่างสลิป" class="max-h-56 mx-auto rounded-xl object-contain" />
