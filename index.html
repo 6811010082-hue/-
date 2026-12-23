@@ -25,7 +25,7 @@
       background: linear-gradient(135deg, #f97316 0%, #f59e0b 60%, #eab308 100%);
       color: #09090b;
     }
-    .floor-canvas {
+    .floor-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -33,7 +33,20 @@
       background: #0b0b0f;
       border: 1px solid rgba(249, 115, 22, 0.35);
       border-radius: 1rem;
-      overflow: hidden;
+      overflow: auto;
+    }
+    .floor-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 640px;
+      min-height: 380px;
+      transform-origin: top left;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        #0b0b0f;
+      background-size: 28px 28px;
     }
     .floor-node {
       position: absolute;
@@ -44,6 +57,7 @@
       justify-content: center;
       text-align: center;
       user-select: none;
+      padding: 4px;
     }
   </style>
 </head>
@@ -101,9 +115,9 @@
       <div class="lg:col-span-6 order-1 lg:order-2">
         <div class="rounded-3xl p-[2px] bg-gradient-to-br from-orange-500 via-amber-400 to-transparent">
           <div class="rounded-3xl overflow-hidden bg-zinc-950 min-h-[320px] flex items-center justify-center">
-            <img id="artistImg" src="https://postimg.cc/xkjfJPVS" alt="วงทัพห้า" class="w-full max-h-[520px] object-cover object-top" />
+            <img id="artistImg" src="./artist.jpg" alt="วงทัพห้า" class="w-full max-h-[540px] object-cover object-top" />
             <div id="artistFallback" class="hidden p-6 text-center text-xs space-y-2">
-              <div class="text-amber-400 font-bold">ไม่สามารถโหลดภาพศิลปินจากลิงก์ที่กำหนดได้โดยตรง</div>
+              <div class="text-amber-400 font-bold">ไม่พบไฟล์ ./artist.jpg ใน Repo</div>
               <a href="https://postimg.cc/xkjfJPVS" target="_blank" rel="noopener" class="underline text-amber-300">เปิดลิงก์รูปศิลปินวงทัพห้า</a>
             </div>
           </div>
@@ -169,12 +183,19 @@
 
     <!-- VIP MAP -->
     <section id="page-vip-map" class="page hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-2xl font-bold">ผังโต๊ะ VIP</h2>
-        <button type="button" id="skipVipFromMapBtn" class="text-xs bg-zinc-900 border border-white/15 px-3 py-2 rounded-xl">ข้าม ไม่ต้องการจองโต๊ะ</button>
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-1.5 rounded-lg">ซูม −</button>
+          <span id="customerZoomLabel" class="text-amber-300 font-mono">100%</span>
+          <button type="button" data-zoom="customer" data-delta="0.15" class="glass px-2.5 py-1.5 rounded-lg">ซูม +</button>
+          <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-3 py-1.5 rounded-xl">ข้าม ไม่ต้องการจองโต๊ะ</button>
+        </div>
       </div>
       <div class="glass rounded-3xl p-5 space-y-4">
-        <div id="customerFloor" class="floor-canvas"></div>
+        <div class="floor-viewport">
+          <div id="customerFloor" class="floor-canvas"></div>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-950 p-4 rounded-2xl border border-white/10">
           <div class="text-sm">โต๊ะที่เลือก: <strong id="selectedTableText" class="text-amber-400">ยังไม่ได้เลือก</strong></div>
           <label class="flex items-center gap-2 text-xs text-red-200 cursor-pointer">
@@ -201,12 +222,13 @@
             <div class="flex justify-between text-base font-bold border-t border-white/10 pt-2"><span>ยอดรวม</span><span id="payTotal" class="text-orange-400"></span></div>
           </div>
           <div class="bg-white rounded-2xl p-3 text-center">
-            <img id="qrPayImg" src="https://postimg.cc/qz6yR2hH" alt="QR ชำระเงิน" class="max-h-64 mx-auto object-contain" />
-            <a id="qrPayFallback" href="https://postimg.cc/qz6yR2hH" target="_blank" rel="noopener" class="hidden text-xs text-orange-700 underline font-semibold">เปิดลิงก์ QR Code ชำระเงิน</a>
+            <img id="qrPayImg" src="./qr-pay.jpg" alt="QR ชำระเงิน" class="max-h-80 mx-auto object-contain" />
+            <a id="qrPayFallback" href="https://postimg.cc/qz6yR2hH" target="_blank" rel="noopener" class="hidden text-xs text-orange-700 underline font-semibold">ไม่พบไฟล์ ./qr-pay.jpg — เปิดลิงก์ QR</a>
           </div>
         </div>
         <div class="lg:col-span-6 glass rounded-3xl p-5 space-y-4">
           <input id="slipFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="w-full bg-zinc-950 border border-white/15 rounded-xl p-3 text-xs" />
+          <div id="slipFileInfo" class="hidden text-xs text-amber-300 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2"></div>
           <img id="slipPreview" src="" alt="" class="hidden max-h-52 mx-auto rounded-xl border border-white/10" />
           <button type="button" id="submitSlipBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold">ส่งหลักฐานการจอง</button>
         </div>
@@ -238,22 +260,74 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-2xl font-bold">Admin Dashboard</h2>
         <div class="flex gap-2 text-xs">
-          <button type="button" id="tabBookingsBtn" class="btn-gold px-3 py-2 rounded-xl font-bold">รายการจอง</button>
+          <button type="button" id="tabBookingsBtn" class="btn-gold px-3 py-2 rounded-xl font-bold">รายการจอง & สลิป</button>
           <button type="button" id="tabFloorBtn" class="glass px-3 py-2 rounded-xl">จัดผังโต๊ะ</button>
           <button type="button" id="testEmailBtn" class="glass px-3 py-2 rounded-xl text-amber-300">ทดสอบอีเมล 4 คน</button>
         </div>
       </div>
+
       <div id="adminBookingsBox" class="space-y-2"></div>
+
       <div id="adminFloorBox" class="hidden space-y-3">
-        <div class="flex gap-2 text-xs">
-          <button type="button" id="addTableBtn" class="btn-gold px-3 py-2 rounded-xl font-bold">+ เพิ่มโต๊ะ</button>
-          <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3 py-2 rounded-xl font-bold">Publish Layout</button>
+        <div class="glass rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" id="addTableBtn" class="btn-gold px-3 py-1.5 rounded-lg font-bold">+ โต๊ะ VIP</button>
+          <button type="button" id="addRestroomBtn" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg font-bold">+ ห้องน้ำ</button>
+          <button type="button" id="addElementBtn" class="bg-zinc-800 px-3 py-1.5 rounded-lg">+ ทางเข้า/บาร์/จอ</button>
+          <button type="button" data-zoom="admin" data-delta="-0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม −</button>
+          <span id="adminZoomLabel" class="font-mono text-amber-300">100%</span>
+          <button type="button" data-zoom="admin" data-delta="0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม +</button>
+          <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">Publish Layout</button>
         </div>
-        <div id="adminFloorCanvas" class="floor-canvas"></div>
+
+        <div class="floor-viewport">
+          <div id="adminFloorCanvas" class="floor-canvas"></div>
+        </div>
+
+        <!-- Inspector for selected item -->
+        <div id="nodeInspector" class="glass rounded-2xl p-4 text-xs space-y-3">
+          <div class="text-zinc-400">คลิกที่โต๊ะ ห้องน้ำ หรือองค์ประกอบบนผัง เพื่อปรับชื่อ ขนาดเล็ก/ใหญ่ รูปทรง หรือลบ</div>
+          <div id="inspectorControls" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+            <div>
+              <label class="text-zinc-400 block mb-1">ชื่อ</label>
+              <input id="inspLabel" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">กว้าง (%)</label>
+              <input id="inspW" type="number" min="6" max="70" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">สูง (%)</label>
+              <input id="inspH" type="number" min="6" max="40" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">รูปทรง</label>
+              <select id="inspShape" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                <option value="rect">สี่เหลี่ยม</option>
+                <option value="round">วงกลม</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" id="inspApplyBtn" class="btn-gold px-3 py-1.5 rounded-lg font-bold flex-1">บันทึก</button>
+              <button type="button" id="inspDeleteBtn" class="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบ</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
+
+  <!-- Slip Modal for Admin -->
+  <div id="slipModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full p-5 space-y-3 border border-orange-500/40">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-amber-400">หลักฐานสลิปการโอนเงิน</h3>
+        <button type="button" id="closeSlipModal" class="text-xs bg-zinc-800 px-3 py-1 rounded-lg">ปิด</button>
+      </div>
+      <div id="slipModalMeta" class="text-xs text-zinc-300 space-y-0.5"></div>
+      <img id="slipModalImg" src="" alt="สลิป" class="max-h-96 mx-auto rounded-2xl border border-white/10 object-contain" />
+    </div>
+  </div>
 
   <!-- Floating Contact -->
   <div class="fixed bottom-4 right-4 z-50">
@@ -263,7 +337,10 @@
       <a href="tel:0612098616" class="block bg-zinc-950 rounded-xl px-3 py-2">061-209-8616</a>
       <a href="tel:0627399501" class="block bg-zinc-950 rounded-xl px-3 py-2">062-739-9501</a>
       <a href="tel:0966162270" class="block bg-zinc-950 rounded-xl px-3 py-2">096-616-2270</a>
-      <a href="https://postimg.cc/p5vsPkCd" target="_blank" rel="noopener" class="block text-center text-xs text-emerald-400 underline pt-1">QR Code LINE</a>
+      <div class="bg-white rounded-xl p-2 text-center space-y-1">
+        <img id="lineQrImg" src="./qr-line.png" alt="QR Code LINE" class="max-h-40 mx-auto object-contain" />
+        <a href="https://postimg.cc/p5vsPkCd" target="_blank" rel="noopener" class="block text-[11px] text-emerald-700 underline">QR Code LINE</a>
+      </div>
     </div>
   </div>
 
@@ -276,24 +353,26 @@
         "muhsinah.1112@gmail.com"
       ];
       const DEFAULT_TABLES = [
-        { id: "STAGE", type: "stage", label: "STAGE วงทัพห้า", x: 50, y: 14, w: 56, h: 14, status: "ELEMENT" },
-        { id: "VIP-01", type: "table", label: "VIP-01", x: 20, y: 45, w: 14, h: 16, status: "AVAILABLE" },
-        { id: "VIP-02", type: "table", label: "VIP-02", x: 40, y: 45, w: 14, h: 16, status: "AVAILABLE" },
-        { id: "VIP-03", type: "table", label: "VIP-03", x: 60, y: 45, w: 14, h: 16, status: "CONFIRMED" },
-        { id: "VIP-04", type: "table", label: "VIP-04", x: 80, y: 45, w: 14, h: 16, status: "AVAILABLE" },
-        { id: "VIP-05", type: "table", label: "VIP-05", x: 30, y: 74, w: 14, h: 16, status: "AVAILABLE" },
-        { id: "VIP-06", type: "table", label: "VIP-06", x: 50, y: 74, w: 14, h: 16, status: "PENDING" },
-        { id: "VIP-07", type: "table", label: "VIP-07", x: 70, y: 74, w: 14, h: 16, status: "CLOSED" }
+        { id: "STAGE", type: "stage", label: "STAGE วงทัพห้า", x: 50, y: 14, w: 56, h: 14, shape: "rect", status: "ELEMENT" },
+        { id: "WC-1", type: "restroom", label: "🚻 ห้องน้ำ", x: 12, y: 14, w: 15, h: 13, shape: "rect", status: "ELEMENT" },
+        { id: "VIP-01", type: "table", label: "VIP-01", x: 20, y: 45, w: 14, h: 16, shape: "round", status: "AVAILABLE" },
+        { id: "VIP-02", type: "table", label: "VIP-02", x: 40, y: 45, w: 14, h: 16, shape: "round", status: "AVAILABLE" },
+        { id: "VIP-03", type: "table", label: "VIP-03", x: 60, y: 45, w: 14, h: 16, shape: "round", status: "CONFIRMED" },
+        { id: "VIP-04", type: "table", label: "VIP-04", x: 80, y: 45, w: 14, h: 16, shape: "round", status: "AVAILABLE" },
+        { id: "VIP-05", type: "table", label: "VIP-05", x: 30, y: 74, w: 14, h: 16, shape: "round", status: "AVAILABLE" },
+        { id: "VIP-06", type: "table", label: "VIP-06", x: 50, y: 74, w: 14, h: 16, shape: "round", status: "PENDING" },
+        { id: "VIP-07", type: "table", label: "VIP-07", x: 70, y: 74, w: 14, h: 16, shape: "round", status: "CLOSED" }
       ];
 
-      let qty = 1;
-      let booking = null;
-      let pickedTable = null;
+      let qty = 1, booking = null, pickedTable = null, selectedNodeId = null;
+      let zoomCustomer = 1, zoomAdmin = 1;
 
       const load = (k, d) => {
         try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; }
       };
-      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const save = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+      };
 
       function showPage(name) {
         document.querySelectorAll(".page").forEach((el) => el.classList.add("hidden"));
@@ -305,10 +384,7 @@
       function calcTicket(n) {
         if (n >= 4) {
           const extra = n - 4;
-          return {
-            amount: 599 + extra * 159,
-            text: extra ? `แพ็กเกจ 4 ใบ (599) + บัตรเดี่ยว ${extra} × 159` : "แพ็กเกจ 4 ใบ (599 บาท)"
-          };
+          return { amount: 599 + extra * 159, text: extra ? `แพ็กเกจ 4 ใบ (599) + บัตรเดี่ยว ${extra} × 159` : "แพ็กเกจ 4 ใบ (599 บาท)" };
         }
         return { amount: n * 159, text: `บัตรเดี่ยว ${n} × 159 บาท` };
       }
@@ -320,46 +396,56 @@
         document.getElementById("priceTotal").textContent = p.amount.toLocaleString() + " บาท";
       }
 
+      function applyZoom(target) {
+        if (target === "customer") {
+          document.getElementById("customerFloor").style.transform = `scale(${zoomCustomer})`;
+          document.getElementById("customerZoomLabel").textContent = Math.round(zoomCustomer * 100) + "%";
+        } else {
+          document.getElementById("adminFloorCanvas").style.transform = `scale(${zoomAdmin})`;
+          document.getElementById("adminZoomLabel").textContent = Math.round(zoomAdmin * 100) + "%";
+        }
+      }
+
+      function syncInspector() {
+        const draft = load("mm_draft", DEFAULT_TABLES);
+        const item = draft.find((x) => x.id === selectedNodeId);
+        const ctrl = document.getElementById("inspectorControls");
+        if (!item) { ctrl.classList.add("hidden"); return; }
+        ctrl.classList.remove("hidden");
+        document.getElementById("inspLabel").value = item.label;
+        document.getElementById("inspW").value = item.w;
+        document.getElementById("inspH").value = item.h;
+        document.getElementById("inspShape").value = item.shape || "rect";
+      }
+
       function renderFloor(containerId, editable) {
         const box = document.getElementById(containerId);
         if (!box) return;
         const layout = load(editable ? "mm_draft" : "mm_pub", DEFAULT_TABLES);
         box.innerHTML = "";
+
         layout.forEach((item) => {
           const el = document.createElement("button");
           el.type = "button";
-          el.className = "floor-node rounded-xl text-[11px] font-bold border ";
+          el.className = "floor-node text-[11px] font-bold border ";
           el.style.left = item.x + "%";
           el.style.top = item.y + "%";
           el.style.width = item.w + "%";
           el.style.height = item.h + "%";
+          el.style.borderRadius = item.shape === "round" ? "9999px" : "0.75rem";
 
-          if (item.type !== "table") {
-            el.className += "bg-orange-600/30 border-orange-400 text-amber-300";
+          if (item.type === "restroom") {
+            el.className += "bg-sky-600/80 border-sky-300 text-white ";
             el.textContent = item.label;
-          } else if (editable) {
-            el.className += "bg-emerald-600/85 border-emerald-300 text-white cursor-grab";
+            if (!editable) el.disabled = true;
+          } else if (item.type !== "table") {
+            el.className += "bg-orange-600/30 border-orange-400 text-amber-300 ";
             el.textContent = item.label;
-            el.onpointerdown = () => {
-              const rect = box.getBoundingClientRect();
-              const move = (ev) => {
-                item.x = Math.min(92, Math.max(8, ((ev.clientX - rect.left) / rect.width) * 100));
-                item.y = Math.min(90, Math.max(10, ((ev.clientY - rect.top) / rect.height) * 100));
-                el.style.left = item.x + "%";
-                el.style.top = item.y + "%";
-              };
-              const up = () => {
-                window.removeEventListener("pointermove", move);
-                window.removeEventListener("pointerup", up);
-                save("mm_draft", layout);
-              };
-              window.addEventListener("pointermove", move);
-              window.addEventListener("pointerup", up);
-            };
-          } else {
+            if (!editable) el.disabled = true;
+          } else if (!editable) {
             const isPicked = pickedTable === item.id;
             if (item.status === "AVAILABLE") {
-              el.className += isPicked ? "bg-orange-500 border-yellow-200 text-zinc-950" : "bg-emerald-600/85 border-emerald-300 text-white";
+              el.className += isPicked ? "bg-orange-500 border-yellow-200 text-zinc-950 " : "bg-emerald-600/85 border-emerald-300 text-white ";
               el.onclick = () => {
                 pickedTable = item.id;
                 document.getElementById("selectedTableText").textContent = item.id + " (500 บาท)";
@@ -368,12 +454,40 @@
             } else {
               el.disabled = true;
               const tone = item.status === "PENDING" ? "bg-amber-500/80 text-zinc-950" : item.status === "CONFIRMED" ? "bg-red-600/80 text-white" : "bg-zinc-800 text-zinc-400";
-              el.className += tone + " cursor-not-allowed";
+              el.className += tone + " cursor-not-allowed ";
             }
             el.textContent = `${item.label} (${item.status})`;
+          } else {
+            el.className += (selectedNodeId === item.id ? "ring-2 ring-yellow-300 " : "") + "bg-emerald-600/85 border-emerald-300 text-white cursor-grab ";
+            el.textContent = item.label;
+          }
+
+          if (editable) {
+            el.onpointerdown = (e) => {
+              e.preventDefault();
+              selectedNodeId = item.id;
+              syncInspector();
+              const rect = box.getBoundingClientRect();
+              const move = (ev) => {
+                const scale = zoomAdmin || 1;
+                item.x = Math.min(92, Math.max(8, ((ev.clientX - rect.left) / (rect.width * scale)) * 100));
+                item.y = Math.min(90, Math.max(8, ((ev.clientY - rect.top) / (rect.height * scale)) * 100));
+                el.style.left = item.x + "%";
+                el.style.top = item.y + "%";
+              };
+              const up = () => {
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", up);
+                save("mm_draft", layout);
+                renderFloor(containerId, true);
+              };
+              window.addEventListener("pointermove", move);
+              window.addEventListener("pointerup", up);
+            };
           }
           box.appendChild(el);
         });
+        applyZoom(editable ? "admin" : "customer");
       }
 
       function goPayment() {
@@ -392,10 +506,14 @@
       function renderAdminBookings() {
         const list = load("mm_bookings", []);
         const box = document.getElementById("adminBookingsBox");
-        box.innerHTML = list.length ? list.map((b) => `
+        box.innerHTML = list.length ? list.map((b, idx) => `
           <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • บัตร ${b.qty} • ${b.table || "SKIPPED"} • ${b.status}</div>
-            <div class="flex gap-2">
+            <div class="space-y-0.5">
+              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • บัตร ${b.qty} • ${b.table || "SKIPPED"} • <strong>${b.status}</strong></div>
+              <div class="text-xs text-zinc-300">ไฟล์สลิป: <span class="text-sky-300">${b.slipName || "-"}</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-slip="${idx}" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>
               <button data-approve="${b.id}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
               <button data-reject="${b.id}" class="bg-red-500 text-white px-3 py-1.5 rounded-lg font-bold">ปฏิเสธ</button>
             </div>
@@ -404,13 +522,9 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll("[data-nav]").forEach((btn) => {
-          btn.addEventListener("click", () => showPage(btn.dataset.nav));
-        });
+        document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => showPage(btn.dataset.nav)));
 
-        const openBooking = () => {
-          qty = 1; pickedTable = null; syncTicketUI(); showPage("ticket");
-        };
+        const openBooking = () => { qty = 1; pickedTable = null; syncTicketUI(); showPage("ticket"); };
         document.getElementById("navBuyBtn").addEventListener("click", openBooking);
         document.getElementById("heroBuyBtn").addEventListener("click", openBooking);
 
@@ -423,26 +537,13 @@
           if (!name || !phone) return alert("กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์");
           if (!document.getElementById("acceptTicket").checked) return alert("กรุณาติ๊กยอมรับเงื่อนไขการซื้อบัตร");
           const p = calcTicket(qty);
-          booking = {
-            id: "MM-" + Date.now().toString().slice(-6),
-            name, phone, qty,
-            ticketAmount: p.amount,
-            vipAmount: 0,
-            table: null,
-            status: "WAITING_SLIP"
-          };
+          booking = { id: "MM-" + Date.now().toString().slice(-6), name, phone, qty, ticketAmount: p.amount, vipAmount: 0, table: null, status: "WAITING_SLIP" };
           document.getElementById("choiceBookingId").textContent = booking.id;
           showPage("vip-choice");
         });
 
-        document.getElementById("openVipMapBtn").addEventListener("click", () => {
-          renderFloor("customerFloor", false);
-          showPage("vip-map");
-        });
-        const skipVip = () => {
-          if (!booking) return;
-          booking.table = null; booking.vipAmount = 0; goPayment();
-        };
+        document.getElementById("openVipMapBtn").addEventListener("click", () => { renderFloor("customerFloor", false); showPage("vip-map"); });
+        const skipVip = () => { if (!booking) return; booking.table = null; booking.vipAmount = 0; goPayment(); };
         document.getElementById("skipVipBtn").addEventListener("click", skipVip);
         document.getElementById("skipVipFromMapBtn").addEventListener("click", skipVip);
 
@@ -455,14 +556,26 @@
         document.getElementById("slipFile").addEventListener("change", (e) => {
           const f = e.target.files[0];
           if (!f) return;
-          const img = document.getElementById("slipPreview");
-          img.src = URL.createObjectURL(f);
-          img.classList.remove("hidden");
+          const info = document.getElementById("slipFileInfo");
+          info.textContent = `ชื่อไฟล์: ${f.name} (${Math.round(f.size / 1024)} KB)`;
+          info.classList.remove("hidden");
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            booking.slipName = f.name;
+            booking.slipSizeKb = Math.round(f.size / 1024);
+            booking.slipData = ev.target.result;
+            const img = document.getElementById("slipPreview");
+            img.src = ev.target.result;
+            img.classList.remove("hidden");
+          };
+          reader.readAsDataURL(f);
         });
 
         document.getElementById("submitSlipBtn").addEventListener("click", () => {
           const f = document.getElementById("slipFile").files[0];
           if (!f) return alert("กรุณาแนบสลิปก่อนส่ง");
+          booking.slipName = f.name;
+          booking.submittedAt = new Date().toLocaleString("th-TH");
           booking.status = "PENDING_REVIEW";
           if (booking.table) {
             const layout = load("mm_pub", DEFAULT_TABLES);
@@ -500,21 +613,73 @@
           if (!localStorage.getItem("mm_draft")) save("mm_draft", load("mm_pub", DEFAULT_TABLES));
           renderFloor("adminFloorCanvas", true);
         });
-        document.getElementById("addTableBtn").addEventListener("click", () => {
+
+        document.querySelectorAll("[data-zoom]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const delta = Number(btn.dataset.delta);
+            if (btn.dataset.zoom === "customer") zoomCustomer = Math.min(1.6, Math.max(0.6, zoomCustomer + delta));
+            else zoomAdmin = Math.min(1.6, Math.max(0.6, zoomAdmin + delta));
+            applyZoom(btn.dataset.zoom);
+          });
+        });
+
+        const addNode = (type, label, shape) => {
           const d = load("mm_draft", DEFAULT_TABLES);
-          const n = d.filter((x) => x.type === "table").length + 1;
-          d.push({ id: "VIP-" + String(n).padStart(2, "0"), type: "table", label: "VIP-" + String(n).padStart(2, "0"), x: 50, y: 55, w: 14, h: 16, status: "AVAILABLE" });
+          const id = type.toUpperCase() + "-" + Date.now().toString().slice(-4);
+          d.push({ id, type, label, x: 50, y: 55, w: type === "table" ? 14 : 16, h: type === "table" ? 16 : 12, shape, status: type === "table" ? "AVAILABLE" : "ELEMENT" });
+          save("mm_draft", d);
+          selectedNodeId = id;
+          syncInspector();
+          renderFloor("adminFloorCanvas", true);
+        };
+        document.getElementById("addTableBtn").addEventListener("click", () => {
+          const n = load("mm_draft", DEFAULT_TABLES).filter((x) => x.type === "table").length + 1;
+          addNode("table", "VIP-" + String(n).padStart(2, "0"), "round");
+        });
+        document.getElementById("addRestroomBtn").addEventListener("click", () => addNode("restroom", "🚻 ห้องน้ำ", "rect"));
+        document.getElementById("addElementBtn").addEventListener("click", () => {
+          const name = prompt("ชื่อองค์ประกอบ (เช่น ทางเข้า, บาร์, จอ LED):", "ทางเข้า");
+          if (name) addNode("element", name, "rect");
+        });
+
+        document.getElementById("inspApplyBtn").addEventListener("click", () => {
+          const d = load("mm_draft", DEFAULT_TABLES);
+          const item = d.find((x) => x.id === selectedNodeId);
+          if (!item) return;
+          item.label = document.getElementById("inspLabel").value.trim() || item.label;
+          item.w = Math.min(70, Math.max(6, Number(document.getElementById("inspW").value) || item.w));
+          item.h = Math.min(40, Math.max(6, Number(document.getElementById("inspH").value) || item.h));
+          item.shape = document.getElementById("inspShape").value;
           save("mm_draft", d);
           renderFloor("adminFloorCanvas", true);
         });
+        document.getElementById("inspDeleteBtn").addEventListener("click", () => {
+          const list = load("mm_bookings", []);
+          const hasBooking = list.some((b) => b.table === selectedNodeId && b.status !== "REJECTED");
+          if (hasBooking) return alert("ลบไม่ได้ เพราะมีรายการจองค้างอยู่");
+          const d = load("mm_draft", DEFAULT_TABLES).filter((x) => x.id !== selectedNodeId);
+          save("mm_draft", d);
+          selectedNodeId = null;
+          syncInspector();
+          renderFloor("adminFloorCanvas", true);
+        });
+
         document.getElementById("publishFloorBtn").addEventListener("click", () => {
           save("mm_pub", load("mm_draft", DEFAULT_TABLES));
           alert("Publish ผังโต๊ะเรียบร้อย");
         });
-        document.getElementById("testEmailBtn").addEventListener("click", () => {
-          alert("แจ้งเตือนทดสอบสำหรับ 4 บัญชี:\n" + ADMINS.join("\n"));
-        });
+
         document.getElementById("adminBookingsBox").addEventListener("click", (e) => {
+          const slipIdx = e.target.dataset.slip;
+          if (slipIdx !== undefined) {
+            const b = load("mm_bookings", [])[Number(slipIdx)];
+            if (!b) return;
+            document.getElementById("slipModalMeta").innerHTML = `<div>Booking: <strong>${b.id}</strong> • ชื่อไฟล์: <strong class="text-sky-300">${b.slipName || "-"}</strong></div><div>อัปโหลดเมื่อ: ${b.submittedAt || "-"}</div>`;
+            const img = document.getElementById("slipModalImg");
+            img.src = b.slipData || "";
+            document.getElementById("slipModal").classList.remove("hidden");
+            return;
+          }
           const id = e.target.dataset.approve || e.target.dataset.reject;
           if (!id) return;
           const list = load("mm_bookings", []);
@@ -531,9 +696,9 @@
           renderAdminBookings();
         });
 
-        document.getElementById("contactToggle").addEventListener("click", () => {
-          document.getElementById("contactMenu").classList.toggle("hidden");
-        });
+        document.getElementById("closeSlipModal").addEventListener("click", () => document.getElementById("slipModal").classList.add("hidden"));
+        document.getElementById("testEmailBtn").addEventListener("click", () => alert("แจ้งเตือนทดสอบสำหรับ 4 บัญชี:\n" + ADMINS.join("\n")));
+        document.getElementById("contactToggle").addEventListener("click", () => document.getElementById("contactMenu").classList.toggle("hidden"));
 
         document.getElementById("artistImg").addEventListener("error", () => {
           document.getElementById("artistImg").classList.add("hidden");
