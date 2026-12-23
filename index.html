@@ -320,8 +320,8 @@
           <div id="slipFileInfo" class="hidden text-xs text-amber-300 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2"></div>
           <img id="slipPreview" src="" alt="" class="hidden max-h-52 mx-auto rounded-xl border border-white/10" />
           <button type="button" id="submitSlipBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold">ส่งหลักฐานการจอง</button>
-          <div id="syncStatusNote" class="text-[11px] text-zinc-400 leading-relaxed">
-            ระบบจะบันทึกข้อมูลในเครื่อง และหากตั้งค่า Webhook ใน /admin จะอัปโหลดสลิปเข้า Google Drive และแจ้งเตือน 4 อีเมลแอดมินอัตโนมัติ
+          <div class="text-[11px] text-zinc-400 leading-relaxed">
+            ระบบจะบันทึกสลิปและรายการจองเข้าเว็บทันที แอดมินสามารถเข้าไปกดดูสลิปและตรวจสอบได้ในหน้า /admin
           </div>
         </div>
       </div>
@@ -334,7 +334,7 @@
         <p class="text-xs text-amber-200">กรุณาแคปหน้าจอนี้ไว้ เพื่อใช้เป็นหลักฐานการจอง</p>
         <div id="doneId" class="text-3xl font-mono font-bold text-amber-400 bg-zinc-950 py-4 rounded-2xl border border-orange-500/40"></div>
         <button type="button" id="copyDoneIdBtn" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">COPY BOOKING ID</button>
-        <div id="notifyResult" class="text-xs text-amber-300">สถานะ: รอตรวจสอบการชำระเงิน</div>
+        <div class="text-xs text-amber-300">สถานะ: รอตรวจสอบการชำระเงิน (แอดมินดูสลิปได้ใน /admin)</div>
       </div>
     </section>
 
@@ -354,18 +354,6 @@
         <div class="flex gap-2 text-xs">
           <button type="button" id="tabBookingsBtn" class="btn-gold px-3 py-2 rounded-xl font-bold">รายการจอง & สลิป</button>
           <button type="button" id="tabFloorBtn" class="glass px-3 py-2 rounded-xl">จัดผังโต๊ะ & ล็อก/ปล่อย</button>
-          <button type="button" id="testEmailBtn" class="glass px-3 py-2 rounded-xl text-amber-300">ทดสอบอีเมล 4 คน</button>
-        </div>
-      </div>
-
-      <div class="glass rounded-2xl p-4 space-y-2 text-xs">
-        <div class="font-semibold text-amber-300">Google Drive & Email Notification Webhook (Apps Script / API)</div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="webhookUrlInput" type="url" placeholder="วาง URL ของ Google Apps Script Web App หรือ API ที่รับไฟล์สลิปและส่งอีเมล 4 คน" class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
-          <button type="button" id="saveWebhookBtn" class="btn-gold px-4 py-2 rounded-xl font-bold">บันทึก Webhook</button>
-        </div>
-        <div class="text-zinc-400">
-          ปลายทาง Drive: <a href="https://drive.google.com/drive/folders/14zzjtdGuRHgPKyhkMyqGfAQpiSygtnEu" target="_blank" rel="noopener" class="underline text-amber-300">เปิดโฟลเดอร์สลิปบน Google Drive</a> • แอดมิน 4 คน: 6811010046@tsu.ac.th, 6811010082@tsu.ac.th, poopaesutida93@gmail.com, muhsinah.1112@gmail.com
         </div>
       </div>
 
@@ -495,7 +483,6 @@
         "poopaesutida93@gmail.com",
         "muhsinah.1112@gmail.com"
       ];
-      const DRIVE_FOLDER_ID = "14zzjtdGuRHgPKyhkMyqGfAQpiSygtnEu";
       const STATUS_COLOR = {
         AVAILABLE: "#16a34a",
         PENDING: "#eab308",
@@ -655,27 +642,6 @@
         showPage("payment");
       }
 
-      async function dispatchBookingNotifications(b) {
-        const webhook = (localStorage.getItem("mm_webhook") || "").trim();
-        const total = b.ticketAmount + b.vipAmount;
-        if (webhook) {
-          try {
-            await fetch(webhook, {
-              method: "POST", mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ driveFolderId: DRIVE_FOLDER_ID, admins: ADMINS, booking: { ...b, total } })
-            });
-            return "ส่งข้อมูลสลิปไป Google Drive และแจ้งเตือน 4 อีเมลแอดมินแล้ว";
-          } catch (_) {}
-        }
-        const subject = encodeURIComponent(`[MICEMAKERS] แจ้งจองใหม่ ${b.id} - ${b.name}`);
-        const body = encodeURIComponent(
-          `Booking ID: ${b.id}\nชื่อ: ${b.name}\nโทร: ${b.phone}\nจำนวนบัตร: ${b.qty}\nโต๊ะ VIP: ${b.table || "SKIPPED VIP"}\nยอดรวม: ${total} บาท\nไฟล์สลิป: ${b.slipName || "-"}\nDrive Folder: https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}`
-        );
-        window.open(`mailto:${ADMINS.join(",")}?subject=${subject}&body=${body}`, "_blank");
-        return "บันทึกในเครื่องแล้ว (ยังไม่ได้ตั้ง Webhook จึงเปิดร่างอีเมล 4 แอดมินให้)";
-      }
-
       function renderAdminBookings() {
         const list = load("mm_bookings", []);
         const box = document.getElementById("adminBookingsBox");
@@ -695,7 +661,6 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("webhookUrlInput").value = localStorage.getItem("mm_webhook") || "";
         document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => showPage(btn.dataset.nav)));
 
         const openBooking = () => { packMode = "single"; singleQty = 1; extraQty = 0; pickedTable = null; syncTicketUI(); showPage("ticket"); };
@@ -760,7 +725,7 @@
           reader.readAsDataURL(f);
         });
 
-        document.getElementById("submitSlipBtn").addEventListener("click", async () => {
+        document.getElementById("submitSlipBtn").addEventListener("click", () => {
           const f = document.getElementById("slipFile").files[0];
           if (!f) return alert("กรุณาแนบสลิปก่อนส่ง");
           booking.slipName = f.name; booking.slipSizeKb = Math.round(f.size / 1024);
@@ -772,14 +737,11 @@
             save("mm_pub", layout);
           }
           const list = load("mm_bookings", []); list.unshift(booking); save("mm_bookings", list);
-          const msg = await dispatchBookingNotifications(booking);
           document.getElementById("doneId").textContent = booking.id;
-          document.getElementById("notifyResult").textContent = msg;
           showPage("success");
         });
 
         document.getElementById("copyDoneIdBtn").addEventListener("click", () => { navigator.clipboard.writeText(document.getElementById("doneId").textContent); alert("คัดลอก Booking ID แล้ว"); });
-        document.getElementById("saveWebhookBtn").addEventListener("click", () => { localStorage.setItem("mm_webhook", document.getElementById("webhookUrlInput").value.trim()); alert("บันทึก Webhook แล้ว"); });
 
         document.getElementById("adminLoginBtn").addEventListener("click", () => {
           const mail = document.getElementById("adminEmail").value.trim().toLowerCase();
@@ -870,7 +832,6 @@
         });
 
         document.getElementById("closeSlipModal").addEventListener("click", () => document.getElementById("slipModal").classList.add("hidden"));
-        document.getElementById("testEmailBtn").addEventListener("click", () => alert("แจ้งเตือนทดสอบสำหรับ 4 บัญชี:\n" + ADMINS.join("\n")));
       });
     })();
   </script>
