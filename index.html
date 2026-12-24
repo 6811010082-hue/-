@@ -77,10 +77,11 @@
           <span class="block text-[11px] text-amber-200/70">คืนนี้มีหรอย CONCERT</span>
         </span>
       </button>
-      <div class="flex items-center gap-2 text-xs sm:text-sm shrink-0">
-        <button type="button" data-nav="home" class="px-2.5 py-1.5 text-zinc-300 hover:text-amber-300">หน้าแรก</button>
-        <button type="button" id="navBuyBtn" class="btn-gold font-bold px-4 py-2 rounded-xl">ซื้อบัตร</button>
-        <button type="button" data-nav="admin-login" class="border border-amber-400/25 px-3 py-2 rounded-xl text-amber-200 hover:border-amber-400">/admin</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm shrink-0">
+        <button type="button" data-nav="home" class="hidden sm:inline px-2.5 py-1.5 text-zinc-300 hover:text-amber-300">หน้าแรก</button>
+        <button type="button" data-nav="check" class="border border-white/15 px-2.5 sm:px-3 py-2 rounded-xl text-zinc-200 hover:border-amber-400">เช็กบัตร</button>
+        <button type="button" id="navBuyBtn" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
+        <button type="button" data-nav="admin-login" class="border border-amber-400/25 px-2.5 sm:px-3 py-2 rounded-xl text-amber-200 hover:border-amber-400">/admin</button>
       </div>
     </div>
   </header>
@@ -110,6 +111,9 @@
             <span class="block text-base sm:text-lg leading-none">BUY TICKET</span>
             <span class="block text-xs font-semibold mt-1">ซื้อบัตรเลย</span>
           </button>
+          <button type="button" data-nav="check" class="glass rounded-2xl px-5 py-4 text-sm font-semibold text-zinc-100 hover:border-amber-400 shrink-0">
+            ตรวจสอบสถานะบัตร
+          </button>
           <a href="https://maps.app.goo.gl/ja8qQRFB72kuUdSk6?g_st=ic" target="_blank" rel="noopener"
             class="glass rounded-2xl px-5 py-4 flex items-center text-sm font-semibold text-amber-200 hover:border-amber-400 shrink-0">
             แผนที่ร้าน LA MER
@@ -123,6 +127,21 @@
             <img src="https://i.postimg.cc/nLgy8YhN/IMG-6035.jpg" alt="วงทัพห้า" class="w-full h-full object-cover object-top block" />
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER CHECK STATUS -->
+    <section id="page-check" class="page hidden max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold">ตรวจสอบสถานะการจอง / ทิกเก็ต</h2>
+        <button type="button" data-nav="home" class="text-xs border border-white/15 px-3 py-1.5 rounded-lg">กลับหน้าแรก</button>
+      </div>
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div class="flex gap-2">
+          <input id="lookupInput" type="text" placeholder="กรอก Booking ID (เช่น MM-123456) หรือเบอร์โทร" class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
+          <button type="button" id="lookupBtn" class="btn-gold px-5 rounded-xl font-bold text-sm">ค้นหา</button>
+        </div>
+        <div id="lookupResult" class="text-sm text-zinc-300"></div>
       </div>
     </section>
 
@@ -151,11 +170,55 @@
           <span id="priceText" class="text-amber-200"></span>
           <strong id="priceTotal" class="text-orange-400"></strong>
         </div>
-        <label class="flex items-start gap-2.5 text-sm text-zinc-200 cursor-pointer">
-          <input id="acceptTicket" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500" />
-          <span>ยอมรับเงื่อนไขบัตร: โต๊ะปกติ 4 คน • อายุ 20+ • สั่งเครื่องดื่มเปิดโต๊ะ • ไม่คืนเงินทุกกรณี</span>
-        </label>
-        <button type="button" id="toVipBtn" class="w-full btn-gold rounded-2xl py-4 font-bold">ดำเนินการต่อ →</button>
+
+        <div class="bg-zinc-950 border border-amber-400/30 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</div>
+          <ol class="list-decimal list-inside space-y-1 text-zinc-200">
+            <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
+            <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
+            <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
+            <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
+            <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
+          </ol>
+          <label class="flex items-start gap-2.5 pt-2 text-white font-semibold cursor-pointer">
+            <input id="acceptTicket" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
+            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรทั้งหมด</span>
+          </label>
+        </div>
+
+        <button type="button" id="toVipTermsBtn" class="w-full btn-gold rounded-2xl py-4 font-bold">ดำเนินการต่อไปหน้าเงื่อนไขการรับโต๊ะ →</button>
+      </div>
+    </section>
+
+    <!-- STEP 1.5: VIP TABLE TERMS -->
+    <section id="page-vip-terms" class="page hidden max-w-3xl mx-auto space-y-5">
+      <div class="glass rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-500/40">
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <div class="text-xs tracking-widest text-amber-400 font-semibold">VIP TABLE TERMS</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการจองและรับโต๊ะ VIP</h2>
+          </div>
+          <button type="button" data-nav="ticket" class="text-xs border border-white/15 px-3 py-1.5 rounded-xl">← ย้อนกลับ</button>
+        </div>
+        <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100">
+          <li>ค่าจองโต๊ะ VIP ราคา 500 บาทต่อโต๊ะ เพื่อสิทธิ์ในการนั่งใกล้ชิดศิลปิน</li>
+          <li>ลูกค้าต้องแสดงหลักฐานการจองหรือ Booking ID ต่อเจ้าหน้าที่ก่อนเข้าใช้โต๊ะ</li>
+          <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะ VIP ก่อนเวลา 20.00 น.</li>
+          <li>หากลูกค้ายังไม่มาแสดงตัวหรือเข้าใช้โต๊ะเมื่อถึงเวลา 20.00 น. โต๊ะจะหลุดทันที</li>
+          <li>ไม่สามารถขอขยายเวลาการรับโต๊ะหลัง 20.00 น. ได้ทุกกรณี</li>
+          <li>ค่าจองโต๊ะ VIP ไม่สามารถขอคืนเงินได้ทุกกรณี</li>
+          <li>กรุณาตรวจสอบหมายเลขโต๊ะและข้อมูลการจองให้ถูกต้องก่อนชำระเงิน</li>
+        </ol>
+        <div class="bg-zinc-950 border border-amber-400/35 rounded-2xl p-4 space-y-3">
+          <label class="flex items-start gap-2.5 text-sm font-semibold text-white cursor-pointer">
+            <input id="acceptVipTermsPage" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
+            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการจองและรับโต๊ะ VIP เรียบร้อยแล้ว</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="proceedToVipMapBtn" class="flex-1 btn-gold rounded-2xl py-3.5 font-bold">เลือกโต๊ะ VIP บนผัง →</button>
+            <button type="button" id="skipVipBtn" class="bg-zinc-900 border border-white/15 rounded-2xl py-3.5 px-5 font-semibold text-sm">ข้าม ไม่จองโต๊ะ VIP</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -167,7 +230,7 @@
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
           <span id="customerZoomLabel" class="font-mono text-amber-300">100%</span>
           <button type="button" data-zoom="customer" data-delta="0.15" class="glass px-2.5 py-2 rounded-xl">ซูม +</button>
-          <button type="button" id="skipVipBtn" class="bg-zinc-900 border border-white/15 px-4 py-2 rounded-xl">ข้าม ไม่จองโต๊ะ VIP</button>
+          <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-4 py-2 rounded-xl">ข้าม ไม่จองโต๊ะ VIP</button>
         </div>
       </div>
       <div class="glass rounded-3xl p-5 space-y-4">
@@ -203,15 +266,48 @@
       </div>
     </section>
 
-    <!-- SUCCESS -->
-    <section id="page-success" class="page hidden max-w-xl mx-auto">
-      <div class="glass rounded-3xl p-7 text-center space-y-4">
-        <h2 class="text-2xl font-bold text-emerald-400">ส่งหลักฐานการจองเรียบร้อยแล้ว</h2>
-        <p class="text-xs text-amber-200">กรุณาแคปหน้าจอนี้ไว้ เพื่อใช้เป็นหลักฐานการจอง</p>
-        <div id="doneBookingId" class="text-3xl font-mono font-bold text-amber-400 bg-zinc-950 py-4 rounded-2xl border border-orange-500/40"></div>
-        <div id="doneQrText" class="text-xs text-zinc-300 font-mono"></div>
-        <button type="button" id="copyBookingIdBtn" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">COPY BOOKING ID</button>
-        <div><button type="button" data-nav="home" class="btn-gold px-6 py-2.5 rounded-xl font-bold text-sm">กลับหน้าแรก</button></div>
+    <!-- SUCCESS / E-TICKET -->
+    <section id="page-success" class="page hidden max-w-2xl mx-auto">
+      <div class="glass rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-400/35">
+        <div class="text-center space-y-3">
+          <h2 class="text-2xl sm:text-3xl font-bold text-emerald-400">ส่งหลักฐานการจองเรียบร้อยแล้ว</h2>
+          <p class="text-xs text-amber-200">กรุณาแคปหน้าจอทิกเก็ตนี้ไว้ เพื่อใช้ยืนยันสิทธิ์รับริสต์แบนด์และโต๊ะ</p>
+          <div id="doneBookingId" class="text-3xl sm:text-4xl font-mono font-bold text-amber-400 bg-zinc-950 py-4 rounded-2xl border border-orange-500/40"></div>
+          <div id="doneQrText" class="text-xs text-zinc-300 font-mono"></div>
+          <div id="doneTicketMeta" class="text-xs text-zinc-300 bg-zinc-950/80 rounded-2xl p-3.5 border border-white/10 space-y-1"></div>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button type="button" id="copyBookingIdBtn" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">COPY BOOKING ID</button>
+            <button type="button" onclick="window.print()" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">พิมพ์ทิกเก็ต</button>
+            <button type="button" data-nav="home" class="btn-gold px-5 py-2 rounded-xl font-bold text-xs">กลับหน้าแรก</button>
+          </div>
+        </div>
+
+        <div class="border-t border-amber-400/25 pt-5 space-y-4 text-xs sm:text-sm text-zinc-100">
+          <div class="bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-amber-300">📌 เงื่อนไขการรับริสต์แบนด์เข้างาน</div>
+            <ol class="list-decimal list-inside space-y-1 text-zinc-200">
+              <li>ผู้จองสามารถมารับริสต์แบนด์แทนสมาชิกภายในกลุ่มได้</li>
+              <li>ตัวแทนรับริสต์แบนด์ต้องแสดง QR Code หรือหมายเลขการจอง เพื่อยืนยันสิทธิ์ในการรับ</li>
+              <li>สามารถรับริสต์แบนด์ได้ตามจำนวนบัตรที่จองและชำระเงินเรียบร้อยแล้วเท่านั้น</li>
+              <li>กรุณาตรวจสอบประเภทและจำนวนริสต์แบนด์ให้ถูกต้องก่อนออกจากจุดรับ</li>
+              <li>ริสต์แบนด์ที่รับไปแล้วไม่สามารถเปลี่ยนหรือคืนได้</li>
+            </ol>
+          </div>
+
+          <div class="bg-zinc-950/90 border border-red-400/30 rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-amber-300">📌 เงื่อนไขหลังการรับริสต์แบนด์</div>
+            <ol class="list-decimal list-inside space-y-1 text-zinc-200">
+              <li>เมื่อได้รับริสต์แบนด์แล้ว หากเกิดการสูญหาย ชำรุด หรือเสียหาย ทางผู้จัดงานขอสงวนสิทธิ์ไม่รับผิดชอบทุกกรณี</li>
+              <li>ไม่สามารถขอรับริสต์แบนด์ใหม่หรือเปลี่ยนเส้นได้ในกรณีที่สูญหายหรือชำรุด</li>
+            </ol>
+          </div>
+
+          <div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-4 space-y-1.5 text-xs text-zinc-300">
+            <div class="font-semibold text-amber-200">เงื่อนไขการซื้อบัตรและการรับโต๊ะ VIP</div>
+            <div>• โต๊ะปกติ 4 คน • อายุ 20 ปีบริบูรณ์ขึ้นไป • สั่งเครื่องดื่มเปิดโต๊ะตามที่ร้านกำหนด • ไม่คืนเงินทุกกรณี</div>
+            <div>• โต๊ะ VIP (กรณีจอง): ต้องแสดงหลักฐาน/Booking ID และรับโต๊ะก่อนเวลา 20.00 น. หากเลยเวลาโต๊ะหลุดทันที</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -659,16 +755,44 @@
         save("mm_bookings", list); addAudit("CHECK_IN", id, false, true); renderAdminTab();
       }
 
+      function showSuccessTicket(b) {
+        document.getElementById("doneBookingId").textContent = b.id;
+        document.getElementById("doneQrText").textContent = `QR-PASS: ${b.id}|${b.phone}|${b.seats}SEATS`;
+        document.getElementById("doneTicketMeta").innerHTML =
+          `<div>ผู้จอง: <strong>${b.name}</strong> • โทร: <strong>${b.phone}</strong></div>` +
+          `<div>แพ็กเกจ: <strong>${b.packageName} × ${b.qty}</strong> (${b.seats} ที่นั่ง) • โต๊ะ VIP: <strong>${b.tableId || "ไม่จองโต๊ะ"}</strong></div>` +
+          `<div>ยอดรวม: <strong class="text-orange-400">${(b.totalAmount || 0).toLocaleString()} บาท</strong> • สถานะ: <strong>${b.status}</strong></div>`;
+        showPage("success");
+      }
+
       document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
         const openBuy = () => { packQty = 1; pickedTable = null; renderPackages(); showPage("ticket"); };
         document.getElementById("navBuyBtn").onclick = openBuy; document.getElementById("heroBuyBtn").onclick = openBuy;
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
-        document.getElementById("toVipBtn").onclick = () => {
+
+        document.getElementById("lookupBtn").onclick = () => {
+          const q = document.getElementById("lookupInput").value.trim().toLowerCase();
+          const res = document.getElementById("lookupResult");
+          if (!q) return res.innerHTML = '<div class="text-amber-300 text-xs">กรุณากรอก Booking ID หรือเบอร์โทร</div>';
+          const matches = load("mm_bookings", []).filter((b) => b.id.toLowerCase() === q || b.phone.toLowerCase() === q);
+          if (!matches.length) return res.innerHTML = '<div class="text-red-300 text-xs">ไม่พบรายการจองในเครื่องนี้</div>';
+          res.innerHTML = matches.map((b) => `
+            <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} • ${b.packageName} ×${b.qty} • โต๊ะ: <strong>${b.tableId || "-"}</strong> • สถานะ: <strong>${b.status}</strong></div>
+              <button type="button" data-open-ticket="${b.id}" class="btn-gold px-3 py-1.5 rounded-lg font-bold">ดูทิกเก็ต</button>
+            </div>`).join("");
+          res.querySelectorAll("[data-open-ticket]").forEach((btn) => btn.onclick = () => {
+            const b = matches.find((x) => x.id === btn.dataset.openTicket);
+            if (b) showSuccessTicket(b);
+          });
+        };
+
+        document.getElementById("toVipTermsBtn").onclick = () => {
           const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
           if (!name || !phone) return alert("กรอกชื่อและเบอร์โทร");
-          if (!document.getElementById("acceptTicket").checked) return alert("กรุณายอมรับเงื่อนไข");
+          if (!document.getElementById("acceptTicket").checked) return alert("กรุณายอมรับเงื่อนไขการซื้อบัตร");
           const pkg = getPackages().find((p) => p.id === selectedPkgId) || DEFAULT_PACKAGES[0];
           draftBooking = {
             id: "MM-" + Date.now().toString().slice(-6), name, phone,
@@ -677,19 +801,30 @@
             unitPrice: pkg.price, ticketAmount: pkg.price * packQty, vipAmount: 0, tableId: null,
             createdAt: new Date().toLocaleString("th-TH"), status: "WAITING_SLIP", paymentStatus: "UNPAID", checkedIn: false
           };
-          renderFloor("customerFloor", false); showPage("vip-map");
+          document.getElementById("acceptVipTermsPage").checked = false;
+          showPage("vip-terms");
         };
+
+        document.getElementById("proceedToVipMapBtn").onclick = () => {
+          if (!document.getElementById("acceptVipTermsPage").checked) return alert("กรุณายอมรับเงื่อนไขการจองและรับโต๊ะ VIP");
+          document.getElementById("acceptVip").checked = true;
+          renderFloor("customerFloor", false);
+          showPage("vip-map");
+        };
+
         const goPay = () => {
           draftBooking.totalAmount = draftBooking.ticketAmount + draftBooking.vipAmount;
-          document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>แพ็กเกจ: <strong>${draftBooking.packageName} × ${draftBooking.qty}</strong> (${draftBooking.seats} ที่นั่ง)</div><div>โต๊ะ VIP: <strong>${draftBooking.tableId || "ไม่จองโต๊ะ"}</strong></div><div>ยอดรวม: <strong class="text-orange-400">${draftBooking.totalAmount.toLocaleString()} บาท</strong></div>`;
+          document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>ชื่อ: <strong>${draftBooking.name}</strong> (${draftBooking.phone})</div><div>แพ็กเกจ: <strong>${draftBooking.packageName} × ${draftBooking.qty}</strong> (${draftBooking.seats} ที่นั่ง)</div><div>โต๊ะ VIP: <strong>${draftBooking.tableId || "ไม่จองโต๊ะ"}</strong></div><div>ยอดรวม: <strong class="text-orange-400">${draftBooking.totalAmount.toLocaleString()} บาท</strong></div>`;
           showPage("payment");
         };
         document.getElementById("skipVipBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
+        document.getElementById("skipVipFromMapBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
         document.getElementById("confirmVipBtn").onclick = () => {
           if (!pickedTable) return alert("เลือกโต๊ะก่อน");
           if (!document.getElementById("acceptVip").checked) return alert("กรุณาติ๊กยอมรับเงื่อนไข 20.00 น.");
           draftBooking.tableId = pickedTable; draftBooking.vipAmount = 500; goPay();
         };
+
         document.getElementById("slipFile").onchange = (e) => {
           const f = e.target.files[0]; if (!f) return;
           const info = document.getElementById("slipFileInfo");
@@ -700,16 +835,16 @@
             const img = document.getElementById("slipPreview"); img.src = ev.target.result; img.classList.remove("hidden");
           }; r.readAsDataURL(f);
         };
+
         document.getElementById("submitSlipBtn").onclick = () => {
           if (!draftBooking?.slipData) return alert("กรุณาแนบสลิป");
           draftBooking.status = "PENDING_REVIEW"; draftBooking.submittedAt = new Date().toLocaleString("th-TH");
           const list = load("mm_bookings", []); list.unshift(draftBooking); save("mm_bookings", list);
           if (draftBooking.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === draftBooking.tableId); if (t) { t.status = "PENDING"; t.color = STATUS_COLOR.PENDING; save("mm_floor", fl); } }
           addAudit("CREATE_BOOKING", draftBooking.id, null, draftBooking.packageName);
-          document.getElementById("doneBookingId").textContent = draftBooking.id;
-          document.getElementById("doneQrText").textContent = `QR-PASS: ${draftBooking.id}|${draftBooking.phone}|${draftBooking.seats}SEATS`;
-          showPage("success");
+          showSuccessTicket(draftBooking);
         };
+
         document.getElementById("copyBookingIdBtn").onclick = () => { navigator.clipboard.writeText(document.getElementById("doneBookingId").textContent); alert("คัดลอก Booking ID แล้ว"); };
         document.getElementById("adminLoginBtn").onclick = () => {
           const email = document.getElementById("adminEmail").value.trim().toLowerCase();
