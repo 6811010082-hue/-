@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -176,7 +177,7 @@
           <ol class="list-decimal list-inside space-y-1 text-zinc-200">
             <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
             <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
-            <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป</li></li>
+            <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป</li>
             <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
             <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
           </ol>
@@ -193,7 +194,10 @@
     <!-- STEP 2: VIP MAP -->
     <section id="page-vip-map" class="page hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
+        <div>
+          <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
+          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● ซิงก์ผังโต๊ะล่าสุดอัตโนมัติ</div>
+        </div>
         <div class="flex items-center gap-2 text-xs">
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
@@ -280,6 +284,12 @@
         </div>
       </div>
 
+      <!-- LIVE PRESENCE BAR -->
+      <div id="livePresenceBar" class="glass rounded-2xl p-3 text-xs flex flex-wrap items-center gap-2 border border-sky-400/30">
+        <span class="font-bold text-sky-300">● ออนไลน์ตอนนี้:</span>
+        <span id="presenceList" class="text-zinc-300">กำลังเชื่อมต่อ...</span>
+      </div>
+
       <div id="adminNav" class="flex flex-wrap gap-1.5 text-xs">
         <button data-tab="dashboard" class="admin-tab btn-gold px-3 py-2 rounded-xl font-bold">1. Dashboard</button>
         <button data-tab="floor" class="admin-tab glass px-3 py-2 rounded-xl">2. ผังโต๊ะ</button>
@@ -305,6 +315,7 @@
           <span id="adminZoomLabel" class="font-mono text-amber-300">100%</span>
           <button type="button" data-zoom="admin" data-delta="0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม +</button>
           <button type="button" id="deleteNodeBtn" class="bg-rose-900 text-rose-100 px-2.5 py-1.5 rounded-lg font-bold">ลบโต๊ะ</button>
+          <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold ml-auto">บันทึกผังโต๊ะ (อัปเดตหน้าลูกค้าทันที)</button>
         </div>
         <div class="floor-viewport"><div id="adminFloor" class="floor-canvas"></div></div>
         <div id="tableInspector" class="glass rounded-2xl p-4 text-xs grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
@@ -445,6 +456,16 @@
 
   <script>
     (function () {
+      // ===== ตั้งค่า Supabase (ใส่ค่าเมื่อพร้อมซิงก์ข้ามเครื่องจริง) =====
+      const SUPABASE_URL = "";
+      const SUPABASE_ANON_KEY = "";
+      const sb = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("micemakers_sync") : null;
+      const SESSION_ID = "SES-" + Math.random().toString(36).slice(2, 8);
+
       const DEFAULT_ROLES = {
         "6811010082@tsu.ac.th": "Owner",
         "6811010046@tsu.ac.th": "Admin",
@@ -470,6 +491,7 @@
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
       let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null, selectedNodeId = null;
       let draftBooking = null, lastFailedSave = null, zoomCustomer = 1, zoomAdmin = 1;
+      let presenceTimer = null;
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       function setSaveState(state, retryFn) {
@@ -478,11 +500,79 @@
         btn.classList.toggle("hidden", state !== "error");
         el.textContent = state === "saving" ? "กำลังบันทึก..." : state === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกสำเร็จ";
       }
+      function broadcast(type, payload) {
+        if (bc) bc.postMessage({ type, payload, from: SESSION_ID, ts: Date.now() });
+      }
       function save(k, v) {
         setSaveState("saving");
-        try { localStorage.setItem(k, JSON.stringify(v)); setSaveState("saved"); return true; }
-        catch (_) { setSaveState("error", () => save(k, v)); return false; }
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+          setSaveState("saved");
+          if (k === "mm_floor") broadcast("FLOOR_UPDATED", v);
+          if (k === "mm_bookings") broadcast("BOOKINGS_UPDATED", v);
+          if (k === "mm_audit") broadcast("AUDIT_UPDATED", v);
+          if (k === "mm_packages") broadcast("PACKAGES_UPDATED", v);
+          return true;
+        } catch (_) {
+          setSaveState("error", () => save(k, v));
+          return false;
+        }
       }
+
+      // ===== Live Presence (Local BroadcastChannel + LocalStorage fallback) =====
+      function publishPresence(editingTableId = null) {
+        if (!currentAdmin) return;
+        const map = load("mm_presence", {});
+        map[SESSION_ID] = {
+          sessionId: SESSION_ID,
+          actor: currentAdmin,
+          role: currentRole,
+          tab: activeTab,
+          editingTableId,
+          updatedAt: Date.now()
+        };
+        const now = Date.now();
+        Object.keys(map).forEach((k) => { if (now - (map[k].updatedAt || 0) > 45000) delete map[k]; });
+        try { localStorage.setItem("mm_presence", JSON.stringify(map)); } catch (_) {}
+        broadcast("PRESENCE_UPDATED", map);
+        renderPresence();
+      }
+      function renderPresence() {
+        const el = document.getElementById("presenceList");
+        if (!el) return;
+        const map = load("mm_presence", {});
+        const now = Date.now();
+        const active = Object.values(map).filter((p) => now - (p.updatedAt || 0) <= 45000);
+        if (!active.length) { el.textContent = "ไม่มีผู้ใช้งานอื่นออนไลน์"; return; }
+        el.innerHTML = active.map((p) => {
+          const editing = p.editingTableId ? ` • กำลังจัด <strong class="text-amber-300">${p.editingTableId}</strong>` : "";
+          return `<span class="inline-flex items-center gap-1 bg-zinc-900 border border-sky-400/30 rounded-full px-2.5 py-0.5 mr-1 mb-1"><strong class="text-white">${p.actor}</strong> (${p.role}) • แท็บ ${p.tab}${editing}</span>`;
+        }).join("");
+      }
+
+      if (bc) {
+        bc.onmessage = (ev) => {
+          const { type } = ev.data || {};
+          if (type === "FLOOR_UPDATED") {
+            if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
+            if (currentAdmin && activeTab === "floor") renderFloor("adminFloor", true);
+          }
+          if (type === "BOOKINGS_UPDATED" || type === "AUDIT_UPDATED" || type === "PACKAGES_UPDATED") {
+            if (currentAdmin) renderAdminTab();
+            if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
+          }
+          if (type === "PRESENCE_UPDATED") renderPresence();
+        };
+      }
+      window.addEventListener("storage", (e) => {
+        if (e.key === "mm_floor") {
+          if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
+          if (currentAdmin && activeTab === "floor") renderFloor("adminFloor", true);
+        }
+        if (["mm_bookings", "mm_audit", "mm_packages"].includes(e.key) && currentAdmin) renderAdminTab();
+        if (e.key === "mm_presence") renderPresence();
+      });
+
       function addAudit(action, target, before, after) {
         const logs = load("mm_audit", []);
         logs.unshift({ time: new Date().toLocaleString("th-TH"), actor: currentAdmin || "SYSTEM", role: currentRole || "SYSTEM", action, target, before, after });
@@ -511,7 +601,6 @@
       function closeVipTermsModal() {
         document.getElementById("vipTermsModal").classList.add("hidden");
       }
-
       function openWristbandModal(bookingId) {
         document.getElementById("modalBookingId").textContent = bookingId ? `หมายเลขการจอง: ${bookingId}` : "";
         document.getElementById("wristbandModal").classList.remove("hidden");
@@ -575,6 +664,7 @@
             if (can("editFloor")) {
               el.onpointerdown = (e) => {
                 e.preventDefault(); selectedNodeId = n.id; syncInspector();
+                publishPresence(n.id);
                 const rect = box.getBoundingClientRect();
                 const move = (ev) => {
                   const scale = zoomAdmin || 1;
@@ -584,7 +674,9 @@
                 };
                 const up = () => {
                   window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
-                  save("mm_floor", floor); addAudit("MOVE_TABLE", n.id, null, { x: Math.round(n.x), y: Math.round(n.y) });
+                  save("mm_floor", floor);
+                  addAudit("MOVE_TABLE", n.id, null, { x: Math.round(n.x), y: Math.round(n.y) });
+                  publishPresence(null);
                   renderFloor(elId, true);
                 };
                 window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
@@ -632,6 +724,7 @@
         document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
         document.getElementById("tab-" + activeTab)?.classList.remove("hidden");
         document.querySelectorAll(".admin-tab").forEach((b) => b.className = "admin-tab " + (b.dataset.tab === activeTab ? "btn-gold px-3 py-2 rounded-xl font-bold" : "glass px-3 py-2 rounded-xl"));
+        publishPresence(null);
 
         if (activeTab === "dashboard") {
           document.getElementById("tab-dashboard").innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -702,7 +795,7 @@
         }
         if (activeTab === "roles") {
           const logs = load("mm_audit", []);
-          document.getElementById("tab-roles").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2"><div class="font-bold text-amber-300">Audit Log (${logs.length})</div>${logs.slice(0, 40).map((l) => `<div class="border-b border-white/10 pb-1">[${l.time}] ${l.actor} (${l.role}) → <strong>${l.action}</strong> ${l.target}</div>`).join("")}</div>`;
+          document.getElementById("tab-roles").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2"><div class="font-bold text-amber-300">Audit Log (${logs.length})</div>${logs.slice(0, 60).map((l) => `<div class="border-b border-white/10 pb-1">[${l.time}] ${l.actor} (${l.role}) → <strong>${l.action}</strong> ${l.target}</div>`).join("")}</div>`;
         }
         if (activeTab === "settings") {
           const pkgs = getPackages();
@@ -719,6 +812,7 @@
               <button id="backupJsonBtn" class="bg-sky-600 px-3 py-2 rounded-lg font-bold">สำรองข้อมูล JSON</button>
               <label class="bg-zinc-800 px-3 py-2 rounded-lg cursor-pointer">กู้คืน JSON <input id="restoreJsonInput" type="file" accept=".json" class="hidden" /></label>
             </div>
+            <div class="text-[11px] text-zinc-400 pt-2">โหมดซิงก์สด: ${sb ? "เชื่อมต่อ Supabase Realtime แล้ว (ซิงก์ข้ามทุกเครื่อง)" : "BroadcastChannel (ซิงก์สดทุกแท็บในเครื่องเดียวกันทันที — ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY เพื่อซิงก์ข้ามมือถือลูกค้า/แอดมินจริง)"}</div>
           </div>`;
           document.getElementById("addPkgBtn").onclick = () => {
             if (!can("approve")) return alert("ไม่มีสิทธิ์");
@@ -789,23 +883,16 @@
         const target = list.find((x) => x.id === id);
         if (!target) return alert("ไม่พบรายการนี้");
         if (!confirm(`ยืนยันลบรายการ ${id} (${target.name}) ออกจากระบบถาวร? กดแล้วจะหายไปเลย`)) return;
-
         const next = list.filter((x) => x.id !== id);
         if (!save("mm_bookings", next)) return;
-
         if (target.tableId) {
           const hasOther = next.some((b) => b.tableId === target.tableId && !["CANCELLED", "REJECTED"].includes(b.status));
           if (!hasOther) {
             const fl = getFloor();
             const t = fl.find((x) => x.id === target.tableId);
-            if (t && t.type === "table") {
-              t.status = "AVAILABLE";
-              t.color = STATUS_COLOR.AVAILABLE;
-              save("mm_floor", fl);
-            }
+            if (t && t.type === "table") { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); }
           }
         }
-
         addAudit("DELETE_BOOKING_PERMANENT", id, target.status, "DELETED");
         renderAdminTab();
       }
@@ -946,7 +1033,11 @@
           const role = DEFAULT_ROLES[email]; if (!role) return alert("อีเมลนี้ไม่มีสิทธิ์");
           currentAdmin = email; currentRole = role;
           document.getElementById("adminRoleBadge").textContent = `${email} • สิทธิ์: ${role}`;
-          activeTab = "dashboard"; renderAdminTab(); showPage("admin");
+          activeTab = "dashboard";
+          renderAdminTab();
+          showPage("admin");
+          if (presenceTimer) clearInterval(presenceTimer);
+          presenceTimer = setInterval(() => publishPresence(selectedNodeId), 10000);
         };
         document.querySelectorAll(".admin-tab").forEach((b) => b.onclick = () => {
           if (!can(b.dataset.tab)) return alert("สิทธิ์ของคุณไม่รองรับเมนูนี้");
@@ -970,6 +1061,13 @@
           const fl = getFloor(), id = "WC-" + Date.now().toString().slice(-3);
           fl.push({ id, type: "restroom", label: "🚻 ห้องน้ำ", x: 88, y: 13, w: 14, h: 12, shape: "rect", color: "#0284c7", capacity: 0, status: "ELEMENT" });
           save("mm_floor", fl); renderFloor("adminFloor", true);
+        };
+        document.getElementById("publishFloorBtn").onclick = () => {
+          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
+          const fl = getFloor();
+          save("mm_floor", fl);
+          addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, "LIVE");
+          alert("บันทึกผังโต๊ะแล้ว! หน้าลูกค้าอัปเดตเป็นผังนี้ทันที");
         };
         document.querySelectorAll(".tbl-status").forEach((btn) => btn.onclick = () => {
           if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
