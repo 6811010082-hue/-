@@ -466,11 +466,12 @@
       const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("micemakers_sync") : null;
       const SESSION_ID = "SES-" + Math.random().toString(36).slice(2, 8);
 
+      // แอดมินทั้ง 4 คนมีสิทธิ์เต็มเหมือนแอดมินหลัก
       const DEFAULT_ROLES = {
         "6811010082@tsu.ac.th": "Owner",
         "6811010046@tsu.ac.th": "Admin",
         "poopaesutida93@gmail.com": "Admin",
-        "muhsinah.1112@gmail.com": "Staff"
+        "muhsinah.1112@gmail.com": "Admin"
       };
       const DEFAULT_PACKAGES = [
         { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159 },
@@ -579,12 +580,8 @@
         save("mm_audit", logs.slice(0, 300));
       }
       function can(perm) {
-        const map = {
-          Owner: ["dashboard","floor","bookings","crm","slips","checkin","finance","roles","settings","approve","refund","editFloor"],
-          Admin: ["dashboard","floor","bookings","crm","slips","checkin","finance","approve","refund","editFloor"],
-          Staff: ["dashboard","crm","checkin","bookings"]
-        };
-        return (map[currentRole] || []).includes(perm);
+        const fullAccess = ["dashboard","floor","bookings","crm","slips","checkin","finance","roles","settings","approve","refund","editFloor"];
+        return Boolean(currentRole && DEFAULT_ROLES[currentAdmin] && fullAccess.includes(perm));
       }
       function showPage(name) {
         document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
@@ -723,7 +720,10 @@
         const bookings = load("mm_bookings", []), f = computeFinance(bookings);
         document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
         document.getElementById("tab-" + activeTab)?.classList.remove("hidden");
-        document.querySelectorAll(".admin-tab").forEach((b) => b.className = "admin-tab " + (b.dataset.tab === activeTab ? "btn-gold px-3 py-2 rounded-xl font-bold" : "glass px-3 py-2 rounded-xl"));
+        document.querySelectorAll(".admin-tab").forEach((b) => {
+          const isActive = b.dataset.tab === activeTab;
+          b.className = "admin-tab " + (isActive ? "btn-gold px-3 py-2 rounded-xl font-bold" : "glass px-3 py-2 rounded-xl");
+        });
         publishPresence(null);
 
         if (activeTab === "dashboard") {
@@ -749,8 +749,10 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <button data-view-slip="${b.id}" class="bg-sky-600 px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>
-                ${can("approve") ? `<button data-approve="${b.id}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button><button data-reject="${b.id}" class="bg-red-600 px-3 py-1.5 rounded-lg font-bold">ปฏิเสธ</button>` : ""}
-                ${can("refund") ? `<button data-cancel="${b.id}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ยกเลิก/คืนเงิน</button><button data-delete="${b.id}" class="bg-rose-950 border border-rose-500/50 text-rose-200 px-3 py-1.5 rounded-lg font-bold">ลบถาวร</button>` : ""}
+                <button data-approve="${b.id}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
+                <button data-reject="${b.id}" class="bg-red-600 px-3 py-1.5 rounded-lg font-bold">ปฏิเสธ</button>
+                <button data-cancel="${b.id}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ยกเลิก/คืนเงิน</button>
+                <button data-delete="${b.id}" class="bg-rose-950 border border-rose-500/50 text-rose-200 px-3 py-1.5 rounded-lg font-bold">ลบถาวร</button>
               </div>
             </div>`).join("") : '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
           target.querySelectorAll("[data-view-slip]").forEach((btn) => btn.onclick = () => openSlipModal(btn.dataset.viewSlip));
@@ -795,7 +797,12 @@
         }
         if (activeTab === "roles") {
           const logs = load("mm_audit", []);
-          document.getElementById("tab-roles").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2"><div class="font-bold text-amber-300">Audit Log (${logs.length})</div>${logs.slice(0, 60).map((l) => `<div class="border-b border-white/10 pb-1">[${l.time}] ${l.actor} (${l.role}) → <strong>${l.action}</strong> ${l.target}</div>`).join("")}</div>`;
+          document.getElementById("tab-roles").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2">
+            <div class="font-bold text-amber-300">แอดมินสิทธิ์เต็ม (4 คน)</div>
+            <div class="text-zinc-300">${Object.entries(DEFAULT_ROLES).map(([mail, r]) => `${mail} (${r})`).join(" • ")}</div>
+            <div class="font-bold text-amber-300 pt-2">Audit Log (${logs.length})</div>
+            ${logs.slice(0, 60).map((l) => `<div class="border-b border-white/10 pb-1">[${l.time}] ${l.actor} (${l.role}) → <strong>${l.action}</strong> ${l.target}</div>`).join("")}
+          </div>`;
         }
         if (activeTab === "settings") {
           const pkgs = getPackages();
@@ -815,7 +822,6 @@
             <div class="text-[11px] text-zinc-400 pt-2">โหมดซิงก์สด: ${sb ? "เชื่อมต่อ Supabase Realtime แล้ว (ซิงก์ข้ามทุกเครื่อง)" : "BroadcastChannel (ซิงก์สดทุกแท็บในเครื่องเดียวกันทันที — ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY เพื่อซิงก์ข้ามมือถือลูกค้า/แอดมินจริง)"}</div>
           </div>`;
           document.getElementById("addPkgBtn").onclick = () => {
-            if (!can("approve")) return alert("ไม่มีสิทธิ์");
             const name = document.getElementById("newPkgName").value.trim(), seats = Number(document.getElementById("newPkgSeats").value), price = Number(document.getElementById("newPkgPrice").value);
             if (!name || !seats || !price) return alert("กรอกข้อมูลให้ครบ");
             const next = [...pkgs, { id: "CUSTOM_" + Date.now().toString().slice(-4), name, seats, price }];
@@ -1032,7 +1038,7 @@
           const email = document.getElementById("adminEmail").value.trim().toLowerCase();
           const role = DEFAULT_ROLES[email]; if (!role) return alert("อีเมลนี้ไม่มีสิทธิ์");
           currentAdmin = email; currentRole = role;
-          document.getElementById("adminRoleBadge").textContent = `${email} • สิทธิ์: ${role}`;
+          document.getElementById("adminRoleBadge").textContent = `${email} • สิทธิ์: ${role} (สิทธิ์เต็มทุกเมนู)`;
           activeTab = "dashboard";
           renderAdminTab();
           showPage("admin");
@@ -1040,7 +1046,6 @@
           presenceTimer = setInterval(() => publishPresence(selectedNodeId), 10000);
         };
         document.querySelectorAll(".admin-tab").forEach((b) => b.onclick = () => {
-          if (!can(b.dataset.tab)) return alert("สิทธิ์ของคุณไม่รองรับเมนูนี้");
           activeTab = b.dataset.tab; renderAdminTab();
         });
         document.querySelectorAll("[data-zoom]").forEach((btn) => btn.onclick = () => {
@@ -1051,40 +1056,34 @@
         });
         document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); };
         document.getElementById("addTableBtn").onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const fl = getFloor(), id = "VIP-" + String(fl.filter((x) => x.type === "table").length + 1).padStart(2, "0");
           fl.push({ id, type: "table", label: id, x: 50, y: 55, w: 15, h: 16, shape: "round", color: "#16a34a", capacity: 4, status: "AVAILABLE" });
           save("mm_floor", fl); selectedNodeId = id; syncInspector(); addAudit("ADD_TABLE", id, null, null); renderFloor("adminFloor", true);
         };
         document.getElementById("addRestroomBtn").onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const fl = getFloor(), id = "WC-" + Date.now().toString().slice(-3);
           fl.push({ id, type: "restroom", label: "🚻 ห้องน้ำ", x: 88, y: 13, w: 14, h: 12, shape: "rect", color: "#0284c7", capacity: 0, status: "ELEMENT" });
           save("mm_floor", fl); renderFloor("adminFloor", true);
         };
         document.getElementById("publishFloorBtn").onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const fl = getFloor();
           save("mm_floor", fl);
           addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, "LIVE");
           alert("บันทึกผังโต๊ะแล้ว! หน้าลูกค้าอัปเดตเป็นผังนี้ทันที");
         };
         document.querySelectorAll(".tbl-status").forEach((btn) => btn.onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId);
           if (!t || t.type !== "table") return alert("เลือกโต๊ะก่อน");
           const prev = t.status; t.status = btn.dataset.status; t.color = STATUS_COLOR[t.status];
           save("mm_floor", fl); addAudit("SET_TABLE_STATUS", t.id, prev, t.status); renderFloor("adminFloor", true);
         });
         document.getElementById("deleteNodeBtn").onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const hasActive = load("mm_bookings", []).some((b) => b.tableId === selectedNodeId && !["CANCELLED","REJECTED"].includes(b.status));
           if (hasActive) return alert("ลบไม่ได้ เพราะมีรายการจองค้างอยู่");
           const fl = getFloor().filter((x) => x.id !== selectedNodeId);
           save("mm_floor", fl); selectedNodeId = null; addAudit("DELETE_TABLE", selectedNodeId, null, null); renderFloor("adminFloor", true);
         };
         document.getElementById("saveNodeBtn").onclick = () => {
-          if (!can("editFloor")) return alert("ไม่มีสิทธิ์");
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId);
           if (t) {
             t.label = document.getElementById("tLabel").value.trim() || t.label;
