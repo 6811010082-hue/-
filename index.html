@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -152,7 +152,7 @@
         <button type="button" data-nav="home" class="text-xs border border-white/15 px-3 py-1.5 rounded-lg">กลับหน้าแรก</button>
       </div>
       <div class="glass rounded-3xl p-6 space-y-5">
-        <div id="packageGrid" class="grid grid-cols-1</div>
+        <div id="packageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <div class="flex items-center justify-between bg-zinc-950 border border-white/10 rounded-2xl p-4">
           <button type="button" id="packQtyMinus" class="w-11 h-11 rounded-xl bg-zinc-800 text-xl font-bold">−</button>
           <div class="text-center">
@@ -176,7 +176,7 @@
           <ol class="list-decimal list-inside space-y-1 text-zinc-200">
             <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
             <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
-            <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 o. เป็นต้นไป</li>
+            <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
             <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
             <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
           </ol>
@@ -450,7 +450,6 @@
       };
       const DEFAULT_PACKAGES = [
         { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159 },
-        { id: "PAIR", name: "บัตรคู่", seats: 2, price: 299 },
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
       const STATUS_COLOR = { AVAILABLE: "#16a34a", PENDING: "#eab308", CONFIRMED: "#dc2626", CLOSED: "#3f3f46" };
@@ -602,7 +601,6 @@
           totalBookings: bookings.length,
           uniqueCustomers: new Set(active.map((b) => b.phone)).size,
           singleCount: active.filter((b) => b.packageId === "SINGLE").reduce((s, b) => s + b.qty, 0),
-          pairCount: active.filter((b) => b.packageId === "PAIR").reduce((s, b) => s + b.qty, 0),
           bundle4Count: active.filter((b) => b.packageId === "BUNDLE4").reduce((s, b) => s + b.qty, 0),
           grossSales: active.reduce((s, b) => s + b.totalAmount, 0),
           paidAmount: bookings.filter((b) => b.paymentStatus === "PAID").reduce((s, b) => s + b.totalAmount, 0),
@@ -630,7 +628,7 @@
             <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">ลูกค้าไม่ซ้ำ</div><div class="text-2xl font-bold">${f.uniqueCustomers}</div></div>
             <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">ยอดขายรวม</div><div class="text-2xl font-bold text-orange-400">${f.grossSales.toLocaleString()}</div></div>
             <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">เช็กอินแล้ว</div><div class="text-2xl font-bold text-emerald-400">${f.checkedInCount}</div></div>
-            <div class="glass p-4 rounded-2xl">เดี่ยว: <strong>${f.singleCount}</strong> • คู่: <strong>${f.pairCount}</strong> • 4ใบ: <strong>${f.bundle4Count}</strong></div>
+            <div class="glass p-4 rounded-2xl">เดี่ยว: <strong>${f.singleCount}</strong> • 4ใบ: <strong>${f.bundle4Count}</strong></div>
             <div class="glass p-4 rounded-2xl">ชำระแล้ว: <strong>${f.paidAmount.toLocaleString()}</strong></div>
             <div class="glass p-4 rounded-2xl">รอตรวจ: <strong>${f.pendingReviewAmount.toLocaleString()}</strong></div>
             <div class="glass p-4 rounded-2xl">ยกเลิก: <strong>${f.cancelledCount}</strong></div>
