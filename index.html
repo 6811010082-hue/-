@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -293,7 +293,7 @@
     <section id="page-admin-login" class="page hidden max-w-md mx-auto">
       <div class="glass rounded-3xl p-6 space-y-4">
         <h2 class="text-xl font-bold text-center">เข้าสู่ระบบแอดมิน (/admin)</h2>
-        <input id="adminEmail" type="email" placeholder="อีเมลแอดมิน (เช่น 6811010082@tsu.ac.th)" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
+        <input id="adminEmail" type="email" placeholder="อีเมลแอดมินเท่านั้น บุคคลภายนอกห้ามเข้า" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
         <button type="button" id="adminLoginBtn" class="w-full btn-gold rounded-2xl py-3 font-bold">เข้าสู่ระบบ</button>
       </div>
     </section>
@@ -646,13 +646,14 @@
               <div class="flex flex-wrap gap-2">
                 <button data-view-slip="${b.id}" class="bg-sky-600 px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>
                 ${can("approve") ? `<button data-approve="${b.id}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button><button data-reject="${b.id}" class="bg-red-600 px-3 py-1.5 rounded-lg font-bold">ปฏิเสธ</button>` : ""}
-                ${can("refund") ? `<button data-cancel="${b.id}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ยกเลิก/คืนเงิน</button>` : ""}
+                ${can("refund") ? `<button data-cancel="${b.id}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ยกเลิก/คืนเงิน</button><button data-delete="${b.id}" class="bg-rose-950 border border-rose-500/50 text-rose-200 px-3 py-1.5 rounded-lg font-bold">ลบถาวร</button>` : ""}
               </div>
             </div>`).join("") : '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
           target.querySelectorAll("[data-view-slip]").forEach((btn) => btn.onclick = () => openSlipModal(btn.dataset.viewSlip));
           target.querySelectorAll("[data-approve]").forEach((btn) => btn.onclick = () => decideBooking(btn.dataset.approve, true));
           target.querySelectorAll("[data-reject]").forEach((btn) => btn.onclick = () => decideBooking(btn.dataset.reject, false));
           target.querySelectorAll("[data-cancel]").forEach((btn) => btn.onclick = () => cancelBooking(btn.dataset.cancel));
+          target.querySelectorAll("[data-delete]").forEach((btn) => btn.onclick = () => deleteBookingPermanent(btn.dataset.delete));
         }
         if (activeTab === "crm") {
           const box = document.getElementById("tab-crm");
@@ -770,6 +771,32 @@
         b.status = "CANCELLED"; b.cancelReason = reason; b.refundStatus = "REFUNDED_PENDING";
         if (b.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === b.tableId); if (t) { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); } }
         save("mm_bookings", list); addAudit("CANCEL_BOOKING", id, prev, "CANCELLED"); renderAdminTab();
+      }
+
+      function deleteBookingPermanent(id) {
+        const list = load("mm_bookings", []);
+        const target = list.find((x) => x.id === id);
+        if (!target) return alert("ไม่พบรายการนี้");
+        if (!confirm(`ยืนยันลบรายการ ${id} (${target.name}) ออกจากระบบถาวร? กดแล้วจะหายไปเลย`)) return;
+
+        const next = list.filter((x) => x.id !== id);
+        if (!save("mm_bookings", next)) return;
+
+        if (target.tableId) {
+          const hasOther = next.some((b) => b.tableId === target.tableId && !["CANCELLED", "REJECTED"].includes(b.status));
+          if (!hasOther) {
+            const fl = getFloor();
+            const t = fl.find((x) => x.id === target.tableId);
+            if (t && t.type === "table") {
+              t.status = "AVAILABLE";
+              t.color = STATUS_COLOR.AVAILABLE;
+              save("mm_floor", fl);
+            }
+          }
+        }
+
+        addAudit("DELETE_BOOKING_PERMANENT", id, target.status, "DELETED");
+        renderAdminTab();
       }
 
       function checkIn(id) {
