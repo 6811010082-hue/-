@@ -32,19 +32,19 @@
     .floor-viewport {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
-      min-height: 380px;
+      height: 540px;
+      min-height: 360px;
+      max-height: 78vh;
       background: #0b0b0f;
       border: 1px solid rgba(249, 115, 22, 0.35);
       border-radius: 1rem;
       overflow: auto;
+      resize: vertical;
     }
     .floor-canvas {
       position: relative;
-      width: 100%;
-      height: 100%;
-      min-width: 760px;
-      min-height: 460px;
+      width: 960px;
+      height: 600px;
       transform-origin: top left;
       background-color: #0b0b0f;
     }
@@ -325,6 +325,7 @@
           <button type="button" id="addZoneBtn" class="bg-amber-700 text-white px-3 py-1.5 rounded-lg font-bold">+ โซน</button>
           <button type="button" id="addRestroomBtn" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg font-bold">+ ห้องน้ำ</button>
           <button type="button" id="duplicateNodeBtn" class="bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold">คัดลอก</button>
+          <button type="button" id="autoGridBtn" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold">จัดเรียงโต๊ะ</button>
           <button type="button" id="deleteNodeBtn" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบชิ้นส่วน</button>
           <button type="button" id="clearFloorBtn" class="bg-rose-950 border border-rose-500/50 text-rose-200 px-3 py-1.5 rounded-lg font-bold">ล้างผัง</button>
           <button type="button" id="resetDefaultFloorBtn" class="bg-zinc-800 text-zinc-200 px-3 py-1.5 rounded-lg font-bold">ผังเดิม</button>
@@ -343,11 +344,29 @@
           <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกผังโต๊ะ</button>
         </div>
 
+        <!-- CANVAS SIZE CONTROLS -->
+        <div class="glass rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-amber-300 font-bold">ขนาดผังสีดำ:</span>
+          <button type="button" id="canvasWPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">+ กว้าง</button>
+          <button type="button" id="canvasHPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">+ สูง</button>
+          <button type="button" id="canvasAutoFitBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">ขยายตามชิ้นส่วน</button>
+          <button type="button" id="canvasResetSizeBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">ขนาดมาตรฐาน</button>
+          <label class="flex items-center gap-1 ml-1">
+            <span class="text-zinc-400">W</span>
+            <input id="canvasWInput" type="number" min="600" max="3200" step="40" class="w-20 bg-zinc-950 border border-white/15 rounded px-2 py-1 font-mono" />
+          </label>
+          <label class="flex items-center gap-1">
+            <span class="text-zinc-400">H</span>
+            <input id="canvasHInput" type="number" min="400" max="2400" step="40" class="w-20 bg-zinc-950 border border-white/15 rounded px-2 py-1 font-mono" />
+          </label>
+          <span id="canvasSizeLabel" class="font-mono text-amber-300 ml-auto">960 × 600 px</span>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-8 space-y-2">
             <div class="floor-viewport" id="adminFloorViewport"><div id="adminFloor" class="floor-canvas grid-on"></div></div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-              <span>ลากย้าย • ลากจุดจับ 8 ทิศทางเพื่อย่อ/ขยาย • กดปุ่มลูกศรเพื่อขยับทีละนิด • Ctrl/Cmd+Z/Y/D</span>
+              <span>ลากย้าย • ลากจุดจับ 8 ทิศทางเพื่อย่อ/ขยาย • ลากขอบล่างกรอบเพื่อเพิ่มความสูง • Ctrl/Cmd+Z/Y/D</span>
               <select id="moveFromBooking" class="bg-zinc-950 border border-white/15 rounded-lg px-2 py-1 text-xs"></select>
             </div>
           </div>
@@ -592,6 +611,7 @@
         { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159 },
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
+      const DEFAULT_CANVAS_SIZE = { w: 960, h: 600 };
       const STATUS_COLOR = { AVAILABLE: "#16a34a", PENDING: "#eab308", CONFIRMED: "#dc2626", CLOSED: "#3f3f46" };
       const DEFAULT_FLOOR = [
         { id: "STAGE", type: "stage", label: "STAGE วงทัพห้า", x: 50, y: 13, w: 58, h: 13, rot: 0, radius: 10, opacity: 100, borderWidth: 1, borderColor: "#ffffff", color: "#ea580c", capacity: 0, vipPrice: 0, status: "ELEMENT" },
@@ -635,6 +655,43 @@
           return false;
         }
       }
+
+      function getCanvasSize() {
+        const s = load("mm_floor_size", DEFAULT_CANVAS_SIZE);
+        return { w: Math.max(600, Number(s.w) || 960), h: Math.max(400, Number(s.h) || 600) };
+      }
+      function setCanvasSize(w, h, persist = true) {
+        const next = {
+          w: Math.min(3200, Math.max(600, Math.round(w))),
+          h: Math.min(2400, Math.max(400, Math.round(h)))
+        };
+        if (persist) {
+          try { localStorage.setItem("mm_floor_size", JSON.stringify(next)); } catch (_) {}
+          broadcast("CANVAS_SIZE_UPDATED", next);
+        }
+        ["adminFloor", "customerFloor"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.width = next.w + "px";
+          el.style.height = next.h + "px";
+        });
+        const wi = document.getElementById("canvasWInput"), hi = document.getElementById("canvasHInput"), lbl = document.getElementById("canvasSizeLabel");
+        if (wi) wi.value = next.w;
+        if (hi) hi.value = next.h;
+        if (lbl) lbl.textContent = `${next.w} × ${next.h} px`;
+      }
+      function autoExpandCanvasForNodes(floor) {
+        const cur = getCanvasSize();
+        let needW = cur.w, needH = cur.h;
+        (floor || []).forEach((n) => {
+          const rightEdge = ((n.x || 50) + (n.w || 15) / 2) / 100;
+          const bottomEdge = ((n.y || 50) + (n.h || 16) / 2) / 100;
+          if (rightEdge > 0.92) needW = Math.min(3200, Math.max(needW, cur.w + 240));
+          if (bottomEdge > 0.92) needH = Math.min(2400, Math.max(needH, cur.h + 200));
+        });
+        setCanvasSize(needW, needH, needW !== cur.w || needH !== cur.h);
+      }
+
       function commitFloor(nextFloor) {
         undoStack.push(cloneFloor(getFloor()));
         if (undoStack.length > 40) undoStack.shift();
@@ -677,12 +734,14 @@
         if (currentAdmin) renderAdminTab();
       }
       if (bc) bc.onmessage = (ev) => {
-        const { type } = ev.data || {};
+        const { type, payload } = ev.data || {};
         if (["FLOOR_UPDATED", "BOOKINGS_UPDATED", "AUDIT_UPDATED", "PACKAGES_UPDATED"].includes(type)) syncLiveViews();
+        if (type === "CANVAS_SIZE_UPDATED" && payload) setCanvasSize(payload.w, payload.h, false);
         if (type === "PRESENCE_UPDATED") renderPresence();
       };
       window.addEventListener("storage", (e) => {
         if (["mm_floor", "mm_bookings", "mm_audit", "mm_packages"].includes(e.key)) syncLiveViews();
+        if (e.key === "mm_floor_size") { const s = getCanvasSize(); setCanvasSize(s.w, s.h, false); }
         if (e.key === "mm_presence") renderPresence();
       });
 
@@ -748,21 +807,43 @@
         if (!canEditFloor()) return;
         const fl = getFloor(), src = fl.find((x) => x.id === selectedNodeId);
         if (!src) return alert("เลือกชิ้นส่วนบนผังก่อน");
+        const idx = fl.filter((x) => x.type === src.type).length + 1;
+        const baseLabel = (src.label || src.id).replace(/\s*\(สำเนา.*?\)/g, "");
+        let nx = src.x + 8, ny = src.y + 4;
+        if (nx > 92) { nx = 14; ny = Math.min(90, src.y + 20); }
         const clone = {
           ...src,
           id: (src.type === "table" ? "VIP-" : "ITEM-") + Date.now().toString().slice(-4),
-          label: src.label + " (สำเนา)",
-          x: Math.min(90, src.x + 6), y: Math.min(88, src.y + 6),
+          label: src.type === "table" ? `VIP-${String(idx).padStart(2, "0")}` : `${baseLabel} ${idx}`,
+          x: nx, y: ny,
           status: src.type === "table" ? "AVAILABLE" : src.status,
           color: src.type === "table" ? STATUS_COLOR.AVAILABLE : src.color
         };
         fl.push(clone); commitFloor(fl); selectedNodeId = clone.id;
         addAudit("DUPLICATE_NODE", clone.id, src.id, null); syncLiveViews();
       }
+      function autoArrangeTables() {
+        if (!canEditFloor()) return;
+        const fl = getFloor();
+        const tables = fl.filter((n) => n.type === "table");
+        if (!tables.length) return alert("ไม่มีโต๊ะให้จัดเรียง");
+        const cols = Math.max(2, Math.min(6, Math.ceil(Math.sqrt(tables.length * 1.4))));
+        const rows = Math.ceil(tables.length / cols);
+        const startX = 14, endX = 88, startY = 34, endY = 86;
+        tables.forEach((t, i) => {
+          const c = i % cols, r = Math.floor(i / cols);
+          t.x = cols === 1 ? 50 : Math.round(startX + (c * (endX - startX)) / (cols - 1));
+          t.y = rows === 1 ? 55 : Math.round(startY + (r * (endY - startY)) / Math.max(1, rows - 1));
+        });
+        const cur = getCanvasSize();
+        if (rows > 3) setCanvasSize(Math.max(cur.w, cols * 220), Math.max(cur.h, rows * 190 + 220));
+        commitFloor(fl); addAudit("AUTO_GRID_TABLES", `${tables.length} โต๊ะ`, null, `${cols}x${rows}`); syncLiveViews();
+      }
 
       function renderFloor(elId, isAdmin) {
         const editorAllowed = isAdmin && canEditFloor();
         const box = document.getElementById(elId), floor = getFloor(), bookings = load("mm_bookings", []);
+        autoExpandCanvasForNodes(floor);
         box.classList.toggle("grid-on", gridEnabled);
         box.innerHTML = "";
 
@@ -1006,7 +1087,7 @@
             save("mm_packages", [...pkgs, { id: "CUSTOM_" + Date.now().toString().slice(-4), name, seats, price }]); addAudit("ADD_PACKAGE", name, null, { seats, price }); renderAdminTab();
           };
           document.getElementById("backupJsonBtn").onclick = () => {
-            const dump = JSON.stringify({ bookings: load("mm_bookings", []), floor: getFloor(), packages: pkgs, audit: load("mm_audit", []) }, null, 2);
+            const dump = JSON.stringify({ bookings: load("mm_bookings", []), floor: getFloor(), canvasSize: getCanvasSize(), packages: pkgs, audit: load("mm_audit", []) }, null, 2);
             const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([dump], { type: "application/json" })); a.download = "micemakers-backup.json"; a.click();
           };
           document.getElementById("restoreJsonInput").onchange = (e) => {
@@ -1015,6 +1096,7 @@
               const data = JSON.parse(ev.target.result);
               if (data.bookings) save("mm_bookings", data.bookings);
               if (data.floor) save("mm_floor", data.floor);
+              if (data.canvasSize) setCanvasSize(data.canvasSize.w, data.canvasSize.h, true);
               if (data.packages) save("mm_packages", data.packages);
               addAudit("RESTORE_BACKUP", f.name, null, null); renderAdminTab();
             }; r.readAsText(f);
@@ -1081,6 +1163,9 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
+        const initSize = getCanvasSize();
+        setCanvasSize(initSize.w, initSize.h, false);
+
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
         const openBuy = () => { packQty = 1; pickedTable = null; ticketTermsAccepted = false; renderPackages(); showPage("ticket"); };
         document.getElementById("navBuyBtn").onclick = openBuy; document.getElementById("heroBuyBtn").onclick = openBuy;
@@ -1210,6 +1295,23 @@
         }, { passive: false });
         document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); };
 
+        document.getElementById("canvasWPlusBtn").onclick = () => { const s = getCanvasSize(); setCanvasSize(s.w + 160, s.h); };
+        document.getElementById("canvasHPlusBtn").onclick = () => { const s = getCanvasSize(); setCanvasSize(s.w, s.h + 140); };
+        document.getElementById("canvasResetSizeBtn").onclick = () => setCanvasSize(DEFAULT_CANVAS_SIZE.w, DEFAULT_CANVAS_SIZE.h);
+        document.getElementById("canvasAutoFitBtn").onclick = () => {
+          const fl = getFloor();
+          let maxRight = 960, maxBottom = 600;
+          fl.forEach((n) => {
+            const r = (((n.x || 50) + (n.w || 15) / 2) / 100) * 1280 + 120;
+            const b = (((n.y || 50) + (n.h || 16) / 2) / 100) * 900 + 120;
+            if (r > maxRight) maxRight = r;
+            if (b > maxBottom) maxBottom = b;
+          });
+          setCanvasSize(Math.min(3200, maxRight), Math.min(2400, maxBottom));
+        };
+        document.getElementById("canvasWInput").onchange = (e) => { const s = getCanvasSize(); setCanvasSize(Number(e.target.value) || s.w, s.h); };
+        document.getElementById("canvasHInput").onchange = (e) => { const s = getCanvasSize(); setCanvasSize(s.w, Number(e.target.value) || s.h); };
+
         document.getElementById("toggleGridBtn").onclick = () => { gridEnabled = !gridEnabled; document.getElementById("toggleGridBtn").textContent = `Grid: ${gridEnabled ? "เปิด" : "ปิด"}`; renderFloor("adminFloor", true); renderFloor("customerFloor", false); };
         document.getElementById("undoFloorBtn").onclick = () => { if (!canEditFloor() || !undoStack.length) return; redoStack.push(cloneFloor(getFloor())); save("mm_floor", undoStack.pop()); updateUndoRedoButtons(); syncLiveViews(); };
         document.getElementById("redoFloorBtn").onclick = () => { if (!canEditFloor() || !redoStack.length) return; undoStack.push(cloneFloor(getFloor())); save("mm_floor", redoStack.pop()); updateUndoRedoButtons(); syncLiveViews(); };
@@ -1218,6 +1320,7 @@
         document.getElementById("addZoneBtn").onclick = () => { if (!canEditFloor()) return; const fl = getFloor(), id = "ZONE-" + Date.now().toString().slice(-3); fl.push({ id, type: "zone", label: "โซนใหม่", x: 50, y: 50, w: 28, h: 20, rot: 0, radius: 10, opacity: 100, borderWidth: 1, borderColor: "#ffffff", color: "#7c3aed", capacity: 0, vipPrice: 0, status: "ELEMENT" }); commitFloor(fl); selectedNodeId = id; addAudit("ADD_ZONE", id, null, null); syncLiveViews(); };
         document.getElementById("addRestroomBtn").onclick = () => { if (!canEditFloor()) return; const fl = getFloor(), id = "WC-" + Date.now().toString().slice(-3); fl.push({ id, type: "restroom", label: "🚻 ห้องน้ำ", x: 88, y: 13, w: 14, h: 12, rot: 0, radius: 10, opacity: 100, borderWidth: 1, borderColor: "#ffffff", color: "#0284c7", capacity: 0, vipPrice: 0, status: "ELEMENT" }); commitFloor(fl); selectedNodeId = id; addAudit("ADD_RESTROOM", id, null, null); syncLiveViews(); };
         document.getElementById("duplicateNodeBtn").onclick = duplicateSelectedNode;
+        document.getElementById("autoGridBtn").onclick = autoArrangeTables;
         document.getElementById("deleteNodeBtn").onclick = deleteSelectedNode;
         document.getElementById("clearFloorBtn").onclick = () => {
           if (!canEditFloor()) return;
@@ -1228,6 +1331,7 @@
         };
         document.getElementById("resetDefaultFloorBtn").onclick = () => {
           if (!canEditFloor() || !confirm("กู้คืนผังเริ่มต้น?")) return;
+          setCanvasSize(DEFAULT_CANVAS_SIZE.w, DEFAULT_CANVAS_SIZE.h, true);
           commitFloor(cloneFloor(DEFAULT_FLOOR)); selectedNodeId = null; addAudit("RESET_DEFAULT_FLOOR", "DEFAULT", null, null); syncLiveViews();
         };
 
