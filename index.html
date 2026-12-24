@@ -325,7 +325,9 @@
           <button type="button" id="addZoneBtn" class="bg-amber-700 text-white px-3 py-1.5 rounded-lg font-bold">+ โซน</button>
           <button type="button" id="addRestroomBtn" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg font-bold">+ ห้องน้ำ</button>
           <button type="button" id="duplicateNodeBtn" class="bg-violet-600 text-white px-3 py-1.5 rounded-lg font-bold">คัดลอก</button>
-          <button type="button" id="deleteNodeBtn" class="bg-rose-900 text-rose-100 px-3 py-1.5 rounded-lg font-bold">ลบ</button>
+          <button type="button" id="deleteNodeBtn" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบชิ้นส่วน</button>
+          <button type="button" id="clearFloorBtn" class="bg-rose-950 border border-rose-500/50 text-rose-200 px-3 py-1.5 rounded-lg font-bold">ล้างผังทั้งหมด</button>
+          <button type="button" id="resetDefaultFloorBtn" class="bg-zinc-800 text-zinc-200 px-3 py-1.5 rounded-lg font-bold">กู้คืนผังเดิม</button>
 
           <span class="text-zinc-600">|</span>
           <button type="button" id="undoFloorBtn" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg font-bold" disabled>Undo</button>
@@ -377,7 +379,7 @@
         </div>
 
         <div class="text-[11px] text-zinc-400">
-          ลากตัวโต๊ะ/เวที/ห้องน้ำเพื่อย้าย • ลากจุดจับ 8 ทิศทาง (4 มุม + 4 ขอบ) เพื่อย่อ/ขยายอิสระ • ปล่อยเมาส์/นิ้วแล้วบันทึกอัตโนมัติ
+          ลบได้ทุกอย่าง (โต๊ะ/เวที/ห้องน้ำ/โซน) • กดปุ่ม <strong class="text-rose-300">ลบชิ้นส่วน</strong> หรือปุ่ม <kbd class="px-1 bg-zinc-800 rounded">Delete</kbd> บนคีย์บอร์ด • ลากย้ายและย่อ-ขยาย 8 ทิศทางได้อิสระ
         </div>
 
         <div class="floor-viewport" id="adminFloorViewport"><div id="adminFloor" class="floor-canvas grid-on"></div></div>
@@ -648,9 +650,7 @@
         logs.unshift({ time: new Date().toLocaleString("th-TH"), actor: currentAdmin || "SYSTEM", role: currentRole || "SYSTEM", action, target, before, after });
         save("mm_audit", logs.slice(0, 300));
       }
-      function canEditFloor() {
-        return Boolean(currentAdmin && DEFAULT_ROLES[currentAdmin]);
-      }
+      function canEditFloor() { return Boolean(currentAdmin && DEFAULT_ROLES[currentAdmin]); }
       function showPage(name) {
         document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
         document.getElementById("page-" + name)?.classList.remove("hidden");
@@ -701,9 +701,17 @@
         updateTicketAcceptUI();
       }
 
-      function snapVal(val) {
-        if (!gridEnabled) return val;
-        return Math.round(val / 2) * 2;
+      function snapVal(val) { return gridEnabled ? Math.round(val / 2) * 2 : val; }
+
+      function deleteSelectedNode() {
+        if (!canEditFloor() || !selectedNodeId) return alert("เลือกชิ้นส่วนบนผังก่อน");
+        const hasActive = load("mm_bookings", []).some((b) => b.tableId === selectedNodeId && !["CANCELLED","REJECTED"].includes(b.status));
+        if (hasActive) return alert("ลบไม่ได้ เพราะมีรายการจองค้างอยู่");
+        const fl = getFloor().filter((x) => x.id !== selectedNodeId);
+        commitFloor(fl); addAudit("DELETE_NODE", selectedNodeId, null, null);
+        selectedNodeId = null;
+        document.getElementById("tLabel").value = "";
+        syncLiveViews();
       }
 
       function renderFloor(elId, isAdmin) {
@@ -717,9 +725,7 @@
           el.className = "floor-node font-bold border border-white/30";
           el.style.left = n.x + "%"; el.style.top = n.y + "%"; el.style.width = n.w + "%"; el.style.height = n.h + "%";
           el.style.setProperty("--rot", (n.rot || 0) + "deg");
-
-          const fontPx = Math.max(10, Math.min(22, Math.round(Math.min(n.w * 3.4, n.h * 3.2))));
-          el.style.fontSize = fontPx + "px";
+          el.style.fontSize = Math.max(10, Math.min(22, Math.round(Math.min(n.w * 3.4, n.h * 3.2)))) + "px";
 
           const approvedLocked = n.type === "table" && isTableApprovedLocked(n.id, bookings);
           const effectiveStatus = approvedLocked ? "CONFIRMED" : n.status;
@@ -737,9 +743,8 @@
             const need = draftBooking?.seats || 1;
             const full = approvedLocked || n.status !== "AVAILABLE" || usedSeats + need > (n.capacity || 4);
             if (pickedTable === n.id && !full) el.className += " ring-2 ring-yellow-200";
-            if (full) {
-              el.className += " opacity-85 cursor-not-allowed";
-            } else {
+            if (full) el.className += " opacity-85 cursor-not-allowed";
+            else {
               el.className += " cursor-pointer";
               el.onclick = () => {
                 pickedTable = n.id;
@@ -756,39 +761,30 @@
               ? `<span>${n.label}</span><span style="font-size:10px">${assigned.map((x) => x.name).join(", ") || adminStatusText} (${usedSeats}/${n.capacity})</span>`
               : `<span>${n.label}</span>`;
 
-            // Drag & Drop (mouse + touch)
             el.onpointerdown = (e) => {
               if (e.target.classList.contains("resize-handle")) return;
               e.preventDefault();
               const snapshot = cloneFloor(floor);
-              selectedNodeId = n.id;
-              syncInspector();
-              publishPresence(n.id);
+              selectedNodeId = n.id; syncInspector(); publishPresence(n.id);
               const rect = box.getBoundingClientRect();
               const move = (ev) => {
                 const scale = zoomAdmin || 1;
-                const nx = ((ev.clientX - rect.left) / (rect.width * scale)) * 100;
-                const ny = ((ev.clientY - rect.top) / (rect.height * scale)) * 100;
-                n.x = snapVal(Math.min(93, Math.max(7, nx)));
-                n.y = snapVal(Math.min(92, Math.max(7, ny)));
+                n.x = snapVal(Math.min(93, Math.max(7, ((ev.clientX - rect.left) / (rect.width * scale)) * 100)));
+                n.y = snapVal(Math.min(92, Math.max(7, ((ev.clientY - rect.top) / (rect.height * scale)) * 100)));
                 el.style.left = n.x + "%"; el.style.top = n.y + "%";
               };
               const up = () => {
                 window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
                 undoStack.push(snapshot); if (undoStack.length > 40) undoStack.shift(); redoStack = [];
-                save("mm_floor", floor);
-                updateUndoRedoButtons();
+                save("mm_floor", floor); updateUndoRedoButtons();
                 addAudit("MOVE_NODE", n.id, null, { x: n.x, y: n.y });
-                publishPresence(null);
-                renderFloor(elId, true);
+                publishPresence(null); renderFloor(elId, true);
               };
               window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
             };
 
-            // 8-direction Resize Handles when selected
             if (selectedNodeId === n.id) {
-              const dirs = ["nw","n","ne","e","se","s","sw","w"];
-              dirs.forEach((dir) => {
+              ["nw","n","ne","e","se","s","sw","w"].forEach((dir) => {
                 const h = document.createElement("span");
                 h.className = `resize-handle handle-${dir}`;
                 h.onpointerdown = (e) => {
@@ -817,11 +813,9 @@
                   const up = () => {
                     window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
                     undoStack.push(snapshot); if (undoStack.length > 40) undoStack.shift(); redoStack = [];
-                    save("mm_floor", floor);
-                    updateUndoRedoButtons();
+                    save("mm_floor", floor); updateUndoRedoButtons();
                     addAudit("RESIZE_NODE", n.id, null, { w: n.w, h: n.h });
-                    publishPresence(null);
-                    renderFloor(elId, true);
+                    publishPresence(null); renderFloor(elId, true);
                   };
                   window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
                 };
@@ -1099,7 +1093,14 @@
         document.getElementById("closeWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("confirmCloseWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("wristbandModal").onclick = (e) => { if (e.target.id === "wristbandModal") closeWristbandModal(); };
-        window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeTicketTermsModal(); closeVipTermsModal(); closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); } });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") { closeTicketTermsModal(); closeVipTermsModal(); closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); }
+          const tag = document.activeElement?.tagName;
+          if ((e.key === "Delete" || e.key === "Backspace") && !["INPUT","TEXTAREA","SELECT"].includes(tag) && activeTab === "floor" && canEditFloor() && selectedNodeId) {
+            e.preventDefault(); deleteSelectedNode();
+          }
+        });
 
         document.getElementById("lookupBtn").onclick = () => {
           const q = document.getElementById("lookupInput").value.trim().toLowerCase();
@@ -1236,20 +1237,17 @@
         document.getElementById("toggleGridBtn").onclick = () => {
           gridEnabled = !gridEnabled;
           document.getElementById("toggleGridBtn").textContent = `Grid: ${gridEnabled ? "เปิด" : "ปิด"}`;
-          renderFloor("adminFloor", true);
-          renderFloor("customerFloor", false);
+          renderFloor("adminFloor", true); renderFloor("customerFloor", false);
         };
         document.getElementById("undoFloorBtn").onclick = () => {
           if (!canEditFloor() || !undoStack.length) return;
           redoStack.push(cloneFloor(getFloor()));
-          const prev = undoStack.pop();
-          save("mm_floor", prev); updateUndoRedoButtons(); syncLiveViews();
+          save("mm_floor", undoStack.pop()); updateUndoRedoButtons(); syncLiveViews();
         };
         document.getElementById("redoFloorBtn").onclick = () => {
           if (!canEditFloor() || !redoStack.length) return;
           undoStack.push(cloneFloor(getFloor()));
-          const next = redoStack.pop();
-          save("mm_floor", next); updateUndoRedoButtons(); syncLiveViews();
+          save("mm_floor", redoStack.pop()); updateUndoRedoButtons(); syncLiveViews();
         };
 
         document.getElementById("addTableBtn").onclick = () => {
@@ -1283,6 +1281,24 @@
             color: src.type === "table" ? STATUS_COLOR.AVAILABLE : src.color
           };
           fl.push(clone); commitFloor(fl); selectedNodeId = clone.id; addAudit("DUPLICATE_NODE", clone.id, src.id, null); syncLiveViews();
+        };
+
+        document.getElementById("deleteNodeBtn").onclick = deleteSelectedNode;
+
+        document.getElementById("clearFloorBtn").onclick = () => {
+          if (!canEditFloor()) return;
+          const activeTables = new Set(load("mm_bookings", []).filter((b) => !["CANCELLED","REJECTED"].includes(b.status) && b.tableId).map((b) => b.tableId));
+          const remaining = getFloor().filter((n) => activeTables.has(n.id));
+          if (!confirm(activeTables.size ? `ล้างชิ้นส่วนทั้งหมด ยกเว้นโต๊ะที่มีการจองค้างอยู่ (${activeTables.size} โต๊ะ)?` : "ยืนยันล้างชิ้นส่วนทั้งหมดบนผังโต๊ะ?")) return;
+          commitFloor(remaining); selectedNodeId = null; document.getElementById("tLabel").value = "";
+          addAudit("CLEAR_FLOOR", "ALL", null, `kept:${remaining.length}`); syncLiveViews();
+        };
+
+        document.getElementById("resetDefaultFloorBtn").onclick = () => {
+          if (!canEditFloor()) return;
+          if (!confirm("กู้คืนผังเริ่มต้น (เวที ห้องน้ำ VIP-01 ถึง VIP-06)?")) return;
+          commitFloor(cloneFloor(DEFAULT_FLOOR)); selectedNodeId = null;
+          addAudit("RESET_DEFAULT_FLOOR", "DEFAULT", null, null); syncLiveViews();
         };
 
         document.querySelectorAll("[data-rot]").forEach((btn) => btn.onclick = () => {
@@ -1334,13 +1350,6 @@
           const prev = t.status; t.status = btn.dataset.status; t.color = STATUS_COLOR[t.status];
           commitFloor(fl); addAudit("SET_TABLE_STATUS", t.id, prev, t.status); syncLiveViews();
         });
-        document.getElementById("deleteNodeBtn").onclick = () => {
-          if (!canEditFloor() || !selectedNodeId) return alert("เลือกชิ้นส่วนก่อน");
-          const hasActive = load("mm_bookings", []).some((b) => b.tableId === selectedNodeId && !["CANCELLED","REJECTED"].includes(b.status));
-          if (hasActive) return alert("ลบไม่ได้ เพราะมีรายการจองค้างอยู่");
-          const fl = getFloor().filter((x) => x.id !== selectedNodeId);
-          commitFloor(fl); addAudit("DELETE_NODE", selectedNodeId, null, null); selectedNodeId = null; syncLiveViews();
-        };
         document.getElementById("saveNodeBtn").onclick = () => {
           if (!canEditFloor()) return;
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId);
