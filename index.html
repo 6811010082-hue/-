@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -190,43 +190,12 @@
       </div>
     </section>
 
-    <!-- STEP 1.5: VIP TABLE TERMS -->
-    <section id="page-vip-terms" class="page hidden max-w-3xl mx-auto space-y-5">
-      <div class="glass rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-500/40">
-        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-          <div>
-            <div class="text-xs tracking-widest text-amber-400 font-semibold">VIP TABLE TERMS</div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการจองและรับโต๊ะ VIP</h2>
-          </div>
-          <button type="button" data-nav="ticket" class="text-xs border border-white/15 px-3 py-1.5 rounded-xl">← ย้อนกลับ</button>
-        </div>
-        <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100">
-          <li>ค่าจองโต๊ะ VIP ราคา 500 บาทต่อโต๊ะ เพื่อสิทธิ์ในการนั่งใกล้ชิดศิลปิน</li>
-          <li>ลูกค้าต้องแสดงหลักฐานการจองหรือ Booking ID ต่อเจ้าหน้าที่ก่อนเข้าใช้โต๊ะ</li>
-          <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะ VIP ก่อนเวลา 20.00 น.</li>
-          <li>หากลูกค้ายังไม่มาแสดงตัวหรือเข้าใช้โต๊ะเมื่อถึงเวลา 20.00 น. โต๊ะจะหลุดทันที</li>
-          <li>ไม่สามารถขอขยายเวลาการรับโต๊ะหลัง 20.00 น. ได้ทุกกรณี</li>
-          <li>ค่าจองโต๊ะ VIP ไม่สามารถขอคืนเงินได้ทุกกรณี</li>
-          <li>กรุณาตรวจสอบหมายเลขโต๊ะและข้อมูลการจองให้ถูกต้องก่อนชำระเงิน</li>
-        </ol>
-        <div class="bg-zinc-950 border border-amber-400/35 rounded-2xl p-4 space-y-3">
-          <label class="flex items-start gap-2.5 text-sm font-semibold text-white cursor-pointer">
-            <input id="acceptVipTermsPage" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
-            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการจองและรับโต๊ะ VIP เรียบร้อยแล้ว</span>
-          </label>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <button type="button" id="proceedToVipMapBtn" class="flex-1 btn-gold rounded-2xl py-3.5 font-bold">เลือกโต๊ะ VIP บนผัง →</button>
-            <button type="button" id="skipVipBtn" class="bg-zinc-900 border border-white/15 rounded-2xl py-3.5 px-5 font-semibold text-sm">ข้าม ไม่จองโต๊ะ VIP</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- STEP 2: VIP MAP -->
     <section id="page-vip-map" class="page hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
         <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
           <span id="customerZoomLabel" class="font-mono text-amber-300">100%</span>
           <button type="button" data-zoom="customer" data-delta="0.15" class="glass px-2.5 py-2 rounded-xl">ซูม +</button>
@@ -383,6 +352,40 @@
     </div>
   </footer>
 
+  <!-- Fullscreen-style VIP Table Terms Modal -->
+  <div id="vipTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/50">
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <div class="text-xs tracking-widest text-amber-400 font-semibold">VIP TABLE TERMS</div>
+          <h3 class="text-xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการจองและรับโต๊ะ VIP</h3>
+          <div class="text-xs text-zinc-300 mt-1">กรุณาอ่านและกดยอมรับเพื่อไปยังหน้าเลือกโต๊ะ VIP บนผัง</div>
+        </div>
+        <button type="button" id="closeVipTermsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">ปิด</button>
+      </div>
+
+      <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
+        <li>ค่าจองโต๊ะ VIP ราคา 500 บาทต่อโต๊ะ เพื่อสิทธิ์ในการนั่งใกล้ชิดศิลปิน</li>
+        <li>ลูกค้าต้องแสดงหลักฐานการจองหรือ Booking ID ต่อเจ้าหน้าที่ก่อนเข้าใช้โต๊ะ</li>
+        <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะ VIP ก่อนเวลา 20.00 น.</li>
+        <li>หากลูกค้ายังไม่มาแสดงตัวหรือเข้าใช้โต๊ะเมื่อถึงเวลา 20.00 น. โต๊ะจะหลุดทันที</li>
+        <li>ไม่สามารถขอขยายเวลาการรับโต๊ะหลัง 20.00 น. ได้ทุกกรณี</li>
+        <li>ค่าจองโต๊ะ VIP ไม่สามารถขอคืนเงินได้ทุกกรณี</li>
+        <li>กรุณาตรวจสอบหมายเลขโต๊ะและข้อมูลการจองให้ถูกต้องก่อนชำระเงิน</li>
+      </ol>
+
+      <label class="flex items-start gap-3 bg-zinc-950 border border-amber-400/40 rounded-2xl p-4 text-sm font-semibold text-white cursor-pointer">
+        <input id="acceptVipTermsModal" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
+        <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการจองและรับโต๊ะ VIP เรียบร้อยแล้ว</span>
+      </label>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" id="confirmVipTermsGoMapBtn" class="flex-1 btn-gold rounded-2xl py-3.5 font-bold text-sm">ยอมรับและไปเลือกโต๊ะ VIP บนผัง →</button>
+        <button type="button" id="skipVipFromModalBtn" class="bg-zinc-900 border border-white/15 rounded-2xl py-3.5 px-5 font-semibold text-sm">ข้าม ไม่จองโต๊ะ VIP</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen-style Wristband Terms Modal -->
   <div id="wristbandModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
     <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/45">
@@ -500,6 +503,14 @@
       }
       function getPackages() { return load("mm_packages", DEFAULT_PACKAGES); }
       function getFloor() { return load("mm_floor", DEFAULT_FLOOR); }
+
+      function openVipTermsModal() {
+        document.getElementById("acceptVipTermsModal").checked = Boolean(document.getElementById("acceptVip").checked);
+        document.getElementById("vipTermsModal").classList.remove("hidden");
+      }
+      function closeVipTermsModal() {
+        document.getElementById("vipTermsModal").classList.add("hidden");
+      }
 
       function openWristbandModal(bookingId) {
         document.getElementById("modalBookingId").textContent = bookingId ? `หมายเลขการจอง: ${bookingId}` : "";
@@ -825,11 +836,15 @@
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
 
+        document.getElementById("closeVipTermsBtn").onclick = closeVipTermsModal;
+        document.getElementById("vipTermsModal").onclick = (e) => { if (e.target.id === "vipTermsModal") closeVipTermsModal(); };
+        document.getElementById("reopenVipTermsBtn").onclick = openVipTermsModal;
+
         document.getElementById("openWristbandModalBtn").onclick = () => openWristbandModal(document.getElementById("doneBookingId").textContent);
         document.getElementById("closeWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("confirmCloseWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("wristbandModal").onclick = (e) => { if (e.target.id === "wristbandModal") closeWristbandModal(); };
-        window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); } });
+        window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeVipTermsModal(); closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); } });
 
         document.getElementById("lookupBtn").onclick = () => {
           const q = document.getElementById("lookupInput").value.trim().toLowerCase();
@@ -860,23 +875,26 @@
             unitPrice: pkg.price, ticketAmount: pkg.price * packQty, vipAmount: 0, tableId: null,
             createdAt: new Date().toLocaleString("th-TH"), status: "WAITING_SLIP", paymentStatus: "UNPAID", checkedIn: false
           };
-          document.getElementById("acceptVipTermsPage").checked = false;
-          showPage("vip-terms");
+          document.getElementById("acceptVip").checked = false;
+          document.getElementById("acceptVipTermsModal").checked = false;
+          openVipTermsModal();
         };
 
-        document.getElementById("proceedToVipMapBtn").onclick = () => {
-          if (!document.getElementById("acceptVipTermsPage").checked) return alert("กรุณายอมรับเงื่อนไขการจองและรับโต๊ะ VIP");
+        document.getElementById("confirmVipTermsGoMapBtn").onclick = () => {
+          if (!document.getElementById("acceptVipTermsModal").checked) return alert("กรุณายอมรับเงื่อนไขการจองและรับโต๊ะ VIP ก่อน");
           document.getElementById("acceptVip").checked = true;
+          closeVipTermsModal();
           renderFloor("customerFloor", false);
           showPage("vip-map");
         };
 
         const goPay = () => {
+          closeVipTermsModal();
           draftBooking.totalAmount = draftBooking.ticketAmount + draftBooking.vipAmount;
           document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>ชื่อ: <strong>${draftBooking.name}</strong> (${draftBooking.phone})</div><div>แพ็กเกจ: <strong>${draftBooking.packageName} × ${draftBooking.qty}</strong> (${draftBooking.seats} ที่นั่ง)</div><div>โต๊ะ VIP: <strong>${draftBooking.tableId || "ไม่จองโต๊ะ"}</strong></div><div>ยอดรวม: <strong class="text-orange-400">${draftBooking.totalAmount.toLocaleString()} บาท</strong></div>`;
           showPage("payment");
         };
-        document.getElementById("skipVipBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
+        document.getElementById("skipVipFromModalBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
         document.getElementById("skipVipFromMapBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
         document.getElementById("confirmVipBtn").onclick = () => {
           if (!pickedTable) return alert("เลือกโต๊ะก่อน");
