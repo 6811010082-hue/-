@@ -195,7 +195,7 @@
         <ol class="space-y-4 text-base sm:text-xl leading-relaxed text-zinc-100 list-decimal list-inside">
           <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
           <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
-          <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป </li>
+          <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
           <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
           <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
         </ol>
@@ -434,12 +434,18 @@
   <!-- Slip Modal -->
   <div id="slipModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-lg w-full p-5 space-y-3 border border-amber-400/40">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <h3 class="font-bold text-amber-400">หลักฐานสลิปที่ลูกค้าแนบ</h3>
-        <button type="button" id="closeSlipModal" class="text-xs bg-zinc-800 px-3 py-1 rounded-lg">ปิด</button>
+        <div class="flex items-center gap-2">
+          <a id="downloadSlipBtn" href="#" download="slip.jpg" class="hidden text-xs bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">ดาวน์โหลดสลิป</a>
+          <button type="button" id="closeSlipModal" class="text-xs bg-zinc-800 px-3 py-1.5 rounded-lg">ปิด</button>
+        </div>
       </div>
       <div id="slipModalMeta" class="text-xs text-zinc-300 space-y-0.5"></div>
-      <img id="slipModalImg" src="" alt="สลิป" class="max-h-96 mx-auto rounded-2xl border border-white/10 object-contain" />
+      <div class="bg-zinc-950/70 rounded-2xl p-2 border border-white/10 text-center">
+        <img id="slipModalImg" src="" alt="สลิป" class="max-h-96 mx-auto rounded-xl object-contain" />
+        <div id="slipModalEmpty" class="hidden text-xs text-red-300 py-8">ไม่พบรูปภาพสลิปสำหรับรายการนี้</div>
+      </div>
     </div>
   </div>
 
@@ -488,6 +494,11 @@
         PENDING: "#eab308",
         CONFIRMED: "#dc2626",
         CLOSED: "#3f3f46"
+      };
+      const BOOKING_BADGE = {
+        PENDING_REVIEW: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        CONFIRMED: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        REJECTED: "bg-red-500/20 text-red-300 border-red-400/40"
       };
       const DEFAULT_TABLES = [
         { id: "STAGE", type: "stage", label: "STAGE วงทัพห้า", x: 50, y: 14, w: 56, h: 14, shape: "rect", color: "#ea580c", status: "ELEMENT", note: "" },
@@ -645,19 +656,31 @@
       function renderAdminBookings() {
         const list = load("mm_bookings", []);
         const box = document.getElementById("adminBookingsBox");
-        box.innerHTML = list.length ? list.map((b, idx) => `
-          <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div class="space-y-0.5">
-              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • บัตร ${b.qty} • ${b.table || "SKIPPED"} • <strong>${b.status}</strong></div>
-              <div class="text-xs text-zinc-300">ไฟล์สลิป: <span class="text-sky-300">${b.slipName || "-"}</span></div>
+        box.innerHTML = list.length ? list.map((b, idx) => {
+          const badgeCls = BOOKING_BADGE[b.status] || "bg-zinc-800 text-zinc-200 border-white/10";
+          const total = ((b.ticketAmount || 0) + (b.vipAmount || 0)).toLocaleString();
+          return `
+          <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="font-mono text-amber-400">${b.id}</strong>
+                <span>${b.name} (${b.phone})</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">${b.status}</span>
+              </div>
+              <div class="text-xs text-zinc-300">
+                บัตร ${b.qty} ใบ • โต๊ะ VIP: <strong>${b.table || "SKIPPED"}</strong> • ยอดรวม: <strong class="text-orange-400">${total} บาท</strong>
+              </div>
+              <div class="text-xs text-zinc-400">
+                ไฟล์สลิป: <span class="text-sky-300">${b.slipName || "-"}</span> • ส่งเมื่อ: ${b.submittedAt || "-"}
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button data-slip="${idx}" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>
-              <button data-approve="${b.id}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
-              <button data-reject="${b.id}" class="bg-red-500 text-white px-3 py-1.5 rounded-lg font-bold">ปฏิเสธ</button>
+              <button type="button" data-slip="${idx}" class="bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-lg font-bold">ดูสลิป</button>
+              <button type="button" data-approve="${b.id}" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 px-3.5 py-2 rounded-lg font-bold">อนุมัติ</button>
+              <button type="button" data-reject="${b.id}" class="bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-lg font-bold">ปฏิเสธ</button>
             </div>
-          </div>
-        `).join("") : '<div class="glass rounded-2xl p-4 text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
+          </div>`;
+        }).join("") : '<div class="glass rounded-2xl p-4 text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
       }
 
       document.addEventListener("DOMContentLoaded", () => {
@@ -731,10 +754,12 @@
           booking.slipName = f.name; booking.slipSizeKb = Math.round(f.size / 1024);
           booking.submittedAt = new Date().toLocaleString("th-TH"); booking.status = "PENDING_REVIEW";
           if (booking.table) {
-            const layout = load("mm_pub", DEFAULT_TABLES);
-            const t = layout.find((x) => x.id === booking.table);
-            if (t) { t.status = "PENDING"; t.color = STATUS_COLOR.PENDING; }
-            save("mm_pub", layout);
+            ["mm_pub", "mm_draft"].forEach((key) => {
+              const layout = load(key, DEFAULT_TABLES);
+              const t = layout.find((x) => x.id === booking.table);
+              if (t) { t.status = "PENDING"; t.color = STATUS_COLOR.PENDING; }
+              save(key, layout);
+            });
           }
           const list = load("mm_bookings", []); list.unshift(booking); save("mm_bookings", list);
           document.getElementById("doneId").textContent = booking.id;
@@ -809,26 +834,60 @@
         document.getElementById("publishFloorBtn").addEventListener("click", () => { save("mm_pub", load("mm_draft", DEFAULT_TABLES)); alert("Publish ผังโต๊ะเรียบร้อย"); });
 
         document.getElementById("adminBookingsBox").addEventListener("click", (e) => {
-          const slipIdx = e.target.dataset.slip;
-          if (slipIdx !== undefined) {
-            const b = load("mm_bookings", [])[Number(slipIdx)]; if (!b) return;
-            document.getElementById("slipModalMeta").innerHTML = `<div>Booking: <strong>${b.id}</strong> • ชื่อไฟล์: <strong class="text-sky-300">${b.slipName || "-"}</strong> (${b.slipSizeKb || 0} KB)</div><div>อัปโหลดเมื่อ: ${b.submittedAt || "-"}</div>`;
-            document.getElementById("slipModalImg").src = b.slipData || "";
+          const slipBtn = e.target.closest("[data-slip]");
+          if (slipBtn) {
+            const b = load("mm_bookings", [])[Number(slipBtn.dataset.slip)];
+            if (!b) return;
+            document.getElementById("slipModalMeta").innerHTML =
+              `<div>Booking: <strong>${b.id}</strong> • ผู้จอง: <strong>${b.name}</strong> • ชื่อไฟล์: <strong class="text-sky-300">${b.slipName || "-"}</strong> (${b.slipSizeKb || 0} KB)</div>` +
+              `<div>อัปโหลดเมื่อ: ${b.submittedAt || "-"}</div>`;
+            const imgEl = document.getElementById("slipModalImg");
+            const emptyEl = document.getElementById("slipModalEmpty");
+            const dlBtn = document.getElementById("downloadSlipBtn");
+            if (b.slipData) {
+              imgEl.src = b.slipData;
+              imgEl.classList.remove("hidden");
+              emptyEl.classList.add("hidden");
+              dlBtn.href = b.slipData;
+              dlBtn.download = b.slipName || `${b.id}-slip.jpg`;
+              dlBtn.classList.remove("hidden");
+            } else {
+              imgEl.src = "";
+              imgEl.classList.add("hidden");
+              emptyEl.classList.remove("hidden");
+              dlBtn.classList.add("hidden");
+            }
             document.getElementById("slipModal").classList.remove("hidden");
             return;
           }
-          const id = e.target.dataset.approve || e.target.dataset.reject; if (!id) return;
-          const list = load("mm_bookings", []); const b = list.find((x) => x.id === id); if (!b) return;
-          b.status = e.target.dataset.approve ? "CONFIRMED" : "REJECTED"; save("mm_bookings", list);
+
+          const approveBtn = e.target.closest("[data-approve]");
+          const rejectBtn = e.target.closest("[data-reject]");
+          const id = approveBtn ? approveBtn.dataset.approve : (rejectBtn ? rejectBtn.dataset.reject : null);
+          if (!id) return;
+
+          const list = load("mm_bookings", []);
+          const b = list.find((x) => x.id === id);
+          if (!b) return;
+
+          const isApprove = Boolean(approveBtn);
+          b.status = isApprove ? "CONFIRMED" : "REJECTED";
+          save("mm_bookings", list);
+
           if (b.table) {
-            const layout = load("mm_pub", DEFAULT_TABLES); const t = layout.find((x) => x.id === b.table);
-            if (t) {
-              t.status = b.status === "CONFIRMED" ? "CONFIRMED" : "AVAILABLE";
-              t.color = STATUS_COLOR[t.status] || t.color;
-            }
-            save("mm_pub", layout);
+            const newStatus = isApprove ? "CONFIRMED" : "AVAILABLE";
+            ["mm_pub", "mm_draft"].forEach((key) => {
+              const layout = load(key, DEFAULT_TABLES);
+              const t = layout.find((x) => x.id === b.table);
+              if (t) {
+                t.status = newStatus;
+                t.color = STATUS_COLOR[newStatus];
+              }
+              save(key, layout);
+            });
           }
           renderAdminBookings();
+          alert(isApprove ? `อนุมัติรายการ ${b.id} เรียบร้อย` : `ปฏิเสธรายการ ${b.id} และปล่อยโต๊ะแล้ว`);
         });
 
         document.getElementById("closeSlipModal").addEventListener("click", () => document.getElementById("slipModal").classList.add("hidden"));
