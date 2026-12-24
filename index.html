@@ -172,19 +172,12 @@
           <strong id="priceTotal" class="text-orange-400"></strong>
         </div>
 
-        <div class="bg-zinc-950 border border-amber-400/30 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
-          <div class="font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</div>
-          <ol class="list-decimal list-inside space-y-1 text-zinc-200">
-            <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
-            <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
-            <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป</li>
-            <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
-            <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
-          </ol>
-          <label class="flex items-start gap-2.5 pt-2 text-white font-semibold cursor-pointer">
-            <input id="acceptTicket" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
-            <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรทั้งหมด</span>
-          </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 border border-amber-400/30 rounded-2xl p-4 text-xs sm:text-sm">
+          <div>
+            <div class="font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</div>
+            <div id="ticketAcceptStatus" class="text-zinc-400 text-xs">ยังไม่ได้กดยอมรับเงื่อนไขการซื้อบัตร</div>
+          </div>
+          <button type="button" id="openTicketTermsBtn" class="border border-amber-400/50 text-amber-300 px-3.5 py-2 rounded-xl font-semibold">อ่านเงื่อนไขจอใหญ่</button>
         </div>
 
         <button type="button" id="toVipTermsBtn" class="w-full btn-gold rounded-2xl py-4 font-bold">ดำเนินการต่อไปหน้าเงื่อนไขการรับโต๊ะ →</button>
@@ -196,7 +189,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
-          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● ซิงก์ผังโต๊ะล่าสุดอัตโนมัติ</div>
+          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● ซิงก์ผังโต๊ะและสถานะล็อกโต๊ะสดอัตโนมัติ</div>
         </div>
         <div class="flex items-center gap-2 text-xs">
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
@@ -363,6 +356,35 @@
     </div>
   </footer>
 
+  <!-- Fullscreen-style Ticket Terms Modal -->
+  <div id="ticketTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/50">
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <div class="text-xs tracking-widest text-amber-400 font-semibold">TICKET TERMS</div>
+          <h3 class="text-xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</h3>
+          <div class="text-xs text-zinc-300 mt-1">กรุณาอ่านและกดยอมรับก่อนไปหน้าเงื่อนไขการรับโต๊ะ VIP</div>
+        </div>
+        <button type="button" id="closeTicketTermsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">ปิด</button>
+      </div>
+
+      <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
+        <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
+        <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
+        <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป</li>
+        <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ทางผู้จัดขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
+        <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
+      </ol>
+
+      <label class="flex items-start gap-3 bg-zinc-950 border border-amber-400/40 rounded-2xl p-4 text-sm font-semibold text-white cursor-pointer">
+        <input id="acceptTicketTermsModal" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
+        <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรคอนเสิร์ตทั้งหมด</span>
+      </label>
+
+      <button type="button" id="confirmTicketTermsGoVipBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold text-sm">ยอมรับเงื่อนไขบัตรและไปหน้าเงื่อนไขโต๊ะ VIP →</button>
+    </div>
+  </div>
+
   <!-- Fullscreen-style VIP Table Terms Modal -->
   <div id="vipTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
     <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/50">
@@ -456,7 +478,7 @@
 
   <script>
     (function () {
-      // ===== ตั้งค่า Supabase (ใส่ค่าเมื่อพร้อมซิงก์ข้ามเครื่องจริง) =====
+      // ===== ตั้งค่า Supabase (ใส่ค่าเมื่อพร้อมซิงก์ข้ามเครื่องจริงในลิงก์เดิม) =====
       const SUPABASE_URL = "";
       const SUPABASE_ANON_KEY = "";
       const sb = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
@@ -466,7 +488,7 @@
       const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("micemakers_sync") : null;
       const SESSION_ID = "SES-" + Math.random().toString(36).slice(2, 8);
 
-      // แอดมินทั้ง 4 คนมีสิทธิ์เต็มเหมือนแอดมินหลัก
+      // แอดมินทั้ง 4 คนมีสิทธิ์เต็มทุกเมนู
       const DEFAULT_ROLES = {
         "6811010082@tsu.ac.th": "Owner",
         "6811010046@tsu.ac.th": "Admin",
@@ -492,7 +514,7 @@
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
       let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null, selectedNodeId = null;
       let draftBooking = null, lastFailedSave = null, zoomCustomer = 1, zoomAdmin = 1;
-      let presenceTimer = null;
+      let presenceTimer = null, ticketTermsAccepted = false;
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       function setSaveState(state, retryFn) {
@@ -520,7 +542,7 @@
         }
       }
 
-      // ===== Live Presence (Local BroadcastChannel + LocalStorage fallback) =====
+      // ===== Live Presence =====
       function publishPresence(editingTableId = null) {
         if (!currentAdmin) return;
         const map = load("mm_presence", {});
@@ -551,26 +573,26 @@
         }).join("");
       }
 
+      function syncLiveViews() {
+        if (!document.getElementById("page-vip-map").classList.contains("hidden")) {
+          if (pickedTable && isTableApprovedLocked(pickedTable, load("mm_bookings", []))) {
+            pickedTable = null;
+            document.getElementById("pickedTableText").textContent = "โต๊ะที่เลือกถูกอนุมัติและล็อกแล้ว กรุณาเลือกโต๊ะอื่น";
+          }
+          renderFloor("customerFloor", false);
+        }
+        if (currentAdmin) renderAdminTab();
+      }
+
       if (bc) {
         bc.onmessage = (ev) => {
           const { type } = ev.data || {};
-          if (type === "FLOOR_UPDATED") {
-            if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
-            if (currentAdmin && activeTab === "floor") renderFloor("adminFloor", true);
-          }
-          if (type === "BOOKINGS_UPDATED" || type === "AUDIT_UPDATED" || type === "PACKAGES_UPDATED") {
-            if (currentAdmin) renderAdminTab();
-            if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
-          }
+          if (["FLOOR_UPDATED", "BOOKINGS_UPDATED", "AUDIT_UPDATED", "PACKAGES_UPDATED"].includes(type)) syncLiveViews();
           if (type === "PRESENCE_UPDATED") renderPresence();
         };
       }
       window.addEventListener("storage", (e) => {
-        if (e.key === "mm_floor") {
-          if (!document.getElementById("page-vip-map").classList.contains("hidden")) renderFloor("customerFloor", false);
-          if (currentAdmin && activeTab === "floor") renderFloor("adminFloor", true);
-        }
-        if (["mm_bookings", "mm_audit", "mm_packages"].includes(e.key) && currentAdmin) renderAdminTab();
+        if (["mm_floor", "mm_bookings", "mm_audit", "mm_packages"].includes(e.key)) syncLiveViews();
         if (e.key === "mm_presence") renderPresence();
       });
 
@@ -590,6 +612,25 @@
       }
       function getPackages() { return load("mm_packages", DEFAULT_PACKAGES); }
       function getFloor() { return load("mm_floor", DEFAULT_FLOOR); }
+
+      function isTableApprovedLocked(tableId, bookings) {
+        return bookings.some((b) => b.tableId === tableId && (b.status === "CONFIRMED" || b.paymentStatus === "PAID"));
+      }
+
+      function updateTicketAcceptUI() {
+        const el = document.getElementById("ticketAcceptStatus");
+        if (!el) return;
+        el.textContent = ticketTermsAccepted ? "✓ ยอมรับเงื่อนไขการซื้อบัตรเรียบร้อยแล้ว" : "ยังไม่ได้กดยอมรับเงื่อนไขการซื้อบัตร";
+        el.className = ticketTermsAccepted ? "text-emerald-400 text-xs font-semibold" : "text-zinc-400 text-xs";
+      }
+
+      function openTicketTermsModal() {
+        document.getElementById("acceptTicketTermsModal").checked = ticketTermsAccepted;
+        document.getElementById("ticketTermsModal").classList.remove("hidden");
+      }
+      function closeTicketTermsModal() {
+        document.getElementById("ticketTermsModal").classList.add("hidden");
+      }
 
       function openVipTermsModal() {
         document.getElementById("acceptVipTermsModal").checked = Boolean(document.getElementById("acceptVip").checked);
@@ -632,6 +673,7 @@
         document.getElementById("packSeatsSummary").textContent = `${pkg.name} × ${packQty} (${pkg.seats * packQty} ที่นั่ง)`;
         document.getElementById("priceText").textContent = `${pkg.name} × ${packQty}`;
         document.getElementById("priceTotal").textContent = `${total.toLocaleString()} บาท`;
+        updateTicketAcceptUI();
       }
 
       function renderFloor(elId, isAdmin) {
@@ -643,21 +685,39 @@
           el.className = "floor-node text-[11px] font-bold border border-white/30";
           el.style.left = n.x + "%"; el.style.top = n.y + "%"; el.style.width = n.w + "%"; el.style.height = n.h + "%";
           el.style.borderRadius = n.shape === "round" ? "9999px" : "0.75rem";
-          const bg = n.color || STATUS_COLOR[n.status] || "#16a34a";
-          el.style.backgroundColor = bg; el.style.color = bg === "#eab308" ? "#09090b" : "#fff";
+
+          const approvedLocked = n.type === "table" && isTableApprovedLocked(n.id, bookings);
+          const effectiveStatus = approvedLocked ? "CONFIRMED" : n.status;
+          const bg = approvedLocked ? STATUS_COLOR.CONFIRMED : (n.color || STATUS_COLOR[n.status] || "#16a34a");
+          el.style.backgroundColor = bg;
+          el.style.color = bg === "#eab308" ? "#09090b" : "#fff";
+
           const assigned = bookings.filter((b) => b.tableId === n.id && !["CANCELLED","REJECTED"].includes(b.status));
           const usedSeats = assigned.reduce((s, b) => s + (b.seats || 0), 0);
-          if (n.type !== "table") { el.textContent = n.label; el.disabled = !isAdmin; }
-          else if (!isAdmin) {
+
+          if (n.type !== "table") {
+            el.textContent = n.label;
+            el.disabled = !isAdmin;
+          } else if (!isAdmin) {
             const need = draftBooking?.seats || 1;
-            const full = n.status !== "AVAILABLE" || usedSeats + need > (n.capacity || 4);
-            if (pickedTable === n.id) el.className += " ring-2 ring-yellow-200";
-            if (full) { el.disabled = true; el.className += " opacity-60"; }
-            else el.onclick = () => { pickedTable = n.id; document.getElementById("pickedTableText").textContent = `${n.id} (ว่าง ${n.capacity - usedSeats}/${n.capacity} ที่นั่ง)`; renderFloor(elId, false); };
-            el.innerHTML = `<span>${n.label}</span><span class="text-[9px]">${usedSeats}/${n.capacity} • ${n.status}</span>`;
+            const full = approvedLocked || n.status !== "AVAILABLE" || usedSeats + need > (n.capacity || 4);
+            if (pickedTable === n.id && !full) el.className += " ring-2 ring-yellow-200";
+            if (full) {
+              el.disabled = true;
+              el.className += " opacity-85 cursor-not-allowed";
+            } else {
+              el.onclick = () => {
+                pickedTable = n.id;
+                document.getElementById("pickedTableText").textContent = `${n.id} (ว่าง ${n.capacity - usedSeats}/${n.capacity} ที่นั่ง)`;
+                renderFloor(elId, false);
+              };
+            }
+            const statusLabel = approvedLocked ? "LOCKED • อนุมัติแล้ว" : `${usedSeats}/${n.capacity} • ${effectiveStatus}`;
+            el.innerHTML = `<span>${n.label}</span><span class="text-[9px]">${statusLabel}</span>`;
           } else {
             if (selectedNodeId === n.id) el.className += " ring-2 ring-yellow-300";
-            el.innerHTML = `<span>${n.label}</span><span class="text-[9px]">${assigned.map((x) => x.name).join(", ") || n.status} (${usedSeats}/${n.capacity})</span>`;
+            const adminStatusText = approvedLocked ? "CONFIRMED (ล็อกแล้ว)" : effectiveStatus;
+            el.innerHTML = `<span>${n.label}</span><span class="text-[9px]">${assigned.map((x) => x.name).join(", ") || adminStatusText} (${usedSeats}/${n.capacity})</span>`;
             if (can("editFloor")) {
               el.onpointerdown = (e) => {
                 e.preventDefault(); selectedNodeId = n.id; syncInspector();
@@ -819,7 +879,7 @@
               <button id="backupJsonBtn" class="bg-sky-600 px-3 py-2 rounded-lg font-bold">สำรองข้อมูล JSON</button>
               <label class="bg-zinc-800 px-3 py-2 rounded-lg cursor-pointer">กู้คืน JSON <input id="restoreJsonInput" type="file" accept=".json" class="hidden" /></label>
             </div>
-            <div class="text-[11px] text-zinc-400 pt-2">โหมดซิงก์สด: ${sb ? "เชื่อมต่อ Supabase Realtime แล้ว (ซิงก์ข้ามทุกเครื่อง)" : "BroadcastChannel (ซิงก์สดทุกแท็บในเครื่องเดียวกันทันที — ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY เพื่อซิงก์ข้ามมือถือลูกค้า/แอดมินจริง)"}</div>
+            <div class="text-[11px] text-zinc-400 pt-2">โหมดซิงก์สด: ${sb ? "เชื่อมต่อ Supabase Realtime แล้ว (ซิงก์ข้ามทุกเครื่อง)" : "BroadcastChannel + Storage Sync (ซิงก์สดในลิงก์เดิมทันที — ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY เพื่อซิงก์ข้ามมือถือลูกค้า/แอดมินจริง)"}</div>
           </div>`;
           document.getElementById("addPkgBtn").onclick = () => {
             const name = document.getElementById("newPkgName").value.trim(), seats = Number(document.getElementById("newPkgSeats").value), price = Number(document.getElementById("newPkgPrice").value);
@@ -865,13 +925,23 @@
           const usedHashes = new Set(list.filter((x) => x.id !== id && x.status === "CONFIRMED" && x.slipHash).map((x) => x.slipHash));
           if (b.slipHash && usedHashes.has(b.slipHash)) return alert("ตรวจพบการใช้สลิปซ้ำกับรายการที่อนุมัติแล้ว");
           b.status = "CONFIRMED"; b.paymentStatus = "PAID"; b.approvedBy = currentAdmin; b.approvedAt = new Date().toLocaleString("th-TH");
-          if (b.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === b.tableId); if (t) { t.status = "CONFIRMED"; t.color = STATUS_COLOR.CONFIRMED; save("mm_floor", fl); } }
+          if (b.tableId) {
+            const fl = getFloor();
+            const t = fl.find((x) => x.id === b.tableId);
+            if (t) { t.status = "CONFIRMED"; t.color = STATUS_COLOR.CONFIRMED; save("mm_floor", fl); }
+          }
         } else {
           const reason = prompt("ระบุเหตุผลที่ปฏิเสธสลิป:", "สลิปไม่ถูกต้องหรือยอดไม่ครบ") || "ไม่ระบุเหตุผล";
           b.status = "REJECTED"; b.paymentStatus = "INVALID"; b.rejectReason = reason;
-          if (b.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === b.tableId); if (t) { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); } }
+          if (b.tableId) {
+            const fl = getFloor();
+            const t = fl.find((x) => x.id === b.tableId);
+            if (t) { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); }
+          }
         }
-        save("mm_bookings", list); addAudit(approve ? "APPROVE_SLIP" : "REJECT_SLIP", id, prev, b.status); renderAdminTab();
+        save("mm_bookings", list);
+        addAudit(approve ? "APPROVE_SLIP" : "REJECT_SLIP", id, prev, b.status);
+        syncLiveViews();
       }
 
       function cancelBooking(id) {
@@ -880,8 +950,14 @@
         const reason = prompt("เหตุผลการยกเลิกและคืนเงิน:", "ลูกค้าขอยกเลิก") || "ไม่ระบุ";
         const prev = b.status;
         b.status = "CANCELLED"; b.cancelReason = reason; b.refundStatus = "REFUNDED_PENDING";
-        if (b.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === b.tableId); if (t) { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); } }
-        save("mm_bookings", list); addAudit("CANCEL_BOOKING", id, prev, "CANCELLED"); renderAdminTab();
+        if (b.tableId) {
+          const fl = getFloor();
+          const t = fl.find((x) => x.id === b.tableId);
+          if (t) { t.status = "AVAILABLE"; t.color = STATUS_COLOR.AVAILABLE; save("mm_floor", fl); }
+        }
+        save("mm_bookings", list);
+        addAudit("CANCEL_BOOKING", id, prev, "CANCELLED");
+        syncLiveViews();
       }
 
       function deleteBookingPermanent(id) {
@@ -900,7 +976,7 @@
           }
         }
         addAudit("DELETE_BOOKING_PERMANENT", id, target.status, "DELETED");
-        renderAdminTab();
+        syncLiveViews();
       }
 
       function checkIn(id) {
@@ -924,10 +1000,14 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
-        const openBuy = () => { packQty = 1; pickedTable = null; renderPackages(); showPage("ticket"); };
+        const openBuy = () => { packQty = 1; pickedTable = null; ticketTermsAccepted = false; renderPackages(); showPage("ticket"); };
         document.getElementById("navBuyBtn").onclick = openBuy; document.getElementById("heroBuyBtn").onclick = openBuy;
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
+
+        document.getElementById("openTicketTermsBtn").onclick = openTicketTermsModal;
+        document.getElementById("closeTicketTermsBtn").onclick = closeTicketTermsModal;
+        document.getElementById("ticketTermsModal").onclick = (e) => { if (e.target.id === "ticketTermsModal") closeTicketTermsModal(); };
 
         document.getElementById("closeVipTermsBtn").onclick = closeVipTermsModal;
         document.getElementById("vipTermsModal").onclick = (e) => { if (e.target.id === "vipTermsModal") closeVipTermsModal(); };
@@ -937,7 +1017,7 @@
         document.getElementById("closeWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("confirmCloseWristbandBtn").onclick = closeWristbandModal;
         document.getElementById("wristbandModal").onclick = (e) => { if (e.target.id === "wristbandModal") closeWristbandModal(); };
-        window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeVipTermsModal(); closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); } });
+        window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeTicketTermsModal(); closeVipTermsModal(); closeWristbandModal(); document.getElementById("slipModal").classList.add("hidden"); } });
 
         document.getElementById("lookupBtn").onclick = () => {
           const q = document.getElementById("lookupInput").value.trim().toLowerCase();
@@ -956,10 +1036,9 @@
           });
         };
 
-        document.getElementById("toVipTermsBtn").onclick = () => {
+        const prepareDraftBooking = () => {
           const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
-          if (!name || !phone) return alert("กรอกชื่อและเบอร์โทร");
-          if (!document.getElementById("acceptTicket").checked) return alert("กรุณายอมรับเงื่อนไขการซื้อบัตร");
+          if (!name || !phone) { alert("กรอกชื่อและเบอร์โทร"); return false; }
           const pkg = getPackages().find((p) => p.id === selectedPkgId) || DEFAULT_PACKAGES[0];
           draftBooking = {
             id: "MM-" + Date.now().toString().slice(-6), name, phone,
@@ -968,6 +1047,23 @@
             unitPrice: pkg.price, ticketAmount: pkg.price * packQty, vipAmount: 0, tableId: null,
             createdAt: new Date().toLocaleString("th-TH"), status: "WAITING_SLIP", paymentStatus: "UNPAID", checkedIn: false
           };
+          return true;
+        };
+
+        document.getElementById("toVipTermsBtn").onclick = () => {
+          if (!prepareDraftBooking()) return;
+          if (!ticketTermsAccepted) return openTicketTermsModal();
+          document.getElementById("acceptVip").checked = false;
+          document.getElementById("acceptVipTermsModal").checked = false;
+          openVipTermsModal();
+        };
+
+        document.getElementById("confirmTicketTermsGoVipBtn").onclick = () => {
+          if (!document.getElementById("acceptTicketTermsModal").checked) return alert("กรุณายอมรับเงื่อนไขการซื้อบัตรคอนเสิร์ตก่อน");
+          ticketTermsAccepted = true;
+          updateTicketAcceptUI();
+          closeTicketTermsModal();
+          if (!prepareDraftBooking()) return;
           document.getElementById("acceptVip").checked = false;
           document.getElementById("acceptVipTermsModal").checked = false;
           openVipTermsModal();
@@ -991,6 +1087,11 @@
         document.getElementById("skipVipFromMapBtn").onclick = () => { draftBooking.tableId = null; draftBooking.vipAmount = 0; goPay(); };
         document.getElementById("confirmVipBtn").onclick = () => {
           if (!pickedTable) return alert("เลือกโต๊ะก่อน");
+          if (isTableApprovedLocked(pickedTable, load("mm_bookings", []))) {
+            pickedTable = null;
+            renderFloor("customerFloor", false);
+            return alert("โต๊ะนี้ถูกแอดมินอนุมัติและล็อกแล้ว กรุณาเลือกโต๊ะอื่น");
+          }
           if (!document.getElementById("acceptVip").checked) return alert("กรุณาติ๊กยอมรับเงื่อนไข 20.00 น.");
           draftBooking.tableId = pickedTable; draftBooking.vipAmount = 500; goPay();
         };
@@ -1028,7 +1129,11 @@
           draftBooking.status = "PENDING_REVIEW"; draftBooking.submittedAt = new Date().toLocaleString("th-TH");
           const list = load("mm_bookings", []); list.unshift(draftBooking);
           if (!save("mm_bookings", list)) return alert("พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม ลองเลือกรูปสลิปที่เล็กลง");
-          if (draftBooking.tableId) { const fl = getFloor(); const t = fl.find((x) => x.id === draftBooking.tableId); if (t) { t.status = "PENDING"; t.color = STATUS_COLOR.PENDING; save("mm_floor", fl); } }
+          if (draftBooking.tableId) {
+            const fl = getFloor();
+            const t = fl.find((x) => x.id === draftBooking.tableId);
+            if (t && t.status !== "CONFIRMED") { t.status = "PENDING"; t.color = STATUS_COLOR.PENDING; save("mm_floor", fl); }
+          }
           addAudit("CREATE_BOOKING", draftBooking.id, null, draftBooking.packageName);
           showSuccessTicket(draftBooking, true);
         };
@@ -1075,13 +1180,13 @@
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId);
           if (!t || t.type !== "table") return alert("เลือกโต๊ะก่อน");
           const prev = t.status; t.status = btn.dataset.status; t.color = STATUS_COLOR[t.status];
-          save("mm_floor", fl); addAudit("SET_TABLE_STATUS", t.id, prev, t.status); renderFloor("adminFloor", true);
+          save("mm_floor", fl); addAudit("SET_TABLE_STATUS", t.id, prev, t.status); syncLiveViews();
         });
         document.getElementById("deleteNodeBtn").onclick = () => {
           const hasActive = load("mm_bookings", []).some((b) => b.tableId === selectedNodeId && !["CANCELLED","REJECTED"].includes(b.status));
           if (hasActive) return alert("ลบไม่ได้ เพราะมีรายการจองค้างอยู่");
           const fl = getFloor().filter((x) => x.id !== selectedNodeId);
-          save("mm_floor", fl); selectedNodeId = null; addAudit("DELETE_TABLE", selectedNodeId, null, null); renderFloor("adminFloor", true);
+          save("mm_floor", fl); selectedNodeId = null; addAudit("DELETE_TABLE", selectedNodeId, null, null); syncLiveViews();
         };
         document.getElementById("saveNodeBtn").onclick = () => {
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId);
@@ -1102,7 +1207,7 @@
               addAudit("MOVE_BOOKING_TABLE", b.id, oldT, t.id);
             }
           }
-          renderFloor("adminFloor", true);
+          syncLiveViews();
         };
         document.getElementById("closeSlipBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
       });
