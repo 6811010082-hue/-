@@ -29,32 +29,43 @@
       box-shadow: 0 10px 30px rgba(249, 115, 22, 0.28);
     }
     .btn-gold:hover { filter: brightness(1.06); }
+    .floor-wide {
+      max-width: 100% !important;
+    }
     .floor-viewport {
       position: relative;
       width: 100%;
-      height: 540px;
-      min-height: 360px;
-      max-height: 78vh;
+      height: calc(100vh - 230px);
+      min-height: 620px;
+      max-height: 92vh;
       background: #0b0b0f;
       border: 1px solid rgba(249, 115, 22, 0.35);
       border-radius: 1rem;
       overflow: auto;
       resize: vertical;
     }
+    .floor-viewport:fullscreen,
+    .floor-viewport:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
     .floor-canvas {
       position: relative;
-      width: 960px;
-      height: 600px;
+      width: 1440px;
+      height: 860px;
       transform-origin: top left;
       background-color: #0b0b0f;
-      --grid-size: 28px;
+      --grid-size: 32px;
     }
     .floor-canvas.grid-on {
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-        linear-gradient(to right, rgba(249, 115, 22, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(249, 115, 22, 0.14) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+        linear-gradient(to right, rgba(249, 115, 22, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(249, 115, 22, 0.16) 1px, transparent 1px);
       background-size:
         var(--grid-size) var(--grid-size),
         var(--grid-size) var(--grid-size),
@@ -115,7 +126,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-10">
+  <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-8 transition-all">
 
     <!-- HOME -->
     <section id="page-home" class="page grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -212,23 +223,24 @@
       </div>
     </section>
 
-    <!-- STEP 2: VIP MAP (READ-ONLY FOR CUSTOMERS) -->
+    <!-- STEP 2: VIP MAP (FULLSCREEN READY FOR CUSTOMERS) -->
     <section id="page-vip-map" class="page hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
           <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● ซิงก์ผังโต๊ะและสถานะล็อกโต๊ะสดอัตโนมัติ (โหมดเลือกโต๊ะสำหรับลูกค้า)</div>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
+          <button type="button" id="fullscreenCustomerBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-3 py-2 rounded-xl font-bold">⛶ เต็มจอ</button>
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
           <span id="customerZoomLabel" class="font-mono text-amber-300">100%</span>
           <button type="button" data-zoom="customer" data-delta="0.15" class="glass px-2.5 py-2 rounded-xl">ซูม +</button>
           <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-4 py-2 rounded-xl">ข้าม ไม่จองโต๊ะ VIP</button>
         </div>
       </div>
-      <div class="glass rounded-3xl p-5 space-y-4">
-        <div class="floor-viewport"><div id="customerFloor" class="floor-canvas grid-on"></div></div>
+      <div class="glass rounded-3xl p-3 sm:p-5 space-y-4">
+        <div class="floor-viewport" id="customerFloorViewport"><div id="customerFloor" class="floor-canvas grid-on"></div></div>
         <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-950 p-4 rounded-2xl border border-white/10 text-sm">
           <div>โต๊ะที่เลือก: <strong id="pickedTableText" class="text-amber-400">ยังไม่ได้เลือก</strong></div>
           <label class="flex items-center gap-2 text-xs text-red-200 cursor-pointer">
@@ -342,10 +354,11 @@
           <button type="button" id="redoFloorBtn" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg font-bold" disabled>Redo</button>
           <button type="button" id="toggleGridBtn" class="bg-sky-900 text-sky-200 px-2.5 py-1.5 rounded-lg font-bold">Grid: เปิด</button>
           <button type="button" id="gridMinusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2 py-1.5 rounded-lg font-bold">Grid −</button>
-          <span id="gridSizeLabel" class="font-mono text-amber-300">28px</span>
+          <span id="gridSizeLabel" class="font-mono text-amber-300">32px</span>
           <button type="button" id="gridPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2 py-1.5 rounded-lg font-bold">Grid +</button>
 
           <span class="text-zinc-600">|</span>
+          <button type="button" id="fullscreenAdminBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-2.5 py-1.5 rounded-lg font-bold">⛶ เต็มจอ</button>
           <button type="button" data-zoom="admin" data-delta="-0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม −</button>
           <span id="adminZoomLabel" class="font-mono text-amber-300">100%</span>
           <button type="button" data-zoom="admin" data-delta="0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม +</button>
@@ -360,7 +373,7 @@
           <button type="button" id="canvasWPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">+ กว้าง</button>
           <button type="button" id="canvasHPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">+ สูง</button>
           <button type="button" id="canvasAutoFitBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">ขยายตามชิ้นส่วน</button>
-          <button type="button" id="canvasResetSizeBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">ขนาดมาตรฐาน</button>
+          <button type="button" id="canvasResetSizeBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">ขนาดเต็มจอ</button>
           <label class="flex items-center gap-1 ml-1">
             <span class="text-zinc-400">W</span>
             <input id="canvasWInput" type="number" min="600" max="3200" step="40" class="w-20 bg-zinc-950 border border-white/15 rounded px-2 py-1 font-mono" />
@@ -369,11 +382,11 @@
             <span class="text-zinc-400">H</span>
             <input id="canvasHInput" type="number" min="400" max="2400" step="40" class="w-20 bg-zinc-950 border border-white/15 rounded px-2 py-1 font-mono" />
           </label>
-          <span id="canvasSizeLabel" class="font-mono text-amber-300 ml-auto">960 × 600 px</span>
+          <span id="canvasSizeLabel" class="font-mono text-amber-300 ml-auto">1440 × 860 px</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-8 space-y-2">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
+          <div class="xl:col-span-9 space-y-2">
             <div class="floor-viewport" id="adminFloorViewport"><div id="adminFloor" class="floor-canvas grid-on"></div></div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
               <span>ลากย้าย • ลากจุดจับ 8 ทิศทางเพื่อย่อ/ขยาย • ลากขอบล่างกรอบเพื่อเพิ่มความสูง • Ctrl/Cmd+Z/Y/D</span>
@@ -382,7 +395,7 @@
           </div>
 
           <!-- Full Inspector Panel -->
-          <div class="lg:col-span-4 glass rounded-2xl p-4 space-y-3 text-xs">
+          <div class="xl:col-span-3 glass rounded-2xl p-4 space-y-3 text-xs">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
               <strong class="text-amber-300">ปรับแต่งชิ้นส่วนที่เลือกได้เอง</strong>
               <span id="inspId" class="font-mono text-zinc-400">-</span>
@@ -621,7 +634,7 @@
         { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159 },
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
-      const DEFAULT_CANVAS_SIZE = { w: 960, h: 600 };
+      const DEFAULT_CANVAS_SIZE = { w: 1440, h: 860 };
       const STATUS_COLOR = { AVAILABLE: "#16a34a", PENDING: "#eab308", CONFIRMED: "#dc2626", CLOSED: "#3f3f46" };
       const DEFAULT_FLOOR = [
         { id: "STAGE", type: "stage", label: "STAGE วงทัพห้า", x: 50, y: 13, w: 58, h: 13, rot: 0, radius: 10, opacity: 100, borderWidth: 1, borderColor: "#ffffff", color: "#ea580c", capacity: 0, vipPrice: 0, status: "ELEMENT" },
@@ -643,7 +656,7 @@
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       const cloneFloor = (fl) => JSON.parse(JSON.stringify(fl));
 
-      let gridSize = Number(load("mm_grid_size", 28)) || 28;
+      let gridSize = Number(load("mm_grid_size", 32)) || 32;
 
       function setSaveState(state, retryFn) {
         const el = document.getElementById("saveStatusText"), btn = document.getElementById("retrySaveBtn");
@@ -668,6 +681,16 @@
         }
       }
 
+      function toggleViewportFullscreen(viewportId) {
+        const vp = document.getElementById(viewportId);
+        if (!vp) return;
+        if (document.fullscreenElement === vp) {
+          document.exitFullscreen?.().catch(() => {});
+        } else {
+          vp.requestFullscreen?.().catch(() => {});
+        }
+      }
+
       function applyGridSize(persist = true) {
         gridSize = Math.min(80, Math.max(12, Math.round(gridSize)));
         if (persist) {
@@ -684,7 +707,7 @@
 
       function getCanvasSize() {
         const s = load("mm_floor_size", DEFAULT_CANVAS_SIZE);
-        return { w: Math.max(600, Number(s.w) || 960), h: Math.max(400, Number(s.h) || 600) };
+        return { w: Math.max(600, Number(s.w) || DEFAULT_CANVAS_SIZE.w), h: Math.max(400, Number(s.h) || DEFAULT_CANVAS_SIZE.h) };
       }
       function setCanvasSize(w, h, persist = true) {
         const next = {
@@ -785,13 +808,13 @@
         const { type, payload } = ev.data || {};
         if (["FLOOR_UPDATED", "BOOKINGS_UPDATED", "AUDIT_UPDATED", "PACKAGES_UPDATED"].includes(type)) syncLiveViews();
         if (type === "CANVAS_SIZE_UPDATED" && payload) setCanvasSize(payload.w, payload.h, false);
-        if (type === "GRID_SIZE_UPDATED" && payload) { gridSize = Number(payload) || 28; applyGridSize(false); }
+        if (type === "GRID_SIZE_UPDATED" && payload) { gridSize = Number(payload) || 32; applyGridSize(false); }
         if (type === "PRESENCE_UPDATED") renderPresence();
       };
       window.addEventListener("storage", (e) => {
         if (["mm_floor", "mm_bookings", "mm_audit", "mm_packages"].includes(e.key)) syncLiveViews();
         if (e.key === "mm_floor_size") { const s = getCanvasSize(); setCanvasSize(s.w, s.h, false); }
-        if (e.key === "mm_grid_size") { gridSize = Number(load("mm_grid_size", 28)) || 28; applyGridSize(false); }
+        if (e.key === "mm_grid_size") { gridSize = Number(load("mm_grid_size", 32)) || 32; applyGridSize(false); }
         if (e.key === "mm_presence") renderPresence();
       });
 
@@ -804,6 +827,8 @@
       function showPage(name) {
         document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
         document.getElementById("page-" + name)?.classList.remove("hidden");
+        const main = document.getElementById("mainContainer");
+        main.classList.toggle("floor-wide", name === "vip-map" || name === "admin");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       function getPackages() { return load("mm_packages", DEFAULT_PACKAGES); }
@@ -892,8 +917,8 @@
           t.y = rows === 1 ? 55 : Math.round(startY + (r * (endY - startY)) / Math.max(1, rows - 1));
         });
         const cur = getCanvasSize();
-        const needW = rows > 3 ? Math.max(cur.w, cols * 220) : cur.w;
-        const needH = rows > 3 ? Math.max(cur.h, rows * 190 + 220) : cur.h;
+        const needW = rows > 3 ? Math.max(cur.w, cols * 240) : cur.w;
+        const needH = rows > 3 ? Math.max(cur.h, rows * 210 + 240) : cur.h;
         commitFloor(fl);
         if (needW !== cur.w || needH !== cur.h) resizeCanvasKeepNodes(needW, needH);
         addAudit("AUTO_GRID_TABLES", `${tables.length} โต๊ะ`, null, `${cols}x${rows}`); syncLiveViews();
@@ -914,7 +939,7 @@
           el.style.setProperty("--rot", (n.rot || 0) + "deg");
           el.style.borderRadius = (n.radius ?? 10) + "px";
           el.style.opacity = ((n.opacity ?? 100) / 100);
-          el.style.fontSize = Math.max(10, Math.min(22, Math.round(Math.min(n.w * 3.4, n.h * 3.2)))) + "px";
+          el.style.fontSize = Math.max(11, Math.min(24, Math.round(Math.min(n.w * 3.6, n.h * 3.4)))) + "px";
 
           const approvedLocked = n.type === "table" && isTableApprovedLocked(n.id, bookings);
           const effectiveStatus = approvedLocked ? "CONFIRMED" : n.status;
@@ -945,12 +970,12 @@
               };
             }
             const statusLabel = approvedLocked ? "LOCKED • อนุมัติแล้ว" : `${usedSeats}/${n.capacity} • ${effectiveStatus}`;
-            el.innerHTML = `<span>${n.label}</span><span style="font-size:10px">${statusLabel}</span>`;
+            el.innerHTML = `<span>${n.label}</span><span style="font-size:11px">${statusLabel}</span>`;
           } else {
             if (selectedNodeId === n.id) el.className += " ring-2 ring-yellow-300";
             const adminStatusText = approvedLocked ? "CONFIRMED (ล็อกแล้ว)" : effectiveStatus;
             el.innerHTML = n.type === "table"
-              ? `<span>${n.label}</span><span style="font-size:10px">${assigned.map((x) => x.name).join(", ") || adminStatusText} (${usedSeats}/${n.capacity})</span>`
+              ? `<span>${n.label}</span><span style="font-size:11px">${assigned.map((x) => x.name).join(", ") || adminStatusText} (${usedSeats}/${n.capacity})</span>`
               : `<span>${n.label}</span>`;
 
             el.onpointerdown = (e) => {
@@ -1159,7 +1184,7 @@
               if (data.bookings) save("mm_bookings", data.bookings);
               if (data.floor) save("mm_floor", data.floor);
               if (data.canvasSize) setCanvasSize(data.canvasSize.w, data.canvasSize.h, true);
-              if (data.gridSize) { gridSize = Number(data.gridSize) || 28; applyGridSize(true); }
+              if (data.gridSize) { gridSize = Number(data.gridSize) || 32; applyGridSize(true); }
               if (data.packages) save("mm_packages", data.packages);
               addAudit("RESTORE_BACKUP", f.name, null, null); renderAdminTab();
             }; r.readAsText(f);
@@ -1235,6 +1260,9 @@
         document.getElementById("navBuyBtn").onclick = openBuy; document.getElementById("heroBuyBtn").onclick = openBuy;
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
+
+        document.getElementById("fullscreenCustomerBtn").onclick = () => toggleViewportFullscreen("customerFloorViewport");
+        document.getElementById("fullscreenAdminBtn").onclick = () => toggleViewportFullscreen("adminFloorViewport");
 
         document.getElementById("openTicketTermsBtn").onclick = openTicketTermsModal;
         document.getElementById("closeTicketTermsBtn").onclick = closeTicketTermsModal;
@@ -1359,15 +1387,15 @@
         }, { passive: false });
         document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); };
 
-        document.getElementById("canvasWPlusBtn").onclick = () => { const s = getCanvasSize(); resizeCanvasKeepNodes(s.w + 160, s.h); };
-        document.getElementById("canvasHPlusBtn").onclick = () => { const s = getCanvasSize(); resizeCanvasKeepNodes(s.w, s.h + 140); };
+        document.getElementById("canvasWPlusBtn").onclick = () => { const s = getCanvasSize(); resizeCanvasKeepNodes(s.w + 180, s.h); };
+        document.getElementById("canvasHPlusBtn").onclick = () => { const s = getCanvasSize(); resizeCanvasKeepNodes(s.w, s.h + 160); };
         document.getElementById("canvasResetSizeBtn").onclick = () => resizeCanvasKeepNodes(DEFAULT_CANVAS_SIZE.w, DEFAULT_CANVAS_SIZE.h);
         document.getElementById("canvasAutoFitBtn").onclick = () => {
           const fl = getFloor(), cur = getCanvasSize();
-          let maxRight = 960, maxBottom = 600;
+          let maxRight = DEFAULT_CANVAS_SIZE.w, maxBottom = DEFAULT_CANVAS_SIZE.h;
           fl.forEach((n) => {
-            const r = (((n.x || 50) + (n.w || 15) / 2) / 100) * cur.w + 120;
-            const b = (((n.y || 50) + (n.h || 16) / 2) / 100) * cur.h + 120;
+            const r = (((n.x || 50) + (n.w || 15) / 2) / 100) * cur.w + 140;
+            const b = (((n.y || 50) + (n.h || 16) / 2) / 100) * cur.h + 140;
             if (r > maxRight) maxRight = r;
             if (b > maxBottom) maxBottom = b;
           });
