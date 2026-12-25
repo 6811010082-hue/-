@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Floor Plan & Booking Live Sync (Full)</title>
+  <title>Event Floor Plan & Booking Live Sync</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --muted: #9ca3af;
       --accent: #2563eb;
       --booked: #991b1b;
+      --pending: #92400e;
       --ok: #15803d;
     }
     * { box-sizing: border-box; }
@@ -25,6 +26,20 @@
       color: var(--text);
       padding: 14px;
     }
+    .event-banner {
+      background: linear-gradient(135deg, #1b2438, #121724);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .event-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .event-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -50,11 +65,11 @@
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-columns: minmax(0, 1fr) 340px;
       gap: 12px;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -92,13 +107,13 @@
       cursor: pointer;
       padding: 4px;
       z-index: 2;
-      transition: box-shadow 0.12s ease;
     }
     .node.stage-zone { background: #312e81; border-color: #818cf8; cursor: default; }
+    .node.pending { background: var(--pending); border-color: #f59e0b; }
     .node.booked { background: var(--booked); border-color: #f87171; }
     .node.selected { outline: 3px solid #38bdf8; z-index: 5; }
     .node .title { font-size: 13px; font-weight: 700; line-height: 1.15; }
-    .node .sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .node .sub { font-size: 11px; opacity: 0.92; margin-top: 2px; }
 
     .sidebar {
       background: var(--panel);
@@ -127,7 +142,7 @@
       color: var(--text);
       font-size: 13px;
     }
-    textarea { min-height: 88px; font-family: ui-monospace, monospace; font-size: 11px; }
+    textarea { min-height: 86px; font-family: ui-monospace, monospace; font-size: 11px; }
     .audit-list {
       max-height: 180px;
       overflow: auto;
@@ -136,12 +151,17 @@
       flex-direction: column;
       gap: 6px;
     }
-    .audit-item { padding: 6px 8px; border-radius: 8px; background: #0d1017; border: 1px solid rgba(255,255,255,0.08); }
+    .audit-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #0d1017;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.68);
+      background: rgba(0,0,0,0.7);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -150,11 +170,20 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 16px;
+    }
+    .slip-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-top: 8px;
+      background: #0d1017;
+      border: 1px solid var(--line);
     }
     #mmSyncBadge {
       position: fixed;
@@ -172,6 +201,16 @@
   </style>
 </head>
 <body>
+  <header class="event-banner">
+    <div>
+      <h1 id="bannerTitle" class="event-title">ชื่องาน: VIP Night Live</h1>
+      <div id="bannerMeta" class="event-meta">วันที่: 31 ธ.ค. 2026 · สถานที่: Main Hall · เวลา: 20:00 น.</div>
+    </div>
+    <div id="summaryStats" class="event-meta" style="font-weight:600; color:#e5e7eb;">
+      ว่าง 0 / จองแล้ว 0
+    </div>
+  </header>
+
   <div class="topbar">
     <div class="group">
       <button id="modeVipBtn" class="btn primary" type="button">หน้าลูกค้า (VIP)</button>
@@ -181,7 +220,7 @@
     <div class="group admin-only hidden">
       <button id="addTableBtn" class="btn ok" type="button">+ เพิ่มโต๊ะ</button>
       <button id="addZoneBtn" class="btn" type="button">+ เพิ่มเวที/โซน</button>
-      <button id="publishBtn" class="btn primary" type="button">เผยแพร่ผังสด</button>
+      <button id="publishFloorBtn" class="btn primary" type="button">เผยแพร่ผังสด</button>
     </div>
   </div>
 
@@ -191,6 +230,29 @@
     </div>
 
     <div class="sidebar">
+      <div class="card admin-only hidden">
+        <h3>ข้อมูลงาน (Event Info)</h3>
+        <div style="margin-bottom:8px;">
+          <label>ชื่องาน</label>
+          <input id="cfgEventTitle" type="text" />
+        </div>
+        <div class="row">
+          <div>
+            <label>วันที่</label>
+            <input id="cfgEventDate" type="text" />
+          </div>
+          <div>
+            <label>เวลา</label>
+            <input id="cfgEventTime" type="text" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>สถานที่</label>
+          <input id="cfgEventVenue" type="text" />
+        </div>
+        <button id="saveEventBtn" class="btn primary" style="width:100%;" type="button">บันทึกข้อมูลงาน & ซิงก์</button>
+      </div>
+
       <div id="inspectorCard" class="card admin-only hidden">
         <h3>Inspector โต๊ะ/โซน</h3>
         <div class="row">
@@ -244,11 +306,11 @@
         <div class="row">
           <div>
             <label>กว้างผัง (px)</label>
-            <input id="cfgW" type="number" min="400" max="2000" step="20" />
+            <input id="cfgW" type="number" min="400" max="2400" step="20" />
           </div>
           <div>
             <label>สูงผัง (px)</label>
-            <input id="cfgH" type="number" min="300" max="1600" step="20" />
+            <input id="cfgH" type="number" min="300" max="1800" step="20" />
           </div>
         </div>
         <div class="row">
@@ -263,7 +325,7 @@
       </div>
 
       <div class="card">
-        <h3>จอง/ย้ายโต๊ะ (Booking)</h3>
+        <h3>จอง / ย้ายโต๊ะ (Booking)</h3>
         <div id="bookingSummary" style="font-size:12px; color:var(--muted); margin-bottom:8px;">
           เลือกโต๊ะบนผังเพื่อจองหรือจัดการ
         </div>
@@ -274,9 +336,12 @@
             <button id="moveBookingBtn" class="btn" type="button">ย้าย</button>
           </div>
         </div>
-        <button id="openBookingBtn" class="btn primary" style="width:100%;" type="button" disabled>
-          เปิดฟอร์มจอง/แก้ไข
-        </button>
+        <div class="group">
+          <button id="openBookingBtn" class="btn primary" style="flex:1;" type="button" disabled>
+            เปิดฟอร์มจอง
+          </button>
+          <button id="openSlipBtn" class="btn" type="button" disabled>ดู/แนบสลิป</button>
+        </div>
       </div>
 
       <div class="card admin-only hidden">
@@ -315,6 +380,18 @@
     </div>
   </div>
 
+  <div id="slipModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 10px;">สลิปการโอน</h3>
+      <input id="slipFileInput" type="file" accept="image/*" />
+      <img id="slipPreview" class="slip-preview hidden" alt="Slip preview" />
+      <div class="group" style="justify-content:flex-end; margin-top:14px;">
+        <button id="closeSlipBtn" class="btn" type="button">ปิด</button>
+        <button id="saveSlipBtn" class="btn ok" type="button">บันทึกสลิป</button>
+      </div>
+    </div>
+  </div>
+
   <button id="mmSyncBadge" type="button">กำลังเชื่อมสด...</button>
 
   <script>
@@ -322,7 +399,7 @@
       const SUPABASE_URL = "YOUR_SUPABASE_URL";
       const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
       const TABLE = "app_state";
-      const CHANNEL_NAME = "mm_floor_full_realtime_v1";
+      const CHANNEL_NAME = "mm_event_floor_live_v1";
       const clientId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
       const sb =
@@ -331,6 +408,13 @@
         SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
           ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
           : null;
+
+      const DEFAULT_EVENT = {
+        title: "VIP Night Live",
+        date: "31 ธ.ค. 2026",
+        time: "20:00 น.",
+        venue: "Main Hall"
+      };
 
       const DEFAULT_PACKAGES = [
         { id: "STD", name: "Standard" },
@@ -362,18 +446,21 @@
       }
 
       let state = {
-        mode: "vip", // "vip" | "admin"
+        mode: "vip",
+        eventInfo: load("mm_event_info", DEFAULT_EVENT),
         floor: load("mm_floor", DEFAULT_FLOOR),
-        bookings: load("mm_bookings", []), // [{ id, tableId, name, seats, status, updatedAt }]
+        bookings: load("mm_bookings", []),
         packages: load("mm_packages", DEFAULT_PACKAGES),
         audit: load("mm_audit", []),
         size: load("mm_floor_size", { w: 780, h: 460 }),
         grid: Number(load("mm_grid_size", 20)) || 20,
-        selectedId: null
+        selectedId: null,
+        pendingSlipDataUrl: null
       };
 
       let channel = null;
       let isPulling = false;
+      let queuedPull = false;
       let dragCtx = null;
 
       function setBadge(text) {
@@ -386,8 +473,9 @@
       }
 
       function isModalOpen() {
-        const m = document.getElementById("bookingModal");
-        return m && !m.classList.contains("hidden");
+        const b = document.getElementById("bookingModal");
+        const s = document.getElementById("slipModal");
+        return (b && !b.classList.contains("hidden")) || (s && !s.classList.contains("hidden"));
       }
 
       function addAudit(action, detail) {
@@ -396,16 +484,16 @@
           action,
           detail
         });
-        state.audit = state.audit.slice(0, 40);
+        state.audit = state.audit.slice(0, 50);
         saveLocal("mm_audit", state.audit);
       }
 
-      async function save(key, value, { broadcast = true } = {}) {
+      async function saveCloud(key, value) {
         saveLocal(key, value);
         if (!sb) return;
         try {
           await sb.from(TABLE).upsert({ key, value }, { onConflict: "key" });
-          if (broadcast && channel) {
+          if (channel) {
             await channel.send({
               type: "broadcast",
               event: "state_sync",
@@ -416,20 +504,28 @@
         } catch (_) {}
       }
 
+      window.save = (key, value) => {
+        saveCloud(key, value);
+      };
+
       async function publishAll() {
         await Promise.all([
-          save("mm_floor", state.floor),
-          save("mm_bookings", state.bookings),
-          save("mm_packages", state.packages),
-          save("mm_audit", state.audit),
-          save("mm_floor_size", state.size),
-          save("mm_grid_size", state.grid)
+          saveCloud("mm_event_info", state.eventInfo),
+          saveCloud("mm_floor", state.floor),
+          saveCloud("mm_bookings", state.bookings),
+          saveCloud("mm_packages", state.packages),
+          saveCloud("mm_audit", state.audit),
+          saveCloud("mm_floor_size", state.size),
+          saveCloud("mm_grid_size", state.grid)
         ]);
       }
 
       function applyRow(key, value) {
-        if (!value) return;
-        if (key === "mm_floor" && Array.isArray(value)) {
+        if (value === null || value === undefined) return;
+        if (key === "mm_event_info" && typeof value === "object") {
+          state.eventInfo = { ...DEFAULT_EVENT, ...value };
+          saveLocal("mm_event_info", state.eventInfo);
+        } else if (key === "mm_floor" && Array.isArray(value)) {
           state.floor = value;
           saveLocal("mm_floor", value);
         } else if (key === "mm_bookings" && Array.isArray(value)) {
@@ -450,23 +546,41 @@
         }
       }
 
-      async function pullFromCloud() {
-        if (!sb || isPulling || dragCtx) return;
+      async function pullFromCloud(force = false) {
+        if (!sb || dragCtx) return;
+        if (isPulling) {
+          queuedPull = true;
+          return;
+        }
         isPulling = true;
         try {
           const { data, error } = await sb
             .from(TABLE)
             .select("key, value")
-            .in("key", ["mm_floor", "mm_bookings", "mm_packages", "mm_audit", "mm_floor_size", "mm_grid_size"]);
+            .in("key", [
+              "mm_event_info",
+              "mm_floor",
+              "mm_bookings",
+              "mm_packages",
+              "mm_audit",
+              "mm_floor_size",
+              "mm_grid_size"
+            ]);
           if (!error && Array.isArray(data) && data.length) {
             for (const row of data) applyRow(row.key, row.value);
-            if (!isModalOpen()) render();
+            if (!isModalOpen() || force) render();
             stamp("สด");
           }
         } finally {
           isPulling = false;
+          if (queuedPull) {
+            queuedPull = false;
+            setTimeout(() => pullFromCloud(false), 200);
+          }
         }
       }
+
+      window.pullFromCloud = pullFromCloud;
 
       function snap(v) {
         const g = Math.max(4, Number(state.grid) || 20);
@@ -474,9 +588,20 @@
       }
 
       function getActiveBooking(tableId) {
-        return state.bookings.find(
-          (b) => b.tableId === tableId && b.status !== "CANCELLED"
-        );
+        return state.bookings.find((b) => b.tableId === tableId && b.status !== "CANCELLED");
+      }
+
+      function renderBanner() {
+        const ev = state.eventInfo || DEFAULT_EVENT;
+        document.getElementById("bannerTitle").textContent = `ชื่องาน: ${ev.title || DEFAULT_EVENT.title}`;
+        document.getElementById("bannerMeta").textContent =
+          `วันที่: ${ev.date || "-"} · สถานที่: ${ev.venue || "-"} · เวลา: ${ev.time || "-"}`;
+
+        const tables = state.floor.filter((n) => n.type === "table");
+        const bookedCount = tables.filter((t) => Boolean(getActiveBooking(t.id))).length;
+        const freeCount = tables.length - bookedCount;
+        document.getElementById("summaryStats").textContent =
+          `ว่าง ${freeCount} / จองแล้ว ${bookedCount} (รวม ${tables.length} โต๊ะ)`;
       }
 
       function render() {
@@ -487,8 +612,10 @@
         document.getElementById("modeVipBtn").classList.toggle("primary", !isAdmin);
         document.getElementById("modeAdminBtn").classList.toggle("primary", isAdmin);
         document.getElementById("roleHint").textContent = isAdmin
-          ? "โหมดหลังบ้าน: ลากย้ายโต๊ะ/แก้ Inspector/เผยแพร่สด"
+          ? "โหมดหลังบ้าน: แก้ชื่องาน/ลากย้ายโต๊ะ/แก้ Inspector/เผยแพร่สด"
           : "โหมดลูกค้า: จิ้มโต๊ะเพื่อจองแบบเรียลไทม์";
+
+        renderBanner();
 
         const canvas = document.getElementById("customerFloor");
         canvas.style.width = `${state.size.w}px`;
@@ -503,7 +630,7 @@
           el.className = [
             "node",
             node.type === "zone" ? "stage-zone" : "",
-            booking ? "booked" : "",
+            booking ? (booking.status === "PENDING" ? "pending" : "booked") : "",
             state.selectedId === node.id ? "selected" : ""
           ].filter(Boolean).join(" ");
           el.dataset.nodeId = node.id;
@@ -548,7 +675,6 @@
             const dy = e.clientY - dragCtx.startY;
             if (Math.hypot(dx, dy) > 4) dragCtx.moved = true;
             if (!dragCtx.moved) return;
-
             node.x = Math.max(0, Math.min(state.size.w - node.w, snap(dragCtx.origX + dx)));
             node.y = Math.max(0, Math.min(state.size.h - node.h, snap(dragCtx.origY + dy)));
             el.style.left = `${node.x}px`;
@@ -562,7 +688,7 @@
               dragCtx = null;
               if (wasMoved) {
                 addAudit("MOVE_NODE", `${node.label} -> (${node.x}, ${node.y})`);
-                await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+                await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
                 return;
               }
             }
@@ -575,32 +701,39 @@
           canvas.appendChild(el);
         }
 
-        // Packages select
         const pkgSel = document.getElementById("inspPkg");
         pkgSel.innerHTML = state.packages.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
 
-        // Move booking target select
         const moveSel = document.getElementById("moveTargetSelect");
         const tables = state.floor.filter((n) => n.type === "table");
         moveSel.innerHTML = tables.map((t) => `<option value="${t.id}">${t.label}</option>`).join("");
 
+        syncEventForm();
         syncInspector();
         syncBookingSidebar();
         renderAudit();
       }
 
+      function syncEventForm() {
+        const ev = state.eventInfo || DEFAULT_EVENT;
+        document.getElementById("cfgEventTitle").value = ev.title || "";
+        document.getElementById("cfgEventDate").value = ev.date || "";
+        document.getElementById("cfgEventTime").value = ev.time || "";
+        document.getElementById("cfgEventVenue").value = ev.venue || "";
+      }
+
       function syncInspector() {
         const node = state.floor.find((n) => n.id === state.selectedId);
-        if (!node) return;
-        document.getElementById("inspLabel").value = node.label || "";
-        document.getElementById("inspCap").value = node.capacity || 4;
-        document.getElementById("inspX").value = node.x || 0;
-        document.getElementById("inspY").value = node.y || 0;
-        document.getElementById("inspW").value = node.w || 120;
-        document.getElementById("inspH").value = node.h || 80;
-        document.getElementById("inspRot").value = node.rot || 0;
-        document.getElementById("inspPkg").value = node.pkg || "STD";
-
+        if (node) {
+          document.getElementById("inspLabel").value = node.label || "";
+          document.getElementById("inspCap").value = node.capacity || 4;
+          document.getElementById("inspX").value = node.x || 0;
+          document.getElementById("inspY").value = node.y || 0;
+          document.getElementById("inspW").value = node.w || 120;
+          document.getElementById("inspH").value = node.h || 80;
+          document.getElementById("inspRot").value = node.rot || 0;
+          document.getElementById("inspPkg").value = node.pkg || "STD";
+        }
         document.getElementById("cfgW").value = state.size.w;
         document.getElementById("cfgH").value = state.size.h;
         document.getElementById("cfgGrid").value = state.grid;
@@ -608,14 +741,17 @@
 
       function syncBookingSidebar() {
         const node = state.floor.find((n) => n.id === state.selectedId && n.type === "table");
-        const btn = document.getElementById("openBookingBtn");
+        const openBtn = document.getElementById("openBookingBtn");
+        const slipBtn = document.getElementById("openSlipBtn");
         const summary = document.getElementById("bookingSummary");
         if (!node) {
-          btn.disabled = true;
+          openBtn.disabled = true;
+          slipBtn.disabled = true;
           summary.textContent = "เลือกโต๊ะบนผังเพื่อจองหรือจัดการ";
           return;
         }
-        btn.disabled = false;
+        openBtn.disabled = false;
+        slipBtn.disabled = false;
         const b = getActiveBooking(node.id);
         summary.innerHTML = b
           ? `<strong>${node.label}</strong>: จองโดย <b>${b.name}</b> (${b.seats} ที่นั่ง · ${b.status})`
@@ -626,7 +762,7 @@
       function renderAudit() {
         const box = document.getElementById("auditList");
         box.innerHTML = state.audit
-          .slice(0, 12)
+          .slice(0, 15)
           .map((a) => `<div class="audit-item"><b>${a.at}</b> · ${a.action}<br>${a.detail}</div>`)
           .join("");
       }
@@ -646,11 +782,23 @@
         document.getElementById("modeVipBtn").addEventListener("click", () => {
           state.mode = "vip";
           render();
-          pullFromCloud();
+          pullFromCloud(true);
         });
         document.getElementById("modeAdminBtn").addEventListener("click", () => {
           state.mode = "admin";
           render();
+        });
+
+        document.getElementById("saveEventBtn").addEventListener("click", async () => {
+          state.eventInfo = {
+            title: document.getElementById("cfgEventTitle").value.trim() || DEFAULT_EVENT.title,
+            date: document.getElementById("cfgEventDate").value.trim() || DEFAULT_EVENT.date,
+            time: document.getElementById("cfgEventTime").value.trim() || DEFAULT_EVENT.time,
+            venue: document.getElementById("cfgEventVenue").value.trim() || DEFAULT_EVENT.venue
+          };
+          addAudit("UPDATE_EVENT", state.eventInfo.title);
+          render();
+          await Promise.all([saveCloud("mm_event_info", state.eventInfo), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("addTableBtn").addEventListener("click", async () => {
@@ -671,7 +819,7 @@
           state.selectedId = node.id;
           addAudit("ADD_TABLE", node.label);
           render();
-          await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("addZoneBtn").addEventListener("click", async () => {
@@ -691,7 +839,7 @@
           state.selectedId = node.id;
           addAudit("ADD_ZONE", node.label);
           render();
-          await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("applyInspBtn").addEventListener("click", async () => {
@@ -707,7 +855,7 @@
           node.pkg = document.getElementById("inspPkg").value || "STD";
           addAudit("UPDATE_NODE", node.label);
           render();
-          await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("deleteNodeBtn").addEventListener("click", async () => {
@@ -717,7 +865,7 @@
           state.selectedId = null;
           addAudit("DELETE_NODE", node ? node.label : "node");
           render();
-          await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("applyCfgBtn").addEventListener("click", async () => {
@@ -729,9 +877,9 @@
           addAudit("FLOOR_SIZE", `${state.size.w}x${state.size.h} g=${state.grid}`);
           render();
           await Promise.all([
-            save("mm_floor_size", state.size),
-            save("mm_grid_size", state.grid),
-            save("mm_audit", state.audit)
+            saveCloud("mm_floor_size", state.size),
+            saveCloud("mm_grid_size", state.grid),
+            saveCloud("mm_audit", state.audit)
           ]);
         });
 
@@ -749,22 +897,80 @@
           const name = document.getElementById("custName").value.trim() || "ลูกค้า";
           const seats = Number(document.getElementById("custSeats").value) || 2;
           const status = document.getElementById("custStatus").value;
+          const prev = getActiveBooking(tableId);
 
           state.bookings = state.bookings.filter((b) => b.tableId !== tableId);
           if (status !== "CANCELLED") {
             state.bookings.push({
-              id: `BK_${Date.now()}`,
+              id: prev?.id || `BK_${Date.now()}`,
               tableId,
               name,
               seats,
               status,
+              slip: prev?.slip || null,
               updatedAt: Date.now()
             });
           }
           addAudit("BOOKING", `${tableId} -> ${status} (${name})`);
           document.getElementById("bookingModal").classList.add("hidden");
           render();
-          await Promise.all([save("mm_bookings", state.bookings), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_bookings", state.bookings), saveCloud("mm_audit", state.audit)]);
+        });
+
+        document.getElementById("openSlipBtn").addEventListener("click", () => {
+          if (!state.selectedId) return;
+          const existing = getActiveBooking(state.selectedId);
+          state.pendingSlipDataUrl = existing?.slip || null;
+          const img = document.getElementById("slipPreview");
+          if (state.pendingSlipDataUrl) {
+            img.src = state.pendingSlipDataUrl;
+            img.classList.remove("hidden");
+          } else {
+            img.classList.add("hidden");
+          }
+          document.getElementById("slipFileInput").value = "";
+          document.getElementById("slipModal").classList.remove("hidden");
+        });
+
+        document.getElementById("slipFileInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingSlipDataUrl = String(reader.result || "");
+            const img = document.getElementById("slipPreview");
+            img.src = state.pendingSlipDataUrl;
+            img.classList.remove("hidden");
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("closeSlipBtn").addEventListener("click", () => {
+          document.getElementById("slipModal").classList.add("hidden");
+        });
+
+        document.getElementById("saveSlipBtn").addEventListener("click", async () => {
+          if (!state.selectedId) return;
+          let b = getActiveBooking(state.selectedId);
+          if (!b) {
+            b = {
+              id: `BK_${Date.now()}`,
+              tableId: state.selectedId,
+              name: "รอตรวจสลิป",
+              seats: 2,
+              status: "PENDING",
+              slip: state.pendingSlipDataUrl,
+              updatedAt: Date.now()
+            };
+            state.bookings.push(b);
+          } else {
+            b.slip = state.pendingSlipDataUrl;
+            b.updatedAt = Date.now();
+          }
+          addAudit("SLIP", `${state.selectedId} updated`);
+          document.getElementById("slipModal").classList.add("hidden");
+          render();
+          await Promise.all([saveCloud("mm_bookings", state.bookings), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("moveBookingBtn").addEventListener("click", async () => {
@@ -779,7 +985,7 @@
           state.selectedId = toId;
           addAudit("MOVE_BOOKING", `${fromId} -> ${toId}`);
           render();
-          await Promise.all([save("mm_bookings", state.bookings), save("mm_audit", state.audit)]);
+          await Promise.all([saveCloud("mm_bookings", state.bookings), saveCloud("mm_audit", state.audit)]);
         });
 
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -795,14 +1001,14 @@
             state.floor = parsed;
             addAudit("IMPORT_FLOOR", `${parsed.length} items`);
             render();
-            await Promise.all([save("mm_floor", state.floor), save("mm_audit", state.audit)]);
+            await Promise.all([saveCloud("mm_floor", state.floor), saveCloud("mm_audit", state.audit)]);
             alert("นำเข้าและซิงก์สดแล้ว");
           } catch (_) {
             alert("JSON ไม่ถูกต้อง");
           }
         });
 
-        document.getElementById("publishBtn").addEventListener("click", async () => {
+        document.getElementById("publishFloorBtn").addEventListener("click", async () => {
           addAudit("PUBLISH_FLOOR", `${state.floor.filter((n) => n.type === "table").length} tables`);
           await publishAll();
           alert("เผยแพร่ผังแบบเรียลไทม์แล้ว");
@@ -810,7 +1016,7 @@
 
         document.getElementById("mmSyncBadge").addEventListener("click", () => {
           setBadge("กำลังดึง...");
-          pullFromCloud();
+          pullFromCloud(true);
         });
       }
 
@@ -841,17 +1047,17 @@
           .subscribe((status) => {
             if (status === "SUBSCRIBED") {
               setBadge("สดพร้อมใช้");
-              pullFromCloud();
+              pullFromCloud(true);
             }
           });
 
         document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") pullFromCloud();
+          if (document.visibilityState === "visible") pullFromCloud(true);
         });
-        window.addEventListener("pageshow", pullFromCloud);
+        window.addEventListener("pageshow", () => pullFromCloud(true));
         setInterval(() => {
           if (document.visibilityState === "visible" && !isModalOpen() && !dragCtx) {
-            pullFromCloud();
+            pullFromCloud(false);
           }
         }, 4000);
       }
@@ -859,7 +1065,7 @@
       bindEvents();
       render();
       startRealtime();
-      pullFromCloud();
+      pullFromCloud(true);
     })();
   </script>
 </body>
