@@ -29,9 +29,7 @@
       box-shadow: 0 10px 30px rgba(249, 115, 22, 0.28);
     }
     .btn-gold:hover { filter: brightness(1.06); }
-    .floor-wide {
-      max-width: 100% !important;
-    }
+    .floor-wide { max-width: 100% !important; }
     .floor-viewport {
       position: relative;
       width: 100%;
@@ -236,12 +234,12 @@
       </div>
     </section>
 
-    <!-- STEP 2: VIP MAP (FULLSCREEN READY FOR CUSTOMERS) -->
+    <!-- STEP 2: VIP MAP -->
     <section id="page-vip-map" class="page hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-2xl font-bold">เลือกโต๊ะ VIP (2/3)</h2>
-          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● ซิงก์ผังโต๊ะและสถานะล็อกโต๊ะสดอัตโนมัติ (โหมดเลือกโต๊ะสำหรับลูกค้า)</div>
+          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● กำลังเชื่อม Real-time ข้ามอุปกรณ์...</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
@@ -382,7 +380,6 @@
           <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกผังโต๊ะ</button>
         </div>
 
-        <!-- CANVAS SIZE CONTROLS -->
         <div class="glass rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
           <span class="text-amber-300 font-bold">ขนาดผังสีดำ:</span>
           <button type="button" id="canvasWPlusBtn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-lg">+ กว้าง</button>
@@ -409,7 +406,6 @@
             </div>
           </div>
 
-          <!-- Full Inspector Panel -->
           <div class="xl:col-span-3 glass rounded-2xl p-4 space-y-3 text-xs">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
               <strong class="text-amber-300">ปรับแต่งชิ้นส่วนที่เลือกได้เอง</strong>
@@ -641,6 +637,18 @@
 
   <script>
     (function () {
+      const SUPABASE_URL = "YOUR_SUPABASE_URL";
+      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+      const CLOUD_TABLE = "app_state";
+      const SYNC_KEYS = ["mm_floor", "mm_bookings", "mm_audit", "mm_packages", "mm_floor_size", "mm_grid_size"];
+
+      const sb =
+        window.supabase &&
+        SUPABASE_URL.startsWith("http") &&
+        SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null;
+
       const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("micemakers_sync") : null;
       const SESSION_ID = "SES-" + Math.random().toString(36).slice(2, 8);
 
@@ -672,20 +680,61 @@
       let draftBooking = null, lastFailedSave = null, zoomCustomer = 1, zoomAdmin = 1;
       let presenceTimer = null, ticketTermsAccepted = false, gridEnabled = true, bgLocked = true;
       let undoStack = [], redoStack = [];
-      let isDraggingNode = false;
+      let isDraggingNode = false, isPullingCloud = false, cloudChannel = null;
+      let pendingCloudQueue = JSON.parse(localStorage.getItem("mm_cloud_queue") || "{}");
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       const cloneFloor = (fl) => JSON.parse(JSON.stringify(fl));
 
       let gridSize = Number(load("mm_grid_size", 32)) || 32;
 
+      function updateSyncBadge(text) {
+        const badge = document.getElementById("customerFloorSyncBadge");
+        if (badge) badge.textContent = text;
+      }
+
       function setSaveState(state, retryFn) {
         const el = document.getElementById("saveStatusText"), btn = document.getElementById("retrySaveBtn");
         lastFailedSave = retryFn || null;
         btn.classList.toggle("hidden", state !== "error");
-        el.textContent = state === "saving" ? "กำลังบันทึก..." : state === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกสำเร็จ";
+        el.textContent = state === "saving" ? "กำลังบันทึก..." : state === "error" ? "บันทึกไม่สำเร็จ (รอซิงก์)" : "บันทึกสำเร็จ";
       }
+
       function broadcast(type, payload) { if (bc) bc.postMessage({ type, payload, from: SESSION_ID, ts: Date.now() }); }
+
+      function persistQueue() {
+        try { localStorage.setItem("mm_cloud_queue", JSON.stringify(pendingCloudQueue)); } catch (_) {}
+      }
+
+      async function pushKeyToCloud(k, v) {
+        if (!sb || !SYNC_KEYS.includes(k)) return;
+        pendingCloudQueue[k] = v;
+        persistQueue();
+        if (!navigator.onLine) return;
+        try {
+          const { error } = await sb.from(CLOUD_TABLE).upsert({ key: k, value: v }, { onConflict: "key" });
+          if (!error) {
+            delete pendingCloudQueue[k];
+            persistQueue();
+            if (cloudChannel) {
+              cloudChannel.send({
+                type: "broadcast",
+                event: "state_updated",
+                payload: { sender: SESSION_ID, key: k, value: v, at: Date.now() }
+              }).catch(() => {});
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function flushCloudQueue() {
+        if (!sb || !navigator.onLine) return;
+        const keys = Object.keys(pendingCloudQueue);
+        for (const k of keys) {
+          await pushKeyToCloud(k, pendingCloudQueue[k]);
+        }
+      }
+
       function save(k, v) {
         setSaveState("saving");
         try {
@@ -695,11 +744,86 @@
           if (k === "mm_bookings") broadcast("BOOKINGS_UPDATED", v);
           if (k === "mm_audit") broadcast("AUDIT_UPDATED", v);
           if (k === "mm_packages") broadcast("PACKAGES_UPDATED", v);
+          if (k === "mm_floor_size") broadcast("CANVAS_SIZE_UPDATED", v);
+          if (k === "mm_grid_size") broadcast("GRID_SIZE_UPDATED", v);
+          pushKeyToCloud(k, v);
           return true;
         } catch (_) {
           setSaveState("error", () => save(k, v));
           return false;
         }
+      }
+
+      function applyCloudEntries(rows) {
+        if (!Array.isArray(rows) || !rows.length || isDraggingNode) return;
+        let changed = false;
+        for (const row of rows) {
+          if (!row?.key || !SYNC_KEYS.includes(row.key)) continue;
+          if (pendingCloudQueue[row.key] !== undefined) continue;
+          let parsed = row.value;
+          if (typeof parsed === "string") {
+            try { parsed = JSON.parse(parsed); } catch (_) {}
+          }
+          const nextStr = JSON.stringify(parsed);
+          const prevStr = localStorage.getItem(row.key);
+          if (prevStr !== nextStr) {
+            try {
+              localStorage.setItem(row.key, nextStr);
+              changed = true;
+            } catch (_) {}
+          }
+        }
+        if (!changed) return;
+        gridSize = Number(load("mm_grid_size", 32)) || 32;
+        applyGridSize(false);
+        const s = getCanvasSize();
+        setCanvasSize(s.w, s.h, false);
+        syncLiveViews();
+        const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        updateSyncBadge(`● อัปเดตสดข้ามอุปกรณ์แล้ว (${t})`);
+      }
+
+      async function pullFromCloud(force = false) {
+        if (!sb || isPullingCloud || isDraggingNode) return;
+        if (!navigator.onLine) {
+          updateSyncBadge("● ออฟไลน์ (ใช้ข้อมูลล่าสุดในเครื่อง)");
+          return;
+        }
+        isPullingCloud = true;
+        try {
+          await flushCloudQueue();
+          const { data, error } = await sb.from(CLOUD_TABLE).select("key, value").in("key", SYNC_KEYS);
+          if (!error && Array.isArray(data)) {
+            applyCloudEntries(data);
+            const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
+            updateSyncBadge(`● ซิงก์สดพร้อมใช้ (${t})`);
+          }
+        } catch (_) {
+        } finally {
+          isPullingCloud = false;
+        }
+      }
+
+      function startCloudRealtime() {
+        if (!sb) {
+          updateSyncBadge("● โหมดโลคอล/ออฟไลน์");
+          return;
+        }
+        cloudChannel = sb
+          .channel("mm_concert_realtime_v1", { config: { broadcast: { self: false } } })
+          .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, (payload) => {
+            const row = payload?.new || payload?.record;
+            if (row?.key) applyCloudEntries([row]);
+          })
+          .on("broadcast", { event: "state_updated" }, ({ payload }) => {
+            if (!payload || payload.sender === SESSION_ID || !payload.key) return;
+            applyCloudEntries([{ key: payload.key, value: payload.value }]);
+          })
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              pullFromCloud(true);
+            }
+          });
       }
 
       function applyBgLockUI() {
@@ -744,8 +868,7 @@
       function applyGridSize(persist = true) {
         gridSize = Math.min(80, Math.max(12, Math.round(gridSize)));
         if (persist) {
-          try { localStorage.setItem("mm_grid_size", JSON.stringify(gridSize)); } catch (_) {}
-          broadcast("GRID_SIZE_UPDATED", gridSize);
+          save("mm_grid_size", gridSize);
         }
         ["adminFloor", "customerFloor"].forEach((id) => {
           const el = document.getElementById(id);
@@ -765,8 +888,7 @@
           h: Math.min(2400, Math.max(400, Math.round(h)))
         };
         if (persist) {
-          try { localStorage.setItem("mm_floor_size", JSON.stringify(next)); } catch (_) {}
-          broadcast("CANVAS_SIZE_UPDATED", next);
+          save("mm_floor_size", next);
         }
         ["adminFloor", "customerFloor"].forEach((id) => {
           const el = document.getElementById(id);
@@ -881,6 +1003,7 @@
         const main = document.getElementById("mainContainer");
         main.classList.toggle("floor-wide", name === "vip-map" || name === "admin");
         window.scrollTo({ top: 0, behavior: "smooth" });
+        if (name === "vip-map") pullFromCloud(true);
       }
       function getPackages() { return load("mm_packages", DEFAULT_PACKAGES); }
       function getFloor() { return load("mm_floor", DEFAULT_FLOOR); }
@@ -1384,6 +1507,17 @@
         setCanvasSize(initSize.w, initSize.h, false);
         applyGridSize(false);
         applyBgLockUI();
+        startCloudRealtime();
+        pullFromCloud(true);
+
+        window.addEventListener("online", () => { flushCloudQueue(); pullFromCloud(true); });
+        window.addEventListener("pageshow", () => pullFromCloud(true));
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") pullFromCloud(true);
+        });
+        setInterval(() => {
+          if (document.visibilityState === "visible" && !isDraggingNode) pullFromCloud(false);
+        }, 4000);
 
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
         const openBuy = () => { packQty = 1; pickedTable = null; ticketTermsAccepted = false; renderPackages(); showPage("ticket"); };
@@ -1516,7 +1650,7 @@
           if (!e.ctrlKey && !e.metaKey) return; e.preventDefault();
           zoomAdmin = Math.min(1.8, Math.max(0.5, zoomAdmin + (e.deltaY < 0 ? 0.1 : -0.1))); applyZoom("admin");
         }, { passive: false });
-        document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); };
+        document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); flushCloudQueue(); };
 
         document.getElementById("lockBgBtn").onclick = () => {
           bgLocked = !bgLocked;
@@ -1641,9 +1775,13 @@
 
         document.getElementById("publishFloorBtn").onclick = () => {
           if (!canEditFloor()) return;
-          const fl = getFloor(); save("mm_floor", fl);
+          const fl = getFloor();
+          save("mm_floor", fl);
+          save("mm_floor_size", getCanvasSize());
+          save("mm_grid_size", gridSize);
+          flushCloudQueue();
           addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, "LIVE");
-          alert("บันทึกผังโต๊ะเรียบร้อยแล้ว! หน้าลูกค้าอัปเดตทันที");
+          alert("บันทึกและเผยแพร่ผังโต๊ะเรียบร้อยแล้ว! ทุกอุปกรณ์อัปเดตทันที");
         };
         document.getElementById("closeSlipBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
       });
