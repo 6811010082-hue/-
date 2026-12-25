@@ -98,7 +98,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-6">
 
     <section id="page-home" class="page grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
       <div class="lg:col-span-6 space-y-4 order-2 lg:order-1">
@@ -108,16 +108,47 @@
         <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
           คืนนี้มีหรอย <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">CONCERT</span>
         </h1>
-        <p class="text-zinc-300 text-sm sm:text-base">วงทัพห้า • 27 FEBRUARY 2570 • ริมทะเลสาบสงขลา</p>
+        <p class="text-zinc-300 text-sm sm:text-base">วงทัพห้า • 27 กุมภาพันธ์ 2570 • ริมทะเลสาบสงขลา</p>
         <div class="flex flex-wrap gap-2.5">
           <button type="button" id="heroBuyBtn" class="btn-gold rounded-2xl px-6 py-3.5 font-bold text-sm">ซื้อบัตร / เลือกโต๊ะ (1–37)</button>
           <button type="button" data-nav="vip-map" class="glass rounded-2xl px-5 py-3.5 text-sm font-semibold">ดูผัง 96 โต๊ะ</button>
           <button type="button" data-nav="check" class="glass rounded-2xl px-5 py-3.5 text-sm font-semibold">เช็กบัตร</button>
         </div>
+
+        <div class="glass rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-zinc-200">
+          <div class="font-bold text-amber-300">เงื่อนไขการจองบัตร & การรับบัตร</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>จองบัตรผ่านเว็บไซต์โดยเลือกแพ็กเกจ กรอกชื่อ-เบอร์โทร และแนบสลิปให้ครบถ้วน ระบบจะออก Booking ID เพื่อใช้ตรวจสอบสถานะ</li>
+            <li>รับบัตร/เช็กอินที่จุดลงทะเบียนหน้างาน โดยแจ้ง Booking ID หรือเบอร์โทรศัพท์ที่ใช้จอง พร้อมบัตรประชาชน/หลักฐานยืนยันตัวตน</li>
+            <li>ห้ามนำสลิปซ้ำหรือแก้ไขหลักฐานการโอน หากตรวจสอบพบจะถือว่าการจองเป็นโมฆะ</li>
+          </ul>
+        </div>
+
+        <div class="glass rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-zinc-200">
+          <div class="font-bold text-orange-300">เงื่อนไขการจองโต๊ะ & การรับโต๊ะ</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>โต๊ะสีส้ม (หมายเลข 1–37):</strong> เปิดจองออนไลน์ เมื่อจองสำเร็จสถานะจะเปลี่ยนเป็นไม่ว่างทันที</li>
+            <li><strong>โต๊ะสีฟ้า (หมายเลข 38–96):</strong> เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป ไม่เปิดให้จองผ่านเว็บไซต์ก่อนเวลานี้</li>
+            <li><strong>การรับโต๊ะ:</strong> กรุณามารายงานตัวรับโต๊ะก่อนเวลา <strong>20.00 น.</strong> หากพ้นกำหนดโดยไม่แจ้งทีมงาน สิทธิ์โต๊ะอาจถูกปล่อยให้คิวหน้างานตามเงื่อนไขผู้จัด</li>
+          </ul>
+        </div>
       </div>
-      <div class="lg:col-span-6 order-1 lg:order-2">
+
+      <div class="lg:col-span-6 order-1 lg:order-2 space-y-3">
         <div class="rounded-3xl overflow-hidden bg-zinc-950 aspect-[4/5] max-h-[460px] w-full border border-amber-400/20">
           <img src="https://i.postimg.cc/nLgy8YhN/IMG-6035.jpg" alt="วงทัพห้า" class="w-full h-full object-cover object-top block" />
+        </div>
+        <div class="glass rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-zinc-200">
+          <div>
+            <div class="font-bold text-amber-300">จัดทำโดย</div>
+            <div>ทีมผู้จัดงาน MiceMakers (วงทัพห้า)</div>
+            <div class="text-zinc-400">วิทยาลัยการจัดการเพื่อการพัฒนา (UMDC)</div>
+          </div>
+          <div>
+            <div class="font-bold text-rose-300">ติดต่อฉุกเฉิน & ประสานงาน</div>
+            <div>จุดอำนวยการหน้างาน: บริเวณทางเข้า ริมทะเลสาบสงขลา</div>
+            <div class="text-zinc-400">เบอร์/ช่องทางฉุกเฉิน: โปรดระบุเบอร์ทีมงานจริงก่อนเปิดขาย</div>
+          </div>
         </div>
       </div>
     </section>
@@ -202,7 +233,7 @@
             </label>
             <label class="flex items-center gap-1.5">
               <input id="acceptRules" type="checkbox" class="accent-orange-500" />
-              <span>ยอมรับเงื่อนไขการจองและเปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.</span>
+              <span>ยอมรับเงื่อนไขการจองบัตร/รับบัตร และเปิดเลือกโต๊ะหน้างาน 19:00 น.</span>
             </label>
           </div>
           <button type="button" id="confirmVipBtn" class="btn-gold px-4 py-2 rounded-xl font-bold">ยืนยันโต๊ะ</button>
@@ -214,6 +245,9 @@
       <div class="glass rounded-3xl p-5 space-y-3">
         <h2 class="text-xl font-bold">ชำระเงิน & แนบสลิป (3/3)</h2>
         <div id="paySummary" class="bg-zinc-950 rounded-2xl p-3.5 text-sm space-y-1 border border-white/10"></div>
+        <div class="bg-amber-500/10 border border-amber-400/25 rounded-2xl p-3 text-xs text-amber-200">
+          ช่องทางโอนเงิน: กรุณาใส่เลขบัญชี/พร้อมเพย์จริงของทีมผู้จัดก่อนเปิดขาย และแนบสลิปให้เห็นยอดและเวลาชัดเจน
+        </div>
         <input id="slipFile" type="file" accept="image/*" class="block w-full text-xs text-zinc-300" />
         <img id="slipPreview" src="" alt="" class="hidden max-h-52 mx-auto rounded-xl border border-white/10" />
         <button type="button" id="submitSlipBtn" class="w-full btn-gold rounded-2xl py-3 font-bold">ส่งหลักฐานการจอง</button>
@@ -225,6 +259,7 @@
         <h2 class="text-2xl font-bold text-emerald-400">ส่งหลักฐานเรียบร้อย</h2>
         <div id="doneBookingId" class="text-3xl font-mono font-bold text-amber-400"></div>
         <div id="doneTicketMeta" class="text-xs text-zinc-300"></div>
+        <div class="text-xs text-zinc-400">กรุณาเก็บ Booking ID นี้ไว้รับบัตรและรับโต๊ะหน้างาน (รับโต๊ะก่อน 20.00 น.)</div>
         <button type="button" data-nav="home" class="btn-gold px-6 py-3 rounded-2xl font-bold">กลับหน้าแรก</button>
       </div>
     </section>
@@ -249,6 +284,7 @@
               <input id="forceWalkinOpen" type="checkbox" class="accent-sky-400" />
               <span>เปิดโหมดเลือกโต๊ะหน้างาน (38–96)</span>
             </label>
+            <button type="button" id="exportCsvBtn" class="bg-sky-500 text-zinc-950 px-3 py-1.5 rounded-xl font-bold">ส่งออก CSV</button>
             <button type="button" id="publishTablesBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-xl font-bold">บันทึกขึ้น Supabase</button>
             <span id="saveStatusText" class="text-emerald-300">พร้อมใช้งาน</span>
           </div>
@@ -270,7 +306,22 @@
       </div>
     </section>
 
+    <footer class="glass rounded-2xl p-4 text-xs text-zinc-300 flex flex-wrap items-center justify-between gap-2">
+      <div><strong>จัดทำโดย:</strong> MiceMakers (วงทัพห้า) • วิทยาลัยการจัดการเพื่อการพัฒนา (UMDC)</div>
+      <div><strong>ติดต่อฉุกเฉิน:</strong> จุดอำนวยการหน้างาน ริมทะเลสาบสงขลา (อัปเดตเบอร์ฉุกเฉินก่อนเปิดขาย)</div>
+    </footer>
+
   </main>
+
+  <div id="slipModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-4 max-w-md w-full space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="font-bold text-amber-300">หลักฐานการโอนเงิน (สลิป)</div>
+        <button type="button" id="closeSlipModalBtn" class="bg-zinc-800 px-3 py-1 rounded-xl text-xs">ปิด</button>
+      </div>
+      <img id="slipModalImg" src="" alt="สลิปการโอนเงิน" class="w-full max-h-[70vh] object-contain rounded-xl bg-zinc-950" />
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -502,13 +553,20 @@
         }
         box.innerHTML = list.map((b, idx) =>
           `<div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-2.5 rounded-xl border border-white/10">
-            <div><strong>${b.id}</strong> • ${b.name || "-"} • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"} • ${b.totalAmount || 0}฿ • <span class="text-amber-300">${b.status || "BOOKED"}</span></div>
+            <div><strong>${b.id}</strong> • ${b.name || "-"} • โทร ${b.phone || "-"} • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"} • ${b.totalAmount || 0}฿ • <span class="text-amber-300">${b.status || "BOOKED"}</span></div>
             <div class="flex gap-1.5">
+              ${b.slipData ? `<button type="button" data-slip="${idx}" class="bg-sky-500 text-zinc-950 px-2.5 py-1 rounded-lg font-bold">ดูสลิป</button>` : ""}
               <button type="button" data-confirm="${idx}" class="bg-emerald-500 text-zinc-950 px-2.5 py-1 rounded-lg font-bold">ยืนยันจอง</button>
               <button type="button" data-release="${idx}" class="bg-zinc-700 text-white px-2.5 py-1 rounded-lg">ปล่อยโต๊ะ</button>
             </div>
           </div>`
         ).join("");
+        box.querySelectorAll("[data-slip]").forEach((btn) => btn.onclick = () => {
+          const b = list[Number(btn.dataset.slip)];
+          if (!b?.slipData) return;
+          document.getElementById("slipModalImg").src = b.slipData;
+          document.getElementById("slipModal").classList.remove("hidden");
+        });
         box.querySelectorAll("[data-confirm]").forEach((btn) => btn.onclick = async () => {
           const i = Number(btn.dataset.confirm);
           list[i].status = "CONFIRMED";
@@ -562,7 +620,7 @@
         renderPackages();
         pullAll();
         if (sb) {
-          sb.channel("mm_sync_96_all_rules")
+          sb.channel("mm_sync_96_full")
             .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
             .subscribe();
         }
@@ -572,6 +630,7 @@
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
         document.getElementById("refreshVipCloudBtn").onclick = pullAll;
+        document.getElementById("closeSlipModalBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
 
         document.getElementById("toVipMapBtn").onclick = () => {
           const name = document.getElementById("custName").value.trim();
@@ -592,7 +651,7 @@
         document.getElementById("confirmVipBtn").onclick = () => {
           if (!pickedTable) return alert("กรุณาเลือกโต๊ะที่ว่างก่อน");
           if (!document.getElementById("acceptVip").checked) return alert("ติ๊กยอมรับเงื่อนไข 20.00 น. โต๊ะหลุดก่อน");
-          if (!document.getElementById("acceptRules").checked) return alert("ติ๊กยอมรับเงื่อนไขการจองและเปิดเลือกโต๊ะหน้างาน เวลา 19:00 น. ก่อน");
+          if (!document.getElementById("acceptRules").checked) return alert("ติ๊กยอมรับเงื่อนไขการจองบัตร/รับบัตร และเปิดเลือกโต๊ะหน้างาน 19:00 น. ก่อน");
           const t = getTables96().find((x) => x.no === pickedTable);
           if (!t || t.status === "BOOKED") return alert("โต๊ะนี้ไม่ว่างแล้ว");
           if (t.no >= 38 && !isWalkinOpen()) return alert(WALKIN_MSG);
@@ -608,6 +667,7 @@
           if (!f) return;
           const r = new FileReader();
           r.onload = (ev) => {
+            draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, totalAmount: 159, status: "BOOKED" };
             draftBooking.slipData = ev.target.result;
             const img = document.getElementById("slipPreview");
             img.src = ev.target.result;
@@ -652,6 +712,18 @@
           const res = await pushKey("mm_tables_96", tables);
           document.getElementById("saveStatusText").textContent = res.ok ? `อัปเดตโต๊ะ #${no} แล้ว` : "ติดคลาวด์: " + res.reason;
           renderAll();
+        };
+
+        document.getElementById("exportCsvBtn").onclick = () => {
+          const list = load("mm_bookings", []);
+          const rows = [["BookingID", "Name", "Phone", "TableNo", "Amount", "Status"]];
+          list.forEach((b) => rows.push([b.id || "", b.name || "", b.phone || "", b.tableNo || "", b.totalAmount || 0, b.status || ""]));
+          const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+          const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "micemakers-bookings.csv";
+          a.click();
         };
 
         document.getElementById("publishTablesBtn").onclick = async () => {
