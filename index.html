@@ -1498,7 +1498,13 @@
           alert("บันทึกผังโต๊ะเรียบร้อยแล้ว! หน้าลูกค้าอัปเดตทันที");
         };
         document.getElementById("closeSlipBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
-      });
+          if (typeof pullFromCloud === "function") {
+          pullFromCloud();
+          window.addEventListener("pageshow", () => pullFromCloud());
+           document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pullFromCloud();
+  });
+});
     })();
   </script>
 </body>
