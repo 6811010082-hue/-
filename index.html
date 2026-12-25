@@ -44,7 +44,7 @@
     .venue-board {
       position: relative;
       width: 1080px;
-      height: 740px;
+      height: 780px;
       user-select: none;
     }
     .venue-landmark {
@@ -71,6 +71,10 @@
       font-weight: 700;
       line-height: 1.05;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+    .table-node[aria-disabled="true"] {
+      opacity: 0.92;
     }
   </style>
 </head>
@@ -166,10 +170,12 @@
         </div>
       </div>
 
+      <div id="tableNoticeBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/50 bg-sky-950/80 text-sky-100"></div>
+
       <div class="glass rounded-3xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap gap-3 text-xs text-zinc-200">
           <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-orange-500 inline-block"></i> หมายเลข 1–37 (จองออนไลน์)</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> หมายเลข 38–96 (เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.)</span>
+          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> หมายเลข 38–96 (เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป)</span>
           <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></i> ไม่ว่าง / จองแล้ว</span>
         </div>
 
@@ -182,17 +188,23 @@
             <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:528px;width:92px;height:170px;">VIP</div>
             <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:535px;width:170px;height:150px;">Bar</div>
             <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:232px;width:96px;height:230px;">🚻 WC</div>
-            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:330px;top:686px;width:390px;height:44px;">≈ ทางเข้า ≈</div>
+            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:724px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
             <div id="venueTablesLayer"></div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-2xl border border-white/10 text-xs sm:text-sm">
           <div>โต๊ะที่เลือก: <strong id="pickedTableText" class="text-amber-400">ยังไม่ได้เลือก</strong></div>
-          <label class="flex items-center gap-1.5 text-red-200">
-            <input id="acceptVip" type="checkbox" class="accent-orange-500" />
-            <span>ยอมรับเงื่อนไขการจองและเวลา 19:00 น.</span>
-          </label>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-red-200">
+            <label class="flex items-center gap-1.5">
+              <input id="acceptVip" type="checkbox" class="accent-orange-500" />
+              <span>ยอมรับเงื่อนไข 20.00 น. โต๊ะหลุด</span>
+            </label>
+            <label class="flex items-center gap-1.5">
+              <input id="acceptRules" type="checkbox" class="accent-orange-500" />
+              <span>ยอมรับเงื่อนไขการจองและเปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.</span>
+            </label>
+          </div>
           <button type="button" id="confirmVipBtn" class="btn-gold px-4 py-2 rounded-xl font-bold">ยืนยันโต๊ะ</button>
         </div>
       </div>
@@ -266,6 +278,7 @@
       const SUPABASE_ANON_KEY = "sb_publishable_ygd0ugy5QjTuGuofmbIWOg_KRxH07OO";
       const CLOUD_TABLE = "app_state";
       const SYNC_KEYS = ["mm_tables_96", "mm_bookings", "mm_walkin_force_open"];
+      const WALKIN_MSG = "โต๊ะหมายเลข 38–96 จองออนไลน์ไม่ได้ — เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป";
 
       const sb =
         window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 10
@@ -283,7 +296,7 @@
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
 
-      // พิกัดสัมพัทธ์อ้างอิงจากภาพต้นฉบับ (1080x740) ห้ามสลับหมายเลข
+      // พิกัดสัมพัทธ์อ้างอิงจากภาพต้นฉบับ (1080x780) ห้ามสลับหมายเลข และเว้นระยะเหนือกล่องทางเข้า (y: 724)
       const LAYOUT_COORDS = {
         46: [754, 34], 47: [816, 34],
         53: [188, 92], 52: [252, 92], 51: [316, 92], 50: [380, 92], 49: [444, 92], 48: [508, 92], 45: [754, 80], 44: [816, 80],
@@ -297,11 +310,11 @@
         75: [162, 384], 76: [226, 384], 77: [290, 384], 78: [354, 384], 79: [418, 384], 34: [504, 384], 29: [568, 384], 19: [644, 384], 20: [708, 384],
         84: [162, 430], 83: [226, 430], 82: [290, 430], 81: [354, 430], 80: [418, 430], 33: [504, 430], 28: [568, 430], 18: [644, 430], 17: [708, 430], 16: [772, 430],
 
-        85: [316, 492], 86: [380, 492],  5: [504, 492], 6: [568, 492], 15: [644, 492],
-        88: [316, 538], 87: [380, 538],  4: [504, 538], 7: [568, 538], 14: [644, 538],
-        89: [316, 584], 90: [380, 584],  3: [504, 584], 8: [568, 584], 13: [644, 584],
-        93: [252, 630], 92: [316, 630], 91: [380, 630], 2: [504, 630], 9: [568, 630], 12: [644, 630],
-        94: [252, 676], 95: [316, 676], 96: [380, 676], 1: [504, 676], 10: [568, 676], 11: [644, 676]
+        85: [316, 490], 86: [380, 490],  5: [504, 490], 6: [568, 490], 15: [644, 490],
+        88: [316, 532], 87: [380, 532],  4: [504, 532], 7: [568, 532], 14: [644, 532],
+        89: [316, 574], 90: [380, 574],  3: [504, 574], 8: [568, 574], 13: [644, 574],
+        93: [252, 616], 92: [316, 616], 91: [380, 616], 2: [504, 616], 9: [568, 616], 12: [644, 616],
+        94: [252, 658], 95: [316, 658], 96: [380, 658], 1: [504, 658], 10: [568, 658], 11: [644, 658]
       };
 
       let currentAdmin = null, selectedPkgId = "SINGLE", packQty = 1, pickedTable = null, draftBooking = null;
@@ -339,6 +352,16 @@
       function setBadge(txt) {
         const el = document.getElementById("customerFloorSyncBadge");
         if (el) el.textContent = txt;
+      }
+
+      function showNotice(msg, isError) {
+        const el = document.getElementById("tableNoticeBanner");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isError
+          ? "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-rose-400/60 bg-rose-950/85 text-rose-100"
+          : "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/60 bg-sky-950/85 text-sky-100";
+        el.classList.remove("hidden");
       }
 
       async function pushKey(k, v) {
@@ -430,16 +453,28 @@
           if (pickedTable === t.no) btn.style.boxShadow = "0 0 0 3px #fde047";
           btn.style.backgroundColor = bg;
           btn.style.color = "#ffffff";
-          btn.disabled = !canSelect;
+          btn.setAttribute("aria-disabled", String(!canSelect));
           btn.title = isOnline
             ? `โต๊ะ ${t.no} (${isBooked ? "ไม่ว่าง" : "ว่าง - จองออนไลน์"})`
-            : `โต๊ะ ${t.no} — เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น. (${isBooked ? "ไม่ว่าง" : "รอหน้างาน"})`;
+            : `โต๊ะ ${t.no} — เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป`;
 
           btn.innerHTML = `<span>${t.no}</span><span style="font-size:8.5px;opacity:.95">${sub}</span>`;
           btn.onclick = () => {
-            if (!canSelect) return;
+            if (isBooked) {
+              showNotice(`โต๊ะหมายเลข ${t.no} ไม่ว่าง / ถูกจองแล้ว`, true);
+              return;
+            }
+            if (!isOnline && !walkinOpen) {
+              pickedTable = null;
+              document.getElementById("pickedTableText").textContent = "ยังไม่ได้เลือก";
+              showNotice(WALKIN_MSG, false);
+              alert(WALKIN_MSG);
+              renderTables();
+              return;
+            }
             pickedTable = t.no;
             document.getElementById("pickedTableText").textContent = `โต๊ะ #${t.no} (${isOnline ? "ออนไลน์" : "หน้างาน"})`;
+            document.getElementById("tableNoticeBanner")?.classList.add("hidden");
             renderTables();
           };
           layer.appendChild(btn);
@@ -527,7 +562,7 @@
         renderPackages();
         pullAll();
         if (sb) {
-          sb.channel("mm_sync_96_layout")
+          sb.channel("mm_sync_96_all_rules")
             .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
             .subscribe();
         }
@@ -556,10 +591,11 @@
 
         document.getElementById("confirmVipBtn").onclick = () => {
           if (!pickedTable) return alert("กรุณาเลือกโต๊ะที่ว่างก่อน");
-          if (!document.getElementById("acceptVip").checked) return alert("ติ๊กยอมรับเงื่อนไขก่อน");
+          if (!document.getElementById("acceptVip").checked) return alert("ติ๊กยอมรับเงื่อนไข 20.00 น. โต๊ะหลุดก่อน");
+          if (!document.getElementById("acceptRules").checked) return alert("ติ๊กยอมรับเงื่อนไขการจองและเปิดเลือกโต๊ะหน้างาน เวลา 19:00 น. ก่อน");
           const t = getTables96().find((x) => x.no === pickedTable);
           if (!t || t.status === "BOOKED") return alert("โต๊ะนี้ไม่ว่างแล้ว");
-          if (t.no >= 38 && !isWalkinOpen()) return alert("เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.");
+          if (t.no >= 38 && !isWalkinOpen()) return alert(WALKIN_MSG);
           draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, status: "BOOKED" };
           draftBooking.tableNo = t.no;
           draftBooking.totalAmount = draftBooking.ticketAmount + (t.no <= 37 ? 500 : 0);
