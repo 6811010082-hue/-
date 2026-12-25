@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -42,6 +45,7 @@
       overflow: auto;
       resize: vertical;
       overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .floor-viewport.bg-locked {
       resize: none;
@@ -378,6 +382,7 @@
           <button type="button" data-zoom="admin" data-delta="0.15" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">ซูม +</button>
           <button type="button" id="resetZoomAdminBtn" class="bg-zinc-800 px-2.5 py-1.5 rounded-lg">รีเซ็ต</button>
 
+          <button type="button" id="copyShareMapLinkBtn" class="bg-sky-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">🔗 คัดลอกลิงก์ผังล่าสุด</button>
           <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกผังโต๊ะ</button>
         </div>
 
@@ -689,6 +694,47 @@
 
       let gridSize = Number(load("mm_grid_size", 32)) || 32;
 
+      function encodeHashMap(floor, size, grid) {
+        const payload = JSON.stringify({ floor, size, grid });
+        const bytes = new TextEncoder().encode(payload);
+        let bin = "";
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return "map=" + encodeURIComponent(btoa(bin));
+      }
+
+      function decodeHashMap() {
+        const h = (location.hash || "").replace(/^#/, "");
+        if (!h.startsWith("map=")) return null;
+        try {
+          const bin = atob(decodeURIComponent(h.slice(4)));
+          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+          return JSON.parse(new TextDecoder().decode(bytes));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function applyHashMapToStorage() {
+        const hashData = decodeHashMap();
+        if (!hashData || !Array.isArray(hashData.floor)) return false;
+        try {
+          localStorage.setItem("mm_floor", JSON.stringify(hashData.floor));
+          if (hashData.size && hashData.size.w && hashData.size.h) {
+            localStorage.setItem("mm_floor_size", JSON.stringify(hashData.size));
+          }
+          if (hashData.grid) {
+            localStorage.setItem("mm_grid_size", JSON.stringify(Number(hashData.grid) || 32));
+          }
+          delete pendingCloudQueue["mm_floor"];
+          delete pendingCloudQueue["mm_floor_size"];
+          delete pendingCloudQueue["mm_grid_size"];
+          persistQueue();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
       function updateSyncBadge(text) {
         const badge = document.getElementById("customerFloorSyncBadge");
         if (badge) badge.textContent = text;
@@ -711,7 +757,7 @@
         if (!SYNC_KEYS.includes(k)) return { ok: true, skipped: true };
         if (!sb) {
           setSaveState("error", () => pushKeyToCloud(k, v));
-          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (อัปเดตได้เฉพาะเครื่องนี้)");
+          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (ใช้ลิงก์ผังล่าสุดได้)");
           return { ok: false, reason: "NO_SUPABASE_CLIENT" };
         }
         pendingCloudQueue[k] = v;
@@ -808,9 +854,18 @@
       }
 
       async function pullFromCloud(force = false) {
+        const loadedHash = applyHashMapToStorage();
+        if (loadedHash) {
+          gridSize = Number(load("mm_grid_size", 32)) || 32;
+          applyGridSize(false);
+          const s = getCanvasSize();
+          setCanvasSize(s.w, s.h, false);
+          updateSyncBadge("● โหลดผังจากลิงก์ล่าสุดเรียบร้อย");
+        }
         if (isDraggingNode) return;
         if (!sb) {
-          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (โหมดโลคอล)");
+          if (!loadedHash) updateSyncBadge("● โหมดลิงก์/โลคอล (ยังไม่ได้ใส่ Supabase URL/Key)");
+          syncLiveViews();
           return;
         }
         if (isPullingCloud) return;
@@ -831,7 +886,7 @@
             applyCloudEntries(data, force);
             const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
             updateSyncBadge(`● ซิงก์สดพร้อมใช้ (${t})`);
-          } else {
+          } else if (!loadedHash) {
             updateSyncBadge("● เชื่อมต่อแล้ว แต่ยังไม่พบข้อมูลใน app_state");
           }
         } catch (err) {
@@ -844,7 +899,7 @@
 
       function startCloudRealtime() {
         if (!sb) {
-          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (โหมดโลคอล)");
+          if (!decodeHashMap()) updateSyncBadge("● โหมดลิงก์/โลคอล (ยังไม่ได้ใส่ Supabase URL/Key)");
           return;
         }
         cloudChannel = sb
@@ -1544,6 +1599,7 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
+        applyHashMapToStorage();
         const initSize = getCanvasSize();
         setCanvasSize(initSize.w, initSize.h, false);
         applyGridSize(false);
@@ -1551,6 +1607,7 @@
         startCloudRealtime();
         pullFromCloud(true);
 
+        window.addEventListener("hashchange", () => pullFromCloud(true));
         window.addEventListener("online", () => { flushCloudQueue(); pullFromCloud(true); });
         window.addEventListener("pageshow", () => pullFromCloud(true));
         document.addEventListener("visibilitychange", () => {
@@ -1816,6 +1873,12 @@
           syncLiveViews();
         };
 
+        document.getElementById("copyShareMapLinkBtn").onclick = async () => {
+          const url = `${location.origin}${location.pathname}#${encodeHashMap(getFloor(), getCanvasSize(), gridSize)}`;
+          try { await navigator.clipboard.writeText(url); } catch (_) {}
+          prompt("คัดลอกลิงก์ผังล่าสุดนี้ไปโพสต์/ส่งให้ลูกค้าได้เลย:", url);
+        };
+
         document.getElementById("publishFloorBtn").onclick = async () => {
           if (!canEditFloor()) return;
           const fl = getFloor();
@@ -1830,7 +1893,7 @@
           const failed = results.find((r) => !r.ok);
           addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, failed ? "LOCAL_ONLY" : "LIVE");
           if (failed) {
-            alert(`บันทึกในเครื่องนี้แล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ (${failed.reason}) — ลูกค้าในมือถือจะยังไม่เห็นผังใหม่จนกว่าจะแก้สิทธิ์/ค่า Supabase`);
+            alert(`บันทึกในเครื่องนี้แล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ (${failed.reason}) — แนะนำให้กดปุ่ม "🔗 คัดลอกลิงก์ผังล่าสุด" เพื่อส่งให้ลูกค้าได้ทันที`);
           } else {
             alert("บันทึกและเผยแพร่ผังโต๊ะขึ้นคลาวด์เรียบร้อยแล้ว! ทุกอุปกรณ์อัปเดตทันที");
           }
