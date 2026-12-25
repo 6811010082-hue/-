@@ -135,6 +135,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm shrink-0">
         <button type="button" data-nav="home" class="hidden sm:inline px-2.5 py-1.5 text-zinc-300 hover:text-amber-300">หน้าแรก</button>
         <button type="button" data-nav="check" class="border border-white/15 px-2.5 sm:px-3 py-2 rounded-xl text-zinc-200 hover:border-amber-400">เช็กบัตร</button>
+        <button type="button" id="copyMapLinkHeaderBtn" class="bg-sky-500 text-zinc-950 font-bold px-2.5 sm:px-3 py-2 rounded-xl">ลิงก์ผังล่าสุด</button>
         <button type="button" id="navBuyBtn" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
         <button type="button" data-nav="admin-login" class="border border-amber-400/25 px-2.5 sm:px-3 py-2 rounded-xl text-amber-200 hover:border-amber-400">/admin</button>
       </div>
@@ -247,6 +248,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl font-bold">↻ ดึงผังล่าสุด</button>
+          <button type="button" id="copyMapLinkBtn" class="bg-sky-500 text-zinc-950 px-3 py-2 rounded-xl font-bold">🔗 คัดลอกลิงก์ผังล่าสุด</button>
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
           <button type="button" id="fullscreenCustomerBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-3 py-2 rounded-xl font-bold">⛶ เต็มจอ</button>
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
@@ -694,19 +696,18 @@
 
       let gridSize = Number(load("mm_grid_size", 32)) || 32;
 
-      function encodeHashMap(floor, size, grid) {
+      function encodeMapToken(floor, size, grid) {
         const payload = JSON.stringify({ floor, size, grid });
         const bytes = new TextEncoder().encode(payload);
         let bin = "";
         bytes.forEach((b) => (bin += String.fromCharCode(b)));
-        return "map=" + encodeURIComponent(btoa(bin));
+        return encodeURIComponent(btoa(bin));
       }
 
-      function decodeHashMap() {
-        const h = (location.hash || "").replace(/^#/, "");
-        if (!h.startsWith("map=")) return null;
+      function decodeMapToken(raw) {
+        if (!raw) return null;
         try {
-          const bin = atob(decodeURIComponent(h.slice(4)));
+          const bin = atob(decodeURIComponent(raw));
           const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
           return JSON.parse(new TextDecoder().decode(bytes));
         } catch (_) {
@@ -714,16 +715,20 @@
         }
       }
 
-      function applyHashMapToStorage() {
-        const hashData = decodeHashMap();
-        if (!hashData || !Array.isArray(hashData.floor)) return false;
+      function readMapFromUrl() {
+        const params = new URLSearchParams(location.search);
+        const qToken = params.get("map");
+        const hash = (location.hash || "").replace(/^#/, "");
+        const hToken = hash.startsWith("map=") ? hash.slice(4) : "";
+        const data = decodeMapToken(qToken || hToken);
+        if (!data || !Array.isArray(data.floor)) return false;
         try {
-          localStorage.setItem("mm_floor", JSON.stringify(hashData.floor));
-          if (hashData.size && hashData.size.w && hashData.size.h) {
-            localStorage.setItem("mm_floor_size", JSON.stringify(hashData.size));
+          localStorage.setItem("mm_floor", JSON.stringify(data.floor));
+          if (data.size?.w && data.size?.h) {
+            localStorage.setItem("mm_floor_size", JSON.stringify(data.size));
           }
-          if (hashData.grid) {
-            localStorage.setItem("mm_grid_size", JSON.stringify(Number(hashData.grid) || 32));
+          if (data.grid) {
+            localStorage.setItem("mm_grid_size", JSON.stringify(Number(data.grid) || 32));
           }
           delete pendingCloudQueue["mm_floor"];
           delete pendingCloudQueue["mm_floor_size"];
@@ -733,6 +738,17 @@
         } catch (_) {
           return false;
         }
+      }
+
+      function buildShareMapLink() {
+        const token = encodeMapToken(getFloor(), getCanvasSize(), gridSize);
+        return `${location.origin}${location.pathname}?map=${token}#map=${token}`;
+      }
+
+      async function copyShareMapLink() {
+        const url = buildShareMapLink();
+        try { await navigator.clipboard.writeText(url); } catch (_) {}
+        prompt("คัดลอกลิงก์ผังล่าสุดนี้ส่งเข้า iPhone / Android / iPad / โซเชียลได้เลย:", url);
       }
 
       function updateSyncBadge(text) {
@@ -757,7 +773,7 @@
         if (!SYNC_KEYS.includes(k)) return { ok: true, skipped: true };
         if (!sb) {
           setSaveState("error", () => pushKeyToCloud(k, v));
-          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (ใช้ลิงก์ผังล่าสุดได้)");
+          updateSyncBadge("● โหมดลิงก์ผัง (ยังไม่ได้ใส่ Supabase URL/Key)");
           return { ok: false, reason: "NO_SUPABASE_CLIENT" };
         }
         pendingCloudQueue[k] = v;
@@ -770,7 +786,6 @@
         try {
           const { error } = await sb.from(CLOUD_TABLE).upsert({ key: k, value: v }, { onConflict: "key" });
           if (error) {
-            console.error("Supabase upsert error:", k, error);
             setSaveState("error", () => pushKeyToCloud(k, v));
             updateSyncBadge(`● Supabase ปฏิเสธ (${error.code || error.message})`);
             return { ok: false, reason: error.message };
@@ -787,7 +802,6 @@
           }
           return { ok: true };
         } catch (err) {
-          console.error("Supabase network error:", k, err);
           setSaveState("error", () => pushKeyToCloud(k, v));
           updateSyncBadge("● เชื่อมต่อ Supabase ไม่สำเร็จ");
           return { ok: false, reason: String(err) };
@@ -797,9 +811,7 @@
       async function flushCloudQueue() {
         if (!sb || !navigator.onLine) return;
         const keys = Object.keys(pendingCloudQueue);
-        for (const k of keys) {
-          await pushKeyToCloud(k, pendingCloudQueue[k]);
-        }
+        for (const k of keys) await pushKeyToCloud(k, pendingCloudQueue[k]);
       }
 
       function save(k, v) {
@@ -848,23 +860,23 @@
         const s = getCanvasSize();
         setCanvasSize(s.w, s.h, false);
         syncLiveViews();
-        const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
-        updateSyncBadge(`● อัปเดตสดจากคลาวด์แล้ว (${t})`);
+        updateSyncBadge(`● อัปเดตสดจากคลาวด์แล้ว (${new Date().toLocaleTimeString("th-TH", { hour12: false })})`);
         return true;
       }
 
       async function pullFromCloud(force = false) {
-        const loadedHash = applyHashMapToStorage();
-        if (loadedHash) {
+        const loadedFromUrl = readMapFromUrl();
+        if (loadedFromUrl) {
           gridSize = Number(load("mm_grid_size", 32)) || 32;
           applyGridSize(false);
           const s = getCanvasSize();
           setCanvasSize(s.w, s.h, false);
           updateSyncBadge("● โหลดผังจากลิงก์ล่าสุดเรียบร้อย");
+          syncLiveViews();
         }
         if (isDraggingNode) return;
         if (!sb) {
-          if (!loadedHash) updateSyncBadge("● โหมดลิงก์/โลคอล (ยังไม่ได้ใส่ Supabase URL/Key)");
+          if (!loadedFromUrl) updateSyncBadge("● โหมดลิงก์ผัง (กดปุ่ม 'ลิงก์ผังล่าสุด' แล้วส่งให้มือถือ)");
           syncLiveViews();
           return;
         }
@@ -878,19 +890,16 @@
           if (!force) await flushCloudQueue();
           const { data, error } = await sb.from(CLOUD_TABLE).select("key, value").in("key", SYNC_KEYS);
           if (error) {
-            console.error("Supabase select error:", error);
             updateSyncBadge(`● อ่านคลาวด์ไม่ได้ (${error.code || error.message})`);
             return;
           }
           if (Array.isArray(data) && data.length) {
             applyCloudEntries(data, force);
-            const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
-            updateSyncBadge(`● ซิงก์สดพร้อมใช้ (${t})`);
-          } else if (!loadedHash) {
+            updateSyncBadge(`● ซิงก์สดพร้อมใช้ (${new Date().toLocaleTimeString("th-TH", { hour12: false })})`);
+          } else if (!loadedFromUrl) {
             updateSyncBadge("● เชื่อมต่อแล้ว แต่ยังไม่พบข้อมูลใน app_state");
           }
-        } catch (err) {
-          console.error("Supabase pull error:", err);
+        } catch (_) {
           updateSyncBadge("● ดึงข้อมูลคลาวด์ไม่สำเร็จ");
         } finally {
           isPullingCloud = false;
@@ -899,7 +908,7 @@
 
       function startCloudRealtime() {
         if (!sb) {
-          if (!decodeHashMap()) updateSyncBadge("● โหมดลิงก์/โลคอล (ยังไม่ได้ใส่ Supabase URL/Key)");
+          if (!readMapFromUrl()) updateSyncBadge("● โหมดลิงก์ผัง (กดปุ่ม 'ลิงก์ผังล่าสุด' แล้วส่งให้มือถือ)");
           return;
         }
         cloudChannel = sb
@@ -913,9 +922,7 @@
             applyCloudEntries([{ key: payload.key, value: payload.value }], false);
           })
           .subscribe((status) => {
-            if (status === "SUBSCRIBED") {
-              pullFromCloud(true);
-            }
+            if (status === "SUBSCRIBED") pullFromCloud(true);
           });
       }
 
@@ -951,18 +958,13 @@
       function toggleViewportFullscreen(viewportId) {
         const vp = document.getElementById(viewportId);
         if (!vp) return;
-        if (document.fullscreenElement === vp) {
-          document.exitFullscreen?.().catch(() => {});
-        } else {
-          vp.requestFullscreen?.().catch(() => {});
-        }
+        if (document.fullscreenElement === vp) document.exitFullscreen?.().catch(() => {});
+        else vp.requestFullscreen?.().catch(() => {});
       }
 
       function applyGridSize(persist = true) {
         gridSize = Math.min(80, Math.max(12, Math.round(gridSize)));
-        if (persist) {
-          save("mm_grid_size", gridSize);
-        }
+        if (persist) save("mm_grid_size", gridSize);
         ["adminFloor", "customerFloor"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.style.setProperty("--grid-size", gridSize + "px");
@@ -976,13 +978,8 @@
         return { w: Math.max(600, Number(s.w) || DEFAULT_CANVAS_SIZE.w), h: Math.max(400, Number(s.h) || DEFAULT_CANVAS_SIZE.h) };
       }
       function setCanvasSize(w, h, persist = true) {
-        const next = {
-          w: Math.min(3200, Math.max(600, Math.round(w))),
-          h: Math.min(2400, Math.max(400, Math.round(h)))
-        };
-        if (persist) {
-          save("mm_floor_size", next);
-        }
+        const next = { w: Math.min(3200, Math.max(600, Math.round(w))), h: Math.min(2400, Math.max(400, Math.round(h))) };
+        if (persist) save("mm_floor_size", next);
         ["adminFloor", "customerFloor"].forEach((id) => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -996,14 +993,9 @@
       }
       function resizeCanvasKeepNodes(newW, newH) {
         const old = getCanvasSize();
-        const next = {
-          w: Math.min(3200, Math.max(600, Math.round(newW))),
-          h: Math.min(2400, Math.max(400, Math.round(newH)))
-        };
+        const next = { w: Math.min(3200, Math.max(600, Math.round(newW))), h: Math.min(2400, Math.max(400, Math.round(newH))) };
         if (next.w === old.w && next.h === old.h) return setCanvasSize(next.w, next.h, true);
-
-        const sx = old.w / next.w;
-        const sy = old.h / next.h;
+        const sx = old.w / next.w, sy = old.h / next.h;
         const fl = getFloor().map((n) => n.locked ? n : ({
           ...n,
           x: Math.min(97, Math.max(3, Number((n.x * sx).toFixed(2)))),
@@ -1168,8 +1160,7 @@
           ...src,
           id: (src.type === "table" ? "VIP-" : "ITEM-") + Date.now().toString().slice(-4),
           label: src.type === "table" ? `VIP-${String(idx).padStart(2, "0")}` : `${baseLabel} ${idx}`,
-          x: nx, y: ny,
-          locked: false,
+          x: nx, y: ny, locked: false,
           status: src.type === "table" ? "AVAILABLE" : src.status,
           color: src.type === "table" ? STATUS_COLOR.AVAILABLE : src.color
         };
@@ -1209,9 +1200,7 @@
         if (editorAllowed) {
           box.onpointerdown = (e) => {
             if (e.target === box && !bgLocked) {
-              selectedNodeId = null;
-              syncInspector();
-              renderFloor(elId, true);
+              selectedNodeId = null; syncInspector(); renderFloor(elId, true);
             }
           };
         }
@@ -1265,28 +1254,15 @@
 
             el.onpointerdown = (e) => {
               if (e.target.classList.contains("resize-handle")) return;
-              e.stopPropagation();
-              e.preventDefault();
-              const prevSelected = selectedNodeId;
-              selectedNodeId = n.id;
-              syncInspector();
-              if (n.locked) {
-                if (prevSelected !== n.id) renderFloor(elId, true);
-                return;
-              }
-
+              e.stopPropagation(); e.preventDefault();
+              const prevSelected = selectedNodeId; selectedNodeId = n.id; syncInspector();
+              if (n.locked) { if (prevSelected !== n.id) renderFloor(elId, true); return; }
               isDraggingNode = true;
               const snapshot = cloneFloor(floor);
               const rect = box.getBoundingClientRect();
-              const scaleX = rect.width / (box.offsetWidth || 1);
-              const scaleY = rect.height / (box.offsetHeight || 1);
+              const scaleX = rect.width / (box.offsetWidth || 1), scaleY = rect.height / (box.offsetHeight || 1);
               let rafId = null, pendingX = n.x, pendingY = n.y, moved = false;
-
-              const flush = () => {
-                rafId = null;
-                el.style.left = pendingX + "%";
-                el.style.top = pendingY + "%";
-              };
+              const flush = () => { rafId = null; el.style.left = pendingX + "%"; el.style.top = pendingY + "%"; };
               const move = (ev) => {
                 const rawX = ((ev.clientX - rect.left) / (box.offsetWidth * scaleX)) * 100;
                 const rawY = ((ev.clientY - rect.top) / (box.offsetHeight * scaleY)) * 100;
@@ -1296,9 +1272,7 @@
                 if (!rafId) rafId = requestAnimationFrame(flush);
               };
               const cleanup = () => {
-                window.removeEventListener("pointermove", move);
-                window.removeEventListener("pointerup", up);
-                window.removeEventListener("pointercancel", up);
+                window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
                 if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
                 isDraggingNode = false;
               };
@@ -1307,15 +1281,12 @@
                 if (moved) {
                   n.x = pendingX; n.y = pendingY;
                   undoStack.push(snapshot); if (undoStack.length > 40) undoStack.shift(); redoStack = [];
-                  save("mm_floor", floor); updateUndoRedoButtons();
-                  addAudit("MOVE_NODE", n.id, null, { x: n.x, y: n.y });
+                  save("mm_floor", floor); updateUndoRedoButtons(); addAudit("MOVE_NODE", n.id, null, { x: n.x, y: n.y });
                 }
-                publishPresence(null);
-                renderFloor(elId, true);
+                publishPresence(null); renderFloor(elId, true);
               };
               window.addEventListener("pointermove", move, { passive: true });
-              window.addEventListener("pointerup", up);
-              window.addEventListener("pointercancel", up);
+              window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
             };
 
             if (selectedNodeId === n.id && !n.locked) {
@@ -1323,23 +1294,13 @@
                 const h = document.createElement("span");
                 h.className = `resize-handle handle-${dir}`;
                 h.onpointerdown = (e) => {
-                  e.stopPropagation(); e.preventDefault();
-                  isDraggingNode = true;
+                  e.stopPropagation(); e.preventDefault(); isDraggingNode = true;
                   const snapshot = cloneFloor(floor); publishPresence(n.id);
                   const rect = box.getBoundingClientRect();
-                  const scaleX = rect.width / (box.offsetWidth || 1);
-                  const scaleY = rect.height / (box.offsetHeight || 1);
-                  const startX = e.clientX, startY = e.clientY;
-                  const origW = n.w, origH = n.h, origX = n.x, origY = n.y;
+                  const scaleX = rect.width / (box.offsetWidth || 1), scaleY = rect.height / (box.offsetHeight || 1);
+                  const startX = e.clientX, startY = e.clientY, origW = n.w, origH = n.h, origX = n.x, origY = n.y;
                   let rafId = null, nextState = { x: origX, y: origY, w: origW, h: origH }, resized = false;
-
-                  const flush = () => {
-                    rafId = null;
-                    el.style.width = nextState.w + "%";
-                    el.style.height = nextState.h + "%";
-                    el.style.left = nextState.x + "%";
-                    el.style.top = nextState.y + "%";
-                  };
+                  const flush = () => { rafId = null; el.style.width = nextState.w + "%"; el.style.height = nextState.h + "%"; el.style.left = nextState.x + "%"; el.style.top = nextState.y + "%"; };
                   const move = (ev) => {
                     const dx = ((ev.clientX - startX) / (box.offsetWidth * scaleX)) * 100;
                     const dy = ((ev.clientY - startY) / (box.offsetHeight * scaleY)) * 100;
@@ -1349,18 +1310,14 @@
                     if (dir.includes("s")) { nh = origH + dy; ny = origY + dy / 2; }
                     if (dir.includes("n")) { nh = origH - dy; ny = origY + dy / 2; }
                     nextState = {
-                      w: Math.min(92, Math.max(5, snapPercent(nw, "x"))),
-                      h: Math.min(85, Math.max(5, snapPercent(nh, "y"))),
-                      x: Math.min(96, Math.max(4, snapPercent(nx, "x"))),
-                      y: Math.min(95, Math.max(4, snapPercent(ny, "y")))
+                      w: Math.min(92, Math.max(5, snapPercent(nw, "x"))), h: Math.min(85, Math.max(5, snapPercent(nh, "y"))),
+                      x: Math.min(96, Math.max(4, snapPercent(nx, "x"))), y: Math.min(95, Math.max(4, snapPercent(ny, "y")))
                     };
                     resized = true;
                     if (!rafId) rafId = requestAnimationFrame(flush);
                   };
                   const cleanup = () => {
-                    window.removeEventListener("pointermove", move);
-                    window.removeEventListener("pointerup", up);
-                    window.removeEventListener("pointercancel", up);
+                    window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
                     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
                     isDraggingNode = false;
                   };
@@ -1369,15 +1326,12 @@
                     if (resized) {
                       Object.assign(n, nextState);
                       undoStack.push(snapshot); if (undoStack.length > 40) undoStack.shift(); redoStack = [];
-                      save("mm_floor", floor); updateUndoRedoButtons();
-                      addAudit("RESIZE_NODE", n.id, null, { w: n.w, h: n.h });
+                      save("mm_floor", floor); updateUndoRedoButtons(); addAudit("RESIZE_NODE", n.id, null, { w: n.w, h: n.h });
                     }
-                    publishPresence(null);
-                    renderFloor(elId, true);
+                    publishPresence(null); renderFloor(elId, true);
                   };
                   window.addEventListener("pointermove", move, { passive: true });
-                  window.addEventListener("pointerup", up);
-                  window.addEventListener("pointercancel", up);
+                  window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
                 };
                 el.appendChild(h);
               });
@@ -1393,11 +1347,7 @@
         const n = getFloor().find((x) => x.id === selectedNodeId);
         const bookings = load("mm_bookings", []).filter((b) => b.status === "CONFIRMED" && b.tableId);
         document.getElementById("moveFromBooking").innerHTML = '<option value="">-- ย้ายลูกค้าจากโต๊ะ --</option>' + bookings.map((b) => `<option value="${b.id}">${b.id} (${b.name} @ ${b.tableId})</option>`).join("");
-        if (!n) {
-          document.getElementById("inspId").textContent = "-";
-          document.getElementById("inspLocked").checked = false;
-          return;
-        }
+        if (!n) { document.getElementById("inspId").textContent = "-"; document.getElementById("inspLocked").checked = false; return; }
         document.getElementById("inspId").textContent = n.id;
         document.getElementById("inspLocked").checked = Boolean(n.locked);
         document.getElementById("inspLabel").value = n.label || "";
@@ -1411,12 +1361,9 @@
         document.getElementById("inspOpacityVal").textContent = (n.opacity ?? 100) + "%";
         document.getElementById("inspBorderWidth").value = n.borderWidth ?? 1;
         document.getElementById("inspBorderVal").textContent = (n.borderWidth ?? 1) + "px";
-        document.getElementById("inspX").value = Math.round(n.x);
-        document.getElementById("inspY").value = Math.round(n.y);
-        document.getElementById("inspW").value = Math.round(n.w);
-        document.getElementById("inspH").value = Math.round(n.h);
-        document.getElementById("inspRot").value = n.rot || 0;
-        document.getElementById("inspRotVal").textContent = (n.rot || 0) + "°";
+        document.getElementById("inspX").value = Math.round(n.x); document.getElementById("inspY").value = Math.round(n.y);
+        document.getElementById("inspW").value = Math.round(n.w); document.getElementById("inspH").value = Math.round(n.h);
+        document.getElementById("inspRot").value = n.rot || 0; document.getElementById("inspRotVal").textContent = (n.rot || 0) + "°";
       }
 
       function computeFinance(bookings) {
@@ -1599,7 +1546,7 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        applyHashMapToStorage();
+        readMapFromUrl();
         const initSize = getCanvasSize();
         setCanvasSize(initSize.w, initSize.h, false);
         applyGridSize(false);
@@ -1617,6 +1564,9 @@
           if (document.visibilityState === "visible" && !isDraggingNode) pullFromCloud(false);
         }, 4000);
 
+        document.getElementById("copyMapLinkHeaderBtn").onclick = copyShareMapLink;
+        document.getElementById("copyMapLinkBtn").onclick = copyShareMapLink;
+        document.getElementById("copyShareMapLinkBtn").onclick = copyShareMapLink;
         document.getElementById("refreshVipCloudBtn").onclick = () => pullFromCloud(true);
 
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
@@ -1752,25 +1702,18 @@
         }, { passive: false });
         document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); flushCloudQueue(); };
 
-        document.getElementById("lockBgBtn").onclick = () => {
-          bgLocked = !bgLocked;
-          applyBgLockUI();
-        };
+        document.getElementById("lockBgBtn").onclick = () => { bgLocked = !bgLocked; applyBgLockUI(); };
         document.getElementById("lockNodeBtn").onclick = () => {
           if (!canEditFloor() || !selectedNodeId) return alert("เลือกชิ้นส่วนบนผังก่อน");
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId); if (!t) return;
-          t.locked = !t.locked;
-          commitFloor(fl);
-          addAudit(t.locked ? "LOCK_NODE" : "UNLOCK_NODE", t.id, !t.locked, t.locked);
-          syncLiveViews();
+          t.locked = !t.locked; commitFloor(fl);
+          addAudit(t.locked ? "LOCK_NODE" : "UNLOCK_NODE", t.id, !t.locked, t.locked); syncLiveViews();
         };
         document.getElementById("inspLocked").onchange = (e) => {
           if (!canEditFloor() || !selectedNodeId) return;
           const fl = getFloor(), t = fl.find((x) => x.id === selectedNodeId); if (!t) return;
-          t.locked = Boolean(e.target.checked);
-          commitFloor(fl);
-          addAudit(t.locked ? "LOCK_NODE" : "UNLOCK_NODE", t.id, !t.locked, t.locked);
-          syncLiveViews();
+          t.locked = Boolean(e.target.checked); commitFloor(fl);
+          addAudit(t.locked ? "LOCK_NODE" : "UNLOCK_NODE", t.id, !t.locked, t.locked); syncLiveViews();
         };
 
         document.getElementById("canvasWPlusBtn").onclick = () => { const s = getCanvasSize(); resizeCanvasKeepNodes(s.w + 180, s.h); };
@@ -1871,12 +1814,6 @@
             }
           }
           syncLiveViews();
-        };
-
-        document.getElementById("copyShareMapLinkBtn").onclick = async () => {
-          const url = `${location.origin}${location.pathname}#${encodeHashMap(getFloor(), getCanvasSize(), gridSize)}`;
-          try { await navigator.clipboard.writeText(url); } catch (_) {}
-          prompt("คัดลอกลิงก์ผังล่าสุดนี้ไปโพสต์/ส่งให้ลูกค้าได้เลย:", url);
         };
 
         document.getElementById("publishFloorBtn").onclick = async () => {
