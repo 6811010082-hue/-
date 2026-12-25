@@ -45,7 +45,7 @@
     .venue-board {
       position: relative;
       width: 1080px;
-      height: 780px;
+      height: 860px;
       user-select: none;
     }
     .venue-landmark {
@@ -77,70 +77,6 @@
     .table-node[aria-disabled="true"] {
       opacity: 0.92;
     }
-    .floor-viewport {
-      position: relative;
-      width: 100%;
-      height: 540px;
-      min-height: 360px;
-      max-height: 78vh;
-      background: #0b0b0f;
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      border-radius: 1rem;
-      overflow: auto;
-      resize: vertical;
-    }
-    .floor-canvas {
-      position: relative;
-      width: 1080px;
-      height: 780px;
-      transform-origin: top left;
-      background-color: #0b0b0f;
-      --grid-size: 28px;
-    }
-    .floor-canvas.grid-on {
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-        linear-gradient(to right, rgba(249, 115, 22, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(249, 115, 22, 0.14) 1px, transparent 1px);
-      background-size:
-        var(--grid-size) var(--grid-size),
-        var(--grid-size) var(--grid-size),
-        calc(var(--grid-size) * 4) calc(var(--grid-size) * 4),
-        calc(var(--grid-size) * 4) calc(var(--grid-size) * 4);
-    }
-    .floor-node {
-      position: absolute;
-      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      user-select: none;
-      padding: 4px;
-      line-height: 1.1;
-      touch-action: none;
-      overflow: visible;
-    }
-    .resize-handle {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      background: #fde047;
-      border: 2px solid #09090b;
-      z-index: 20;
-      touch-action: none;
-    }
-    .handle-nw { left: -6px; top: -6px; cursor: nwse-resize; }
-    .handle-n  { left: 50%; top: -6px; transform: translateX(-50%); cursor: ns-resize; }
-    .handle-ne { right: -6px; top: -6px; cursor: nesw-resize; }
-    .handle-e  { right: -6px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
-    .handle-se { right: -6px; bottom: -6px; cursor: nwse-resize; }
-    .handle-s  { left: 50%; bottom: -6px; transform: translateX(-50%); cursor: ns-resize; }
-    .handle-sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
-    .handle-w  { left: -6px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
   </style>
 </head>
 <body class="flex flex-col">
@@ -289,14 +225,13 @@
 
         <div class="venue-scroll">
           <div id="venueBoard" class="venue-board">
-            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:14px;width:440px;height:42px;">≈ ริมทะเลสาบสงขลา ≈</div>
-            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:985px;top:24px;width:62px;height:175px;">จอโปรเจคเตอร์</div>
-            <div class="venue-landmark bg-purple-950/90 text-purple-200 text-xs" style="left:535px;top:198px;width:118px;height:30px;">โซนลุกพื้น</div>
-            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:820px;top:242px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:528px;width:92px;height:170px;">VIP</div>
-            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:535px;width:170px;height:150px;">Bar</div>
-            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:232px;width:96px;height:230px;">🚻 WC</div>
-            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:724px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
+            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
+            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:985px;top:84px;width:62px;height:175px;">จอโปรเจคเตอร์</div>
+            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:820px;top:312px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
+            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:604px;width:92px;height:170px;">VIP</div>
+            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:612px;width:170px;height:150px;">Bar</div>
+            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:302px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
+            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:804px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
             <div id="venueTablesLayer"></div>
           </div>
         </div>
@@ -414,14 +349,13 @@
         <div id="adminTablesSummary" class="text-xs text-zinc-300"></div>
         <div class="venue-scroll">
           <div id="adminVenueBoard" class="venue-board">
-            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:14px;width:440px;height:42px;">≈ ริมทะเลสาบสงขลา ≈</div>
-            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:985px;top:24px;width:62px;height:175px;">จอโปรเจคเตอร์</div>
-            <div class="venue-landmark bg-purple-950/90 text-purple-200 text-xs" style="left:535px;top:198px;width:118px;height:30px;">โซนลุกพื้น</div>
-            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:820px;top:242px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:528px;width:92px;height:170px;">VIP</div>
-            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:535px;width:170px;height:150px;">Bar</div>
-            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:232px;width:96px;height:230px;">🚻 WC</div>
-            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:724px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
+            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
+            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:985px;top:84px;width:62px;height:175px;">จอโปรเจคเตอร์</div>
+            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:820px;top:312px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
+            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:604px;width:92px;height:170px;">VIP</div>
+            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:612px;width:170px;height:150px;">Bar</div>
+            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:302px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
+            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:804px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
             <div id="adminVenueTablesLayer"></div>
           </div>
         </div>
@@ -579,25 +513,25 @@
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
 
-      // พิกัดสัมพัทธ์อ้างอิงจากภาพต้นฉบับ (1080x780) ห้ามสลับหมายเลข และเว้นระยะเหนือกล่องทางเข้า (y: 724)
+      // ขยับ Y ลงจากผังเดิม +70px เพื่อเพิ่มพื้นที่ด้านบนไม่ให้ทับกัน และเว้นระยะเหนือกล่องทางเข้า
       const LAYOUT_COORDS = {
-        46: [754, 34], 47: [816, 34],
-        53: [188, 92], 52: [252, 92], 51: [316, 92], 50: [380, 92], 49: [444, 92], 48: [508, 92], 45: [754, 80], 44: [816, 80],
-        54: [188, 138], 55: [252, 138], 56: [316, 138], 57: [380, 138], 58: [444, 138], 59: [508, 138], 42: [754, 126], 43: [816, 126],
-        41: [754, 172], 40: [816, 172],
-        38: [754, 218], 39: [816, 218],
+        46: [754, 104], 47: [816, 104],
+        53: [188, 162], 52: [252, 162], 51: [316, 162], 50: [380, 162], 49: [444, 162], 48: [508, 162], 45: [754, 150], 44: [816, 150],
+        54: [188, 208], 55: [252, 208], 56: [316, 208], 57: [380, 208], 58: [444, 208], 59: [508, 208], 42: [754, 196], 43: [816, 196],
+        41: [754, 242], 40: [816, 242],
+        38: [754, 288], 39: [816, 288],
 
-        64: [162, 246], 63: [226, 246], 62: [290, 246], 61: [354, 246], 60: [418, 246], 37: [504, 246], 32: [568, 246], 27: [644, 246], 26: [708, 246], 25: [772, 246],
-        65: [162, 292], 66: [226, 292], 67: [290, 292], 68: [354, 292], 69: [418, 292], 36: [504, 292], 31: [568, 292], 23: [644, 292], 24: [708, 292],
-        74: [162, 338], 73: [226, 338], 72: [290, 338], 71: [354, 338], 70: [418, 338], 35: [504, 338], 30: [568, 338], 22: [644, 338], 21: [708, 338],
-        75: [162, 384], 76: [226, 384], 77: [290, 384], 78: [354, 384], 79: [418, 384], 34: [504, 384], 29: [568, 384], 19: [644, 384], 20: [708, 384],
-        84: [162, 430], 83: [226, 430], 82: [290, 430], 81: [354, 430], 80: [418, 430], 33: [504, 430], 28: [568, 430], 18: [644, 430], 17: [708, 430], 16: [772, 430],
+        64: [162, 316], 63: [226, 316], 62: [290, 316], 61: [354, 316], 60: [418, 316], 37: [504, 316], 32: [568, 316], 27: [644, 316], 26: [708, 316], 25: [772, 316],
+        65: [162, 362], 66: [226, 362], 67: [290, 362], 68: [354, 362], 69: [418, 362], 36: [504, 362], 31: [568, 362], 23: [644, 362], 24: [708, 362],
+        74: [162, 408], 73: [226, 408], 72: [290, 408], 71: [354, 408], 70: [418, 408], 35: [504, 408], 30: [568, 408], 22: [644, 408], 21: [708, 408],
+        75: [162, 454], 76: [226, 454], 77: [290, 454], 78: [354, 454], 79: [418, 454], 34: [504, 454], 29: [568, 454], 19: [644, 454], 20: [708, 454],
+        84: [162, 500], 83: [226, 500], 82: [290, 500], 81: [354, 500], 80: [418, 500], 33: [504, 500], 28: [568, 500], 18: [644, 500], 17: [708, 500], 16: [772, 500],
 
-        85: [316, 490], 86: [380, 490],  5: [504, 490], 6: [568, 490], 15: [644, 490],
-        88: [316, 532], 87: [380, 532],  4: [504, 532], 7: [568, 532], 14: [644, 532],
-        89: [316, 574], 90: [380, 574],  3: [504, 574], 8: [568, 574], 13: [644, 574],
-        93: [252, 616], 92: [316, 616], 91: [380, 616], 2: [504, 616], 9: [568, 616], 12: [644, 616],
-        94: [252, 658], 95: [316, 658], 96: [380, 658], 1: [504, 658], 10: [568, 658], 11: [644, 658]
+        85: [316, 560], 86: [380, 560],  5: [504, 560], 6: [568, 560], 15: [644, 560],
+        88: [316, 602], 87: [380, 602],  4: [504, 602], 7: [568, 602], 14: [644, 602],
+        89: [316, 644], 90: [380, 644],  3: [504, 644], 8: [568, 644], 13: [644, 644],
+        93: [252, 686], 92: [316, 686], 91: [380, 686], 2: [504, 686], 9: [568, 686], 12: [644, 686],
+        94: [252, 728], 95: [316, 728], 96: [380, 728], 1: [504, 728], 10: [568, 728], 11: [644, 728]
       };
 
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
