@@ -34,13 +34,23 @@
     .btn-gold:hover { filter: brightness(1.06); }
     .venue-scroll {
       width: 100%;
-      overflow-x: auto;
+      overflow: auto;
       border-radius: 1rem;
       border: 1px solid rgba(251, 191, 36, 0.32);
       background:
         linear-gradient(180deg, rgba(16, 12, 9, 0.88), rgba(10, 10, 14, 0.96)),
         repeating-linear-gradient(90deg, rgba(120, 72, 32, 0.16) 0 18px, rgba(64, 38, 18, 0.16) 18px 36px);
       -webkit-overflow-scrolling: touch;
+    }
+    .venue-scale-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+    }
+    .venue-scale-inner {
+      transform-origin: top left;
+      width: 1080px;
+      height: 890px;
     }
     .venue-board {
       position: relative;
@@ -73,6 +83,7 @@
       line-height: 1.05;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
+      touch-action: manipulation;
     }
     .table-node[aria-disabled="true"] {
       opacity: 0.92;
@@ -216,23 +227,34 @@
 
       <div id="tableNoticeBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/50 bg-sky-950/80 text-sky-100"></div>
 
-      <div class="glass rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap gap-3 text-xs text-zinc-200">
-          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-orange-500 inline-block"></i> หมายเลข 1–37 (จองออนไลน์)</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> หมายเลข 38–96 (เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป)</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></i> ไม่ว่าง / จองแล้ว</span>
+      <div class="glass rounded-3xl p-3 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-200">
+          <div class="flex flex-wrap gap-3">
+            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-orange-500 inline-block"></i> 1–37 (จองออนไลน์)</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> 38–96 (หน้างาน 19:00 น.)</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></i> ไม่ว่าง</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-zoom="fit" class="zoom-btn px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950 font-bold">พอดีจอ</button>
+            <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">100%</button>
+            <button type="button" data-zoom="1.35" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">ซูม</button>
+          </div>
         </div>
 
-        <div class="venue-scroll">
-          <div id="venueBoard" class="venue-board">
-            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
-            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
-            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
-            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
-            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
-            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
-            <div id="venueTablesLayer"></div>
+        <div class="venue-scroll" data-venue-scroll>
+          <div class="venue-scale-wrap">
+            <div class="venue-scale-inner">
+              <div id="venueBoard" class="venue-board">
+                <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
+                <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
+                <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
+                <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
+                <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
+                <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
+                <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
+                <div id="venueTablesLayer"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -347,16 +369,20 @@
           <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกขึ้น Supabase</button>
         </div>
         <div id="adminTablesSummary" class="text-xs text-zinc-300"></div>
-        <div class="venue-scroll">
-          <div id="adminVenueBoard" class="venue-board">
-            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
-            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
-            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
-            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
-            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
-            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
-            <div id="adminVenueTablesLayer"></div>
+        <div class="venue-scroll" data-venue-scroll>
+          <div class="venue-scale-wrap">
+            <div class="venue-scale-inner">
+              <div id="adminVenueBoard" class="venue-board">
+                <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
+                <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
+                <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
+                <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
+                <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
+                <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
+                <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
+                <div id="adminVenueTablesLayer"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -407,7 +433,7 @@
       <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
         <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
         <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป</li>
-        <li>เปิดให้เลือกโต๊ะหน้างาน 19:00 น. เป็นต้นไป</li>
+        <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
         <li>ลูกค้าที่ซื้อบัตรเดี่ยวและมาคนเดียว ร้านขอสงวนสิทธิ์ในการแชร์โต๊ะตามดุลยพินิจ</li>
         <li>ไม่คืนเงินค่าบัตรทุกกรณี</li>
       </ol>
@@ -494,6 +520,9 @@
       const SYNC_KEYS = ["mm_tables_96", "mm_bookings", "mm_walkin_force_open", "mm_packages", "mm_audit"];
       const WALKIN_MSG = "โต๊ะหมายเลข 38–96 จองออนไลน์ไม่ได้ — เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป";
 
+      const BASE_W = 1080;
+      const BASE_H = 890;
+
       const sb =
         window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 10
           ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -513,7 +542,6 @@
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
 
-      // จัดระยะคอลัมน์ 46–38 และแถว 27–25 ไม่ให้ทับกันและเว้นระยะจากกรอบเวที
       const LAYOUT_COORDS = {
         46: [738, 92], 47: [806, 92],
         53: [188, 162], 52: [252, 162], 51: [316, 162], 50: [380, 162], 49: [444, 162], 48: [508, 162], 45: [738, 138], 44: [806, 138],
@@ -537,9 +565,30 @@
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
       let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null;
       let draftBooking = null, lastFailedSave = null, presenceTimer = null, ticketTermsAccepted = false;
+      let zoomMode = "fit";
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       const saveLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+      function fitVenueBoards() {
+        document.querySelectorAll("[data-venue-scroll]").forEach((scroller) => {
+          const wrap = scroller.querySelector(".venue-scale-wrap");
+          const inner = scroller.querySelector(".venue-scale-inner");
+          if (!wrap || !inner) return;
+          const availW = Math.max(260, scroller.clientWidth - 2);
+          let scale = 1;
+          if (zoomMode === "fit") {
+            scale = Math.min(1, availW / BASE_W);
+          } else {
+            scale = Number(zoomMode) || 1;
+          }
+          inner.style.transform = `scale(${scale})`;
+          const scaledW = Math.round(BASE_W * scale);
+          const scaledH = Math.round(BASE_H * scale);
+          wrap.style.width = `${Math.max(availW, scaledW)}px`;
+          wrap.style.height = `${scaledH}px`;
+        });
+      }
 
       function setSaveState(state, retryFn) {
         const el = document.getElementById("saveStatusText"), btn = document.getElementById("retrySaveBtn");
@@ -701,6 +750,7 @@
           };
           layer.appendChild(btn);
         });
+        fitVenueBoards();
       }
 
       function publishPresence() {
@@ -833,6 +883,7 @@
         document.getElementById("page-" + name)?.classList.remove("hidden");
         if (["vip-map", "admin", "check"].includes(name)) pullAll();
         window.scrollTo({ top: 0, behavior: "smooth" });
+        requestAnimationFrame(fitVenueBoards);
       }
 
       function updateTicketAcceptUI() {
@@ -871,6 +922,22 @@
       document.addEventListener("DOMContentLoaded", () => {
         renderPackages();
         pullAll();
+        fitVenueBoards();
+        window.addEventListener("resize", fitVenueBoards);
+        if ("ResizeObserver" in window) {
+          const ro = new ResizeObserver(fitVenueBoards);
+          document.querySelectorAll("[data-venue-scroll]").forEach((el) => ro.observe(el));
+        }
+        document.querySelectorAll(".zoom-btn").forEach((btn) => {
+          btn.onclick = () => {
+            zoomMode = btn.dataset.zoom;
+            document.querySelectorAll(".zoom-btn").forEach((b) => {
+              b.className = "zoom-btn px-2.5 py-1 rounded-lg " + (b.dataset.zoom === zoomMode ? "bg-amber-400 text-zinc-950 font-bold" : "bg-zinc-800 text-zinc-200");
+            });
+            fitVenueBoards();
+          };
+        });
+
         if (sb) {
           sb.channel("mm_sync_96_full")
             .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
