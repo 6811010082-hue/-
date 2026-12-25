@@ -31,27 +31,46 @@
       color: #09090b;
       box-shadow: 0 10px 30px rgba(249, 115, 22, 0.28);
     }
-    .zone-bar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+    .venue-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 1rem;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background:
+        linear-gradient(180deg, rgba(16, 12, 9, 0.88), rgba(10, 10, 14, 0.96)),
+        repeating-linear-gradient(90deg, rgba(120, 72, 32, 0.16) 0 18px, rgba(64, 38, 18, 0.16) 18px 36px);
+      -webkit-overflow-scrolling: touch;
     }
-    .tables-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-      gap: 8px;
+    .venue-board {
+      position: relative;
+      width: 1080px;
+      height: 740px;
+      user-select: none;
     }
-    @media (min-width: 768px) {
-      .tables-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    }
-    .table-tile {
-      border-radius: 12px;
-      padding: 8px 4px;
+    .venue-landmark {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       font-weight: 700;
-      line-height: 1.15;
-      border: 1.5px solid rgba(255,255,255,0.35);
-      user-select: none;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+    }
+    .table-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1.05;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
     }
   </style>
 </head>
@@ -85,7 +104,7 @@
         <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
           คืนนี้มีหรอย <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">CONCERT</span>
         </h1>
-        <p class="text-zinc-300 text-sm sm:text-base">วงทัพห้า • 27 FEBRUARY 2570 • LA MER SONGKHLA</p>
+        <p class="text-zinc-300 text-sm sm:text-base">วงทัพห้า • 27 FEBRUARY 2570 • ริมทะเลสาบสงขลา</p>
         <div class="flex flex-wrap gap-2.5">
           <button type="button" id="heroBuyBtn" class="btn-gold rounded-2xl px-6 py-3.5 font-bold text-sm">ซื้อบัตร / เลือกโต๊ะ (1–37)</button>
           <button type="button" data-nav="vip-map" class="glass rounded-2xl px-5 py-3.5 text-sm font-semibold">ดูผัง 96 โต๊ะ</button>
@@ -137,7 +156,7 @@
     <section id="page-vip-map" class="page hidden space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl font-bold">ผังโต๊ะทั้งหมด 96 โต๊ะ (ล็อกตำแหน่งเดิม)</h2>
+          <h2 class="text-xl font-bold">ผังโต๊ะ 96 โต๊ะ (ตำแหน่งตามภาพต้นฉบับ)</h2>
           <div id="customerFloorSyncBadge" class="text-xs text-emerald-300">● กำลังเชื่อม Supabase...</div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -147,31 +166,25 @@
         </div>
       </div>
 
-      <div class="glass rounded-3xl p-4 space-y-4">
-        <div class="zone-bar text-xs font-bold">
-          <div class="bg-orange-600/90 text-white rounded-xl py-2.5 text-center border border-white/25">เวที (STAGE)</div>
-          <div class="bg-amber-700/90 text-white rounded-xl py-2.5 text-center border border-white/25">บาร์ (BAR)</div>
-          <div class="bg-cyan-700/90 text-white rounded-xl py-2.5 text-center border border-white/25">ห้องน้ำ (WC)</div>
-          <div class="bg-zinc-800 text-amber-200 rounded-xl py-2.5 text-center border border-white/25">ทางเข้า (ENTRANCE)</div>
-        </div>
-
+      <div class="glass rounded-3xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap gap-3 text-xs text-zinc-200">
           <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-orange-500 inline-block"></i> หมายเลข 1–37 (จองออนไลน์)</span>
           <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> หมายเลข 38–96 (เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.)</span>
           <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></i> ไม่ว่าง / จองแล้ว</span>
         </div>
 
-        <div class="space-y-2">
-          <div class="text-sm font-bold text-orange-300">โซนจองออนไลน์ (หมายเลข 1–37)</div>
-          <div id="onlineTablesGrid" class="tables-grid"></div>
-        </div>
-
-        <div class="space-y-2 pt-2 border-t border-white/10">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-bold text-sky-300">โซนหน้างาน (หมายเลข 38–96)</div>
-            <div class="text-xs text-sky-200">เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.</div>
+        <div class="venue-scroll">
+          <div id="venueBoard" class="venue-board">
+            <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:14px;width:440px;height:42px;">≈ ริมทะเลสาบสงขลา ≈</div>
+            <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:985px;top:24px;width:62px;height:175px;">จอโปรเจคเตอร์</div>
+            <div class="venue-landmark bg-purple-950/90 text-purple-200 text-xs" style="left:535px;top:198px;width:118px;height:30px;">โซนลุกพื้น</div>
+            <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:820px;top:242px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
+            <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:528px;width:92px;height:170px;">VIP</div>
+            <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:535px;width:170px;height:150px;">Bar</div>
+            <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:232px;width:96px;height:230px;">🚻 WC</div>
+            <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:330px;top:686px;width:390px;height:44px;">≈ ทางเข้า ≈</div>
+            <div id="venueTablesLayer"></div>
           </div>
-          <div id="walkinTablesGrid" class="tables-grid"></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-3 rounded-2xl border border-white/10 text-xs sm:text-sm">
@@ -270,22 +283,38 @@
         { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599 }
       ];
 
-      function buildDefault96Tables() {
-        const list = [];
-        for (let no = 1; no <= 96; no++) {
-          list.push({
-            no,
-            zone: no <= 37 ? "ONLINE" : "WALKIN",
-            status: "AVAILABLE"
-          });
-        }
-        return list;
-      }
+      // พิกัดสัมพัทธ์อ้างอิงจากภาพต้นฉบับ (1080x740) ห้ามสลับหมายเลข
+      const LAYOUT_COORDS = {
+        46: [754, 34], 47: [816, 34],
+        53: [188, 92], 52: [252, 92], 51: [316, 92], 50: [380, 92], 49: [444, 92], 48: [508, 92], 45: [754, 80], 44: [816, 80],
+        54: [188, 138], 55: [252, 138], 56: [316, 138], 57: [380, 138], 58: [444, 138], 59: [508, 138], 42: [754, 126], 43: [816, 126],
+        41: [754, 172], 40: [816, 172],
+        38: [754, 218], 39: [816, 218],
+
+        64: [162, 246], 63: [226, 246], 62: [290, 246], 61: [354, 246], 60: [418, 246], 37: [504, 246], 32: [568, 246], 27: [644, 246], 26: [708, 246], 25: [772, 246],
+        65: [162, 292], 66: [226, 292], 67: [290, 292], 68: [354, 292], 69: [418, 292], 36: [504, 292], 31: [568, 292], 23: [644, 292], 24: [708, 292],
+        74: [162, 338], 73: [226, 338], 72: [290, 338], 71: [354, 338], 70: [418, 338], 35: [504, 338], 30: [568, 338], 22: [644, 338], 21: [708, 338],
+        75: [162, 384], 76: [226, 384], 77: [290, 384], 78: [354, 384], 79: [418, 384], 34: [504, 384], 29: [568, 384], 19: [644, 384], 20: [708, 384],
+        84: [162, 430], 83: [226, 430], 82: [290, 430], 81: [354, 430], 80: [418, 430], 33: [504, 430], 28: [568, 430], 18: [644, 430], 17: [708, 430], 16: [772, 430],
+
+        85: [316, 492], 86: [380, 492],  5: [504, 492], 6: [568, 492], 15: [644, 492],
+        88: [316, 538], 87: [380, 538],  4: [504, 538], 7: [568, 538], 14: [644, 538],
+        89: [316, 584], 90: [380, 584],  3: [504, 584], 8: [568, 584], 13: [644, 584],
+        93: [252, 630], 92: [316, 630], 91: [380, 630], 2: [504, 630], 9: [568, 630], 12: [644, 630],
+        94: [252, 676], 95: [316, 676], 96: [380, 676], 1: [504, 676], 10: [568, 676], 11: [644, 676]
+      };
 
       let currentAdmin = null, selectedPkgId = "SINGLE", packQty = 1, pickedTable = null, draftBooking = null;
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       const saveLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+      function buildDefault96Tables() {
+        return Array.from({ length: 96 }, (_, idx) => {
+          const no = idx + 1;
+          return { no, zone: no <= 37 ? "ONLINE" : "WALKIN", status: "AVAILABLE" };
+        });
+      }
 
       function getTables96() {
         const raw = load("mm_tables_96", null);
@@ -304,8 +333,7 @@
 
       function isWalkinOpen() {
         if (load("mm_walkin_force_open", false) === true) return true;
-        const now = new Date();
-        return now.getHours() >= 19;
+        return new Date().getHours() >= 19;
       }
 
       function setBadge(txt) {
@@ -367,6 +395,8 @@
       }
 
       function renderTables() {
+        const layer = document.getElementById("venueTablesLayer");
+        if (!layer) return;
         const tables = getTables96();
         const walkinOpen = isWalkinOpen();
         const badge = document.getElementById("walkinWindowBadge");
@@ -375,51 +405,44 @@
             ? "เปิดเลือกโต๊ะหน้างาน (38–96) แล้ว"
             : "เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.";
         }
-
-        const onlineBox = document.getElementById("onlineTablesGrid");
-        const walkinBox = document.getElementById("walkinTablesGrid");
-        if (!onlineBox || !walkinBox) return;
-
-        onlineBox.innerHTML = "";
-        walkinBox.innerHTML = "";
+        layer.innerHTML = "";
 
         tables.forEach((t) => {
+          const coord = LAYOUT_COORDS[t.no] || [50, 50];
           const isBooked = t.status === "BOOKED";
           const isOnline = t.zone === "ONLINE";
           const canSelect = isOnline ? !isBooked : (walkinOpen && !isBooked);
+
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "table-tile text-xs transition";
+          btn.className = "table-node text-xs transition";
+          btn.style.left = coord[0] + "px";
+          btn.style.top = coord[1] + "px";
 
           let bg = isOnline ? "#ea580c" : "#0284c7";
-          let fg = "#ffffff";
-          let sub = isOnline ? "ว่าง" : "19:00 น.";
+          let sub = isOnline ? "ว่าง" : "19:00";
           if (isBooked) {
             bg = "#dc2626";
-            sub = "ไม่ว่าง";
+            sub = "เต็ม";
           } else if (!isOnline && walkinOpen) {
             sub = "หน้างาน";
           }
-          if (pickedTable === t.no) {
-            btn.style.boxShadow = "0 0 0 3px #fde047";
-          }
+          if (pickedTable === t.no) btn.style.boxShadow = "0 0 0 3px #fde047";
           btn.style.backgroundColor = bg;
-          btn.style.color = fg;
+          btn.style.color = "#ffffff";
           btn.disabled = !canSelect;
           btn.title = isOnline
             ? `โต๊ะ ${t.no} (${isBooked ? "ไม่ว่าง" : "ว่าง - จองออนไลน์"})`
             : `โต๊ะ ${t.no} — เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น. (${isBooked ? "ไม่ว่าง" : "รอหน้างาน"})`;
 
-          btn.innerHTML = `<div>#${t.no}</div><div style="font-size:10px;opacity:.95">${sub}</div>`;
+          btn.innerHTML = `<span>${t.no}</span><span style="font-size:8.5px;opacity:.95">${sub}</span>`;
           btn.onclick = () => {
             if (!canSelect) return;
             pickedTable = t.no;
             document.getElementById("pickedTableText").textContent = `โต๊ะ #${t.no} (${isOnline ? "ออนไลน์" : "หน้างาน"})`;
             renderTables();
           };
-
-          if (isOnline) onlineBox.appendChild(btn);
-          else walkinBox.appendChild(btn);
+          layer.appendChild(btn);
         });
       }
 
@@ -504,7 +527,7 @@
         renderPackages();
         pullAll();
         if (sb) {
-          sb.channel("mm_sync_96")
+          sb.channel("mm_sync_96_layout")
             .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
             .subscribe();
         }
