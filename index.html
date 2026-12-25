@@ -45,7 +45,7 @@
     .venue-scale-wrap {
       position: relative;
       width: 100%;
-      min-height: 240px;
+      overflow: hidden;
     }
     .venue-scale-inner {
       transform-origin: top left;
@@ -110,7 +110,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-10">
 
     <!-- HOME -->
     <section id="page-home" class="page grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -210,34 +210,34 @@
       </div>
     </section>
 
-    <!-- STEP 2: VIP MAP (96 TABLES LOCKED LAYOUT) -->
+    <!-- STEP 2: VIP MAP -->
     <section id="page-vip-map" class="page hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-bold">ผังโต๊ะ 96 โต๊ะ (2/3)</h2>
+          <h2 class="text-xl sm:text-2xl font-bold">ผังโต๊ะ 96 โต๊ะ (2/3)</h2>
           <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● โต๊ะสีส้ม (1–37) จองออนไลน์ได้ • โต๊ะสีฟ้า (38–96) เลือกได้หน้างาน 27 ก.พ. 2570 เวลา 19:00 น. เป็นต้นไป</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="walkinWindowBadge" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-3 py-2 rounded-xl font-bold">เปิดเลือกโต๊ะหน้างาน เวลา 19:00 น.</span>
-          <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
-          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl font-bold">↻ ดึงสถานะล่าสุด</button>
-          <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-4 py-2 rounded-xl">ข้าม ไม่จองโต๊ะ VIP</button>
+          <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขโต๊ะ VIP</button>
+          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl font-bold">↻ รีเฟรช</button>
+          <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-3.5 py-2 rounded-xl">ข้าม ไม่จองโต๊ะ VIP</button>
         </div>
       </div>
 
       <div id="tableNoticeBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/50 bg-sky-950/80 text-sky-100"></div>
 
-      <div class="glass rounded-3xl p-3 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-200">
-          <div class="flex flex-wrap gap-3">
-            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-orange-500 inline-block"></i> 1–37 (จองออนไลน์)</span>
-            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-sky-500 inline-block"></i> 38–96 (หน้างาน 19:00 น.)</span>
-            <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></i> ไม่ว่าง</span>
+      <div class="glass rounded-3xl p-2.5 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-zinc-200">
+          <div class="flex flex-wrap gap-2.5">
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-orange-500 inline-block"></i> 1–37 ออนไลน์</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-sky-500 inline-block"></i> 38–96 หน้างาน 19:00</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-rose-600 inline-block"></i> ไม่ว่าง/ล็อก</span>
           </div>
           <div class="flex items-center gap-1">
             <button type="button" data-zoom="fit" class="zoom-btn px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950 font-bold">พอดีจอ</button>
             <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">100%</button>
-            <button type="button" data-zoom="1.35" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">ซูม</button>
+            <button type="button" data-zoom="1.4" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">ซูม</button>
           </div>
         </div>
 
@@ -258,13 +258,13 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-950 p-4 rounded-2xl border border-white/10 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-950 p-3.5 sm:p-4 rounded-2xl border border-white/10 text-sm">
           <div>โต๊ะที่เลือก: <strong id="pickedTableText" class="text-amber-400">ยังไม่ได้เลือก</strong></div>
           <label class="flex items-center gap-2 text-xs text-red-200 cursor-pointer">
             <input id="acceptVip" type="checkbox" class="accent-orange-500" />
             <span>ยอมรับเงื่อนไข 20.00 น. โต๊ะหลุดทันที</span>
           </label>
-          <button type="button" id="confirmVipBtn" class="btn-gold px-5 py-2.5 rounded-xl font-bold">ยืนยันโต๊ะ VIP</button>
+          <button type="button" id="confirmVipBtn" class="btn-gold px-5 py-2.5 rounded-xl font-bold w-full sm:w-auto">ยืนยันโต๊ะ VIP</button>
         </div>
       </div>
     </section>
@@ -282,13 +282,12 @@
         <div class="lg:col-span-6 glass rounded-3xl p-5 space-y-4">
           <label class="block cursor-pointer bg-zinc-950 border border-dashed border-amber-400/50 hover:border-amber-400 rounded-2xl p-5 text-center space-y-1.5">
             <div class="text-sm font-bold text-amber-300">แตะเพื่อเลือกรูปสลิปการโอนเงิน</div>
-            <div class="text-[11px] text-zinc-400">รองรับ JPG, PNG, WEBP และรูปจาก iPhone (ระบบย่อขนาดให้อัตโนมัติ)</div>
+            <div class="text-[11px] text-zinc-400">รองรับ JPG, PNG, WEBP และรูปจาก iPhone (ย่อขนาดอัตโนมัติ)</div>
             <input id="slipFile" type="file" accept="image/*" class="sr-only" />
           </label>
           <div id="slipFileInfo" class="hidden text-xs text-amber-300 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2"></div>
           <img id="slipPreview" src="" alt="" class="hidden max-h-56 mx-auto rounded-xl border border-white/10" />
           <button type="button" id="submitSlipBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold">ส่งหลักฐานการจอง</button>
-          <div class="text-[11px] text-zinc-400">บันทึกสลิปและข้อมูลเข้าในเว็บทันที แอดมินเข้าไปตรวจสลิปได้ในหน้า /admin</div>
         </div>
       </div>
     </section>
@@ -303,7 +302,7 @@
           <div id="doneQrText" class="text-xs text-zinc-300 font-mono"></div>
           <div id="doneTicketMeta" class="text-xs text-zinc-300 bg-zinc-950/80 rounded-2xl p-3.5 border border-white/10 space-y-1"></div>
           <div class="flex flex-wrap justify-center gap-2 pt-1">
-            <button type="button" id="openWristbandModalBtn" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold">ดูเงื่อนไขริสต์แบนด์ (จอใหญ่)</button>
+            <button type="button" id="openWristbandModalBtn" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold">ดูเงื่อนไขริสต์แบนด์</button>
             <button type="button" id="copyBookingIdBtn" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">COPY BOOKING ID</button>
             <button type="button" onclick="window.print()" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">พิมพ์ทิกเก็ต</button>
             <button type="button" data-nav="home" class="bg-zinc-900 border border-white/15 px-5 py-2 rounded-xl font-semibold text-xs">กลับหน้าแรก</button>
@@ -353,20 +352,17 @@
 
       <div id="tab-dashboard" class="admin-panel space-y-4"></div>
 
-      <!-- ADMIN FLOOR (LOCKED 96 LAYOUT + STATUS CONTROL) -->
       <div id="tab-floor" class="admin-panel hidden space-y-3">
         <div class="glass rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
           <label class="inline-flex items-center gap-1.5 bg-zinc-950 border border-white/15 px-3 py-1.5 rounded-lg cursor-pointer">
             <input id="forceWalkinOpen" type="checkbox" class="accent-sky-400" />
             <span>เปิดโหมดเลือกโต๊ะหน้างาน (38–96)</span>
           </label>
-          <input id="adminTableNum" type="number" min="1" max="96" placeholder="เลขโต๊ะ 1–96" class="w-28 bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5" />
-          <select id="adminTableStatus" class="bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5">
-            <option value="AVAILABLE">ว่าง</option>
-            <option value="BOOKED">ไม่ว่าง / จองแล้ว</option>
-          </select>
-          <button type="button" id="setTableStatusBtn" class="btn-gold px-3 py-1.5 rounded-lg font-bold">อัปเดตสถานะโต๊ะ</button>
-          <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกขึ้น Supabase</button>
+          <input id="adminTableNum" type="number" min="1" max="96" placeholder="เบอร์โต๊ะ 1–96" class="w-28 bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5" />
+          <button type="button" id="lockTableBtn" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ล็อกโต๊ะ</button>
+          <button type="button" id="unlockTableBtn" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">ปลดล็อก (ว่าง)</button>
+          <button type="button" id="releaseAllTablesBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg font-bold">ปล่อยทุกโต๊ะให้ว่าง</button>
+          <button type="button" id="publishFloorBtn" class="bg-sky-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold ml-auto">บันทึกขึ้น Supabase</button>
         </div>
         <div id="adminTablesSummary" class="text-xs text-zinc-300"></div>
         <div class="venue-scroll" data-venue-scroll>
@@ -396,29 +392,6 @@
       <div id="tab-settings" class="admin-panel hidden space-y-3"></div>
     </section>
   </main>
-
-  <footer class="border-t border-amber-400/20 bg-black/90 mt-12">
-    <div class="max-w-7xl mx-auto px-4 py-7 grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-xs">
-      <div class="md:col-span-5 space-y-1.5">
-        <div class="text-amber-400 font-semibold">ติดต่อทีมงาน MICEMAKERS</div>
-        <div class="flex flex-wrap gap-2">
-          <a href="tel:0612098616" class="glass px-3 py-1.5 rounded-lg">061-209-8616</a>
-          <a href="tel:0627399501" class="glass px-3 py-1.5 rounded-lg">062-739-9501</a>
-          <a href="tel:0966162270" class="glass px-3 py-1.5 rounded-lg">096-616-2270</a>
-        </div>
-        <a href="https://maps.app.goo.gl/ja8qQRFB72kuUdSk6?g_st=ic" target="_blank" rel="noopener" class="underline text-amber-300 inline-block">แผนที่ร้าน LA MER สงขลา</a>
-      </div>
-      <div class="md:col-span-3 flex md:justify-center">
-        <div class="bg-white rounded-xl p-2 text-center">
-          <img src="https://i.postimg.cc/jSsKvXD9/IMG-5937.png" alt="QR LINE" class="w-24 h-24 object-contain mx-auto" />
-          <div class="text-[10px] text-zinc-800 font-semibold">QR LINE ทีมงาน</div>
-        </div>
-      </div>
-      <div class="md:col-span-4 md:text-right text-zinc-300">
-        จัดทำโดยนิสิตวิทยาลัยการจัดการเพื่อการพัฒนา สาขาการท่องเที่ยวและไมซ์ มหาวิทยาลัยทักษิณ วิทยาเขตสงขลา
-      </div>
-    </div>
-  </footer>
 
   <!-- Modals -->
   <div id="ticketTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
@@ -548,13 +521,11 @@
         54: [188, 208], 55: [252, 208], 56: [316, 208], 57: [380, 208], 58: [444, 208], 59: [508, 208], 42: [738, 184], 43: [806, 184],
         41: [738, 230], 40: [806, 230],
         38: [738, 276], 39: [806, 276],
-
         64: [162, 332], 63: [226, 332], 62: [290, 332], 61: [354, 332], 60: [418, 332], 37: [504, 332], 32: [568, 332], 27: [644, 332], 26: [708, 332], 25: [772, 332],
         65: [162, 378], 66: [226, 378], 67: [290, 378], 68: [354, 378], 69: [418, 378], 36: [504, 378], 31: [568, 378], 23: [644, 378], 24: [708, 378],
         74: [162, 424], 73: [226, 424], 72: [290, 424], 71: [354, 424], 70: [418, 424], 35: [504, 424], 30: [568, 424], 22: [644, 424], 21: [708, 424],
         75: [162, 470], 76: [226, 470], 77: [290, 470], 78: [354, 470], 79: [418, 470], 34: [504, 470], 29: [568, 470], 19: [644, 470], 20: [708, 470],
         84: [162, 516], 83: [226, 516], 82: [290, 516], 81: [354, 516], 80: [418, 516], 33: [504, 516], 28: [568, 516], 18: [644, 516], 17: [708, 516], 16: [772, 516],
-
         85: [316, 580], 86: [380, 580],  5: [504, 580], 6: [568, 580], 15: [644, 580],
         88: [316, 622], 87: [380, 622],  4: [504, 622], 7: [568, 622], 14: [644, 622],
         89: [316, 664], 90: [380, 664],  3: [504, 664], 8: [568, 664], 13: [644, 664],
@@ -565,7 +536,7 @@
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
       let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null;
       let draftBooking = null, lastFailedSave = null, presenceTimer = null, ticketTermsAccepted = false;
-      let zoomMode = "fit";
+      let zoomMode = "fit", lastLocalWriteAt = 0;
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
       const saveLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -575,13 +546,8 @@
           const wrap = scroller.querySelector(".venue-scale-wrap");
           const inner = scroller.querySelector(".venue-scale-inner");
           if (!wrap || !inner) return;
-          const availW = Math.max(260, scroller.clientWidth - 2);
-          let scale = 1;
-          if (zoomMode === "fit") {
-            scale = Math.min(1, availW / BASE_W);
-          } else {
-            scale = Number(zoomMode) || 1;
-          }
+          const availW = Math.max(240, scroller.clientWidth);
+          const scale = zoomMode === "fit" ? Math.min(1, availW / BASE_W) : (Number(zoomMode) || 1);
           inner.style.transform = `scale(${scale})`;
           const scaledW = Math.round(BASE_W * scale);
           const scaledH = Math.round(BASE_H * scale);
@@ -590,29 +556,39 @@
         });
       }
 
-      function setSaveState(state, retryFn) {
-        const el = document.getElementById("saveStatusText"), btn = document.getElementById("retrySaveBtn");
+      function setSaveState(state, retryFn, detail = "") {
+        const el = document.getElementById("saveStatusText");
+        const btn = document.getElementById("retrySaveBtn");
         lastFailedSave = retryFn || null;
         if (btn) btn.classList.toggle("hidden", state !== "error");
-        if (el) el.textContent = state === "saving" ? "กำลังบันทึก..." : state === "error" ? "บันทึกไม่สำเร็จ" : "บันทึกสำเร็จ";
+        if (el) {
+          el.textContent =
+            state === "saving" ? "กำลังบันทึก..." :
+            state === "error" ? `บันทึกในเครื่องแล้ว (Cloud ขัดข้อง${detail ? `: ${detail}` : ""})` :
+            "บันทึกสำเร็จ (Cloud + เครื่อง)";
+        }
       }
       function broadcast(type, payload) { if (bc) bc.postMessage({ type, payload, from: SESSION_ID, ts: Date.now() }); }
 
-      async function pushKey(k, v) {
-        setSaveState("saving");
+      async function pushKey(k, v, skipCloud = false) {
+        lastLocalWriteAt = Date.now();
         saveLocal(k, v);
         broadcast(k, v);
-        if (!sb) { setSaveState("saved"); return { ok: true }; }
+        if (skipCloud || !sb) { setSaveState("saved"); return { ok: true }; }
+        setSaveState("saving");
         try {
           const { error } = await sb.from(CLOUD_TABLE).upsert(
             { key: k, value: v, updated_at: new Date().toISOString() },
             { onConflict: "key" }
           );
-          if (error) { setSaveState("error", () => pushKey(k, v)); return { ok: false, reason: error.message }; }
+          if (error) {
+            setSaveState("error", () => pushKey(k, v), error.message || "RLS/Policy");
+            return { ok: false, reason: error.message };
+          }
           setSaveState("saved");
           return { ok: true };
         } catch (e) {
-          setSaveState("error", () => pushKey(k, v));
+          setSaveState("error", () => pushKey(k, v), "Network");
           return { ok: false, reason: String(e) };
         }
       }
@@ -649,41 +625,46 @@
         el.classList.remove("hidden");
       }
 
-      function syncBookingsToTables() {
-        const bookings = load("mm_bookings", []);
-        const tables = getTables96();
-        const bookedNos = new Set(
-          bookings
-            .filter((b) => (b.tableNo || b.tableId) && !["CANCELLED", "REJECTED", "RELEASED"].includes(b.status))
-            .map((b) => Number(b.tableNo || String(b.tableId).replace(/\D/g, "")))
-        );
-        tables.forEach((t) => { if (bookedNos.has(t.no)) t.status = "BOOKED"; });
-        saveLocal("mm_tables_96", tables);
+      function normalizeBooking(b) {
+        const item = b && typeof b === "object" ? b : {};
+        return {
+          ...item,
+          id: item.id || ("MM-" + Math.random().toString(36).slice(2, 8).toUpperCase()),
+          name: item.name || item.customerName || item.fullName || "-",
+          phone: item.phone || item.tel || "-",
+          tableNo: item.tableNo ?? (item.tableId ? Number(String(item.tableId).replace(/\D/g, "")) : null),
+          totalAmount: Number(item.totalAmount ?? item.amount ?? 0),
+          status: item.status || "BOOKED"
+        };
+      }
+
+      function getBookings() {
+        const raw = load("mm_bookings", []);
+        return Array.isArray(raw) ? raw.map(normalizeBooking) : [];
       }
 
       function addAudit(action, target, before, after) {
         const logs = load("mm_audit", []);
         logs.unshift({ time: new Date().toLocaleString("th-TH"), actor: currentAdmin || "SYSTEM", role: currentRole || "SYSTEM", action, target, before, after });
-        pushKey("mm_audit", logs.slice(0, 300));
+        pushKey("mm_audit", logs.slice(0, 200), true);
       }
 
-      async function pullAll() {
+      async function pullAll(force = false) {
         if (!sb) { setBadge("● โหมดในเครื่อง"); renderAll(); return; }
+        if (!force && Date.now() - lastLocalWriteAt < 3000) { renderAll(); return; }
         try {
           const { data, error } = await sb.from(CLOUD_TABLE).select("key, value").in("key", SYNC_KEYS);
           if (error) {
-            setBadge("● อ่าน Supabase ไม่ได้: " + error.message);
+            setBadge("● อ่าน Cloud ไม่ได้ (" + error.message + ") — ใช้ข้อมูลในเครื่อง");
           } else if (Array.isArray(data) && data.length) {
             for (const row of data) {
               const val = typeof row.value === "string" ? JSON.parse(row.value) : row.value;
               saveLocal(row.key, val);
             }
-            setBadge("● ซิงก์สดจาก Supabase แล้ว (" + new Date().toLocaleTimeString("th-TH", { hour12: false }) + ")");
-          } else {
-            setBadge("● ต่อ Supabase แล้ว (ผัง 96 โต๊ะพร้อมใช้งาน)");
+            setBadge("● ซิงก์สดแล้ว (" + new Date().toLocaleTimeString("th-TH", { hour12: false }) + ")");
           }
         } catch (_) {
-          setBadge("● เครือข่ายมีปัญหา ใช้ข้อมูลในเครื่อง");
+          setBadge("● ใช้ข้อมูลในเครื่อง");
         }
         renderAll();
       }
@@ -713,20 +694,19 @@
 
           let bg = isOnline ? "#ea580c" : "#0284c7";
           let sub = isOnline ? "ว่าง" : "19:00";
-          if (isBooked) { bg = "#dc2626"; sub = "เต็ม"; }
+          if (isBooked) { bg = "#dc2626"; sub = "ล็อก"; }
           else if (!isOnline && walkinOpen) { sub = "หน้างาน"; }
           if (!isAdminMode && pickedTable === t.no) btn.style.boxShadow = "0 0 0 3px #fde047";
 
           btn.style.backgroundColor = bg;
           btn.style.color = "#ffffff";
           btn.setAttribute("aria-disabled", String(!canSelect));
-          btn.title = isOnline
-            ? `โต๊ะ ${t.no} (${isBooked ? "ไม่ว่าง" : "ว่าง - จองออนไลน์"})`
-            : `โต๊ะ ${t.no} — เลือกได้หน้างานวันที่ 27 กุมภาพันธ์ 2570 เวลา 19:00 น. เป็นต้นไป`;
           btn.innerHTML = `<span>${t.no}</span><span style="font-size:8.5px;opacity:.95">${sub}</span>`;
 
           btn.onclick = async () => {
             if (isAdminMode) {
+              const input = document.getElementById("adminTableNum");
+              if (input) input.value = String(t.no);
               const nextStatus = isBooked ? "AVAILABLE" : "BOOKED";
               const nextTables = getTables96().map((x) => (x.no === t.no ? { ...x, status: nextStatus } : x));
               await pushKey("mm_tables_96", nextTables);
@@ -734,7 +714,7 @@
               renderAll();
               return;
             }
-            if (isBooked) { showNotice(`โต๊ะหมายเลข ${t.no} ไม่ว่าง / ถูกจองแล้ว`, true); return; }
+            if (isBooked) { showNotice(`โต๊ะหมายเลข ${t.no} ไม่ว่าง / ถูกล็อกแล้ว`, true); return; }
             if (!isOnline && !walkinOpen) {
               pickedTable = null;
               document.getElementById("pickedTableText").textContent = "ยังไม่ได้เลือก";
@@ -765,24 +745,26 @@
       }
 
       function computeFinance(bookings) {
-        const active = bookings.filter((b) => !["CANCELLED", "RELEASED"].includes(b.status));
+        const active = bookings.filter((b) => !["CANCELLED", "REJECTED", "RELEASED"].includes(b.status));
         return {
           totalBookings: bookings.length,
           uniqueCustomers: new Set(active.map((b) => b.phone || b.id)).size,
-          singleCount: active.filter((b) => (b.packageId || b.pkg?.id) === "SINGLE").reduce((s, b) => s + (b.qty || 1), 0),
-          bundle4Count: active.filter((b) => (b.packageId || b.pkg?.id) === "BUNDLE4").reduce((s, b) => s + (b.qty || 1), 0),
           grossSales: active.reduce((s, b) => s + (b.totalAmount || 0), 0),
           paidAmount: bookings.filter((b) => b.status === "CONFIRMED" || b.paymentStatus === "PAID").reduce((s, b) => s + (b.totalAmount || 0), 0),
-          pendingReviewAmount: bookings.filter((b) => b.status === "PENDING_REVIEW").reduce((s, b) => s + (b.totalAmount || 0), 0),
-          cancelledCount: bookings.filter((b) => ["CANCELLED", "RELEASED"].includes(b.status)).length,
           checkedInCount: bookings.filter((b) => b.checkedIn).length
         };
+      }
+
+      async function releaseTableByNo(tableNo) {
+        if (!tableNo) return;
+        const nextTables = getTables96().map((t) => (t.no === Number(tableNo) ? { ...t, status: "AVAILABLE" } : t));
+        await pushKey("mm_tables_96", nextTables);
       }
 
       function renderAdminTab() {
         if (!currentAdmin) return;
         publishPresence();
-        const bookings = load("mm_bookings", []), f = computeFinance(bookings), tables = getTables96();
+        const bookings = getBookings(), f = computeFinance(bookings), tables = getTables96();
         document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
         document.getElementById("tab-" + activeTab)?.classList.remove("hidden");
         document.querySelectorAll(".admin-tab").forEach((b) => {
@@ -793,9 +775,8 @@
         if (chk) chk.checked = load("mm_walkin_force_open", false) === true;
         const sumEl = document.getElementById("adminTablesSummary");
         if (sumEl) {
-          const onlineBooked = tables.filter((t) => t.no <= 37 && t.status === "BOOKED").length;
-          const walkinBooked = tables.filter((t) => t.no >= 38 && t.status === "BOOKED").length;
-          sumEl.textContent = `ทั้งหมด 96 โต๊ะ • ออนไลน์ (1–37) ไม่ว่าง ${onlineBooked}/37 • หน้างาน (38–96) ไม่ว่าง ${walkinBooked}/59 (คลิกที่โต๊ะบนผังเพื่อสลับสถานะได้ทันที)`;
+          const lockedCount = tables.filter((t) => t.status === "BOOKED").length;
+          sumEl.textContent = `ทั้งหมด 96 โต๊ะ • ล็อก/ไม่ว่าง ${lockedCount}/96 โต๊ะ • ว่าง ${96 - lockedCount}/96 โต๊ะ`;
         }
 
         if (activeTab === "dashboard") {
@@ -811,13 +792,16 @@
           const target = document.getElementById("tab-" + activeTab);
           target.innerHTML = bookings.length ? bookings.map((b, idx) => `
             <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name || "-"} (${b.phone || "-"}) • โต๊ะ: <strong>${b.tableNo ? "#" + b.tableNo : "-"}</strong> • <strong>${b.status || "BOOKED"}</strong></div>
+              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • โต๊ะ: <strong>${b.tableNo ? "#" + b.tableNo : "-"}</strong> • <strong>${b.status}</strong></div>
               <div class="flex flex-wrap gap-2">
                 ${b.slipData ? `<button data-view-slip="${idx}" class="bg-sky-600 px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>` : ""}
                 <button data-approve="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
+                <button data-reject="${idx}" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">ไม่อนุมัติ</button>
                 <button data-release="${idx}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ปล่อยโต๊ะ</button>
+                <button data-delete="${idx}" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบถาวร</button>
               </div>
             </div>`).join("") : '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
+
           target.querySelectorAll("[data-view-slip]").forEach((btn) => btn.onclick = () => {
             const b = bookings[Number(btn.dataset.viewSlip)];
             if (!b?.slipData) return;
@@ -829,22 +813,50 @@
           target.querySelectorAll("[data-approve]").forEach((btn) => btn.onclick = async () => {
             const i = Number(btn.dataset.approve);
             bookings[i].status = "CONFIRMED"; bookings[i].paymentStatus = "PAID";
-            await pushKey("mm_bookings", bookings); syncBookingsToTables(); await pushKey("mm_tables_96", getTables96()); renderAll();
+            await pushKey("mm_bookings", bookings);
+            if (bookings[i].tableNo) {
+              const nextTables = getTables96().map((t) => (t.no === Number(bookings[i].tableNo) ? { ...t, status: "BOOKED" } : t));
+              await pushKey("mm_tables_96", nextTables);
+            }
+            addAudit("APPROVE_BOOKING", bookings[i].id, null, "CONFIRMED");
+            renderAll();
+          });
+          target.querySelectorAll("[data-reject]").forEach((btn) => btn.onclick = async () => {
+            const i = Number(btn.dataset.reject);
+            const item = bookings[i];
+            const tNo = item.tableNo;
+            bookings.splice(i, 1);
+            await pushKey("mm_bookings", bookings);
+            if (tNo) await releaseTableByNo(tNo);
+            addAudit("REJECT_DELETE_BOOKING", item.id, item.status, "DELETED_AND_RELEASED");
+            renderAll();
           });
           target.querySelectorAll("[data-release]").forEach((btn) => btn.onclick = async () => {
             const i = Number(btn.dataset.release);
             const tNo = Number(bookings[i].tableNo);
+            bookings[i].tableNo = null;
             bookings[i].status = "RELEASED";
             await pushKey("mm_bookings", bookings);
-            const nextTables = getTables96().map((t) => (t.no === tNo ? { ...t, status: "AVAILABLE" } : t));
-            await pushKey("mm_tables_96", nextTables); renderAll();
+            if (tNo) await releaseTableByNo(tNo);
+            addAudit("RELEASE_TABLE", `#${tNo}`, "BOOKED", "AVAILABLE");
+            renderAll();
+          });
+          target.querySelectorAll("[data-delete]").forEach((btn) => btn.onclick = async () => {
+            const i = Number(btn.dataset.delete);
+            const item = bookings[i];
+            const tNo = item.tableNo;
+            bookings.splice(i, 1);
+            await pushKey("mm_bookings", bookings);
+            if (tNo) await releaseTableByNo(tNo);
+            addAudit("DELETE_BOOKING", item.id, null, "REMOVED");
+            renderAll();
           });
         }
         if (activeTab === "crm") {
-          document.getElementById("tab-crm").innerHTML = bookings.map((b) => `<div class="glass p-3 rounded-xl text-xs flex justify-between"><div><strong>${b.name || "-"}</strong> • ${b.phone || "-"} • <span class="font-mono text-amber-300">${b.id}</span> • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"}</div><div>${b.status || "BOOKED"}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีข้อมูล</div>';
+          document.getElementById("tab-crm").innerHTML = bookings.map((b) => `<div class="glass p-3 rounded-xl text-xs flex justify-between"><div><strong>${b.name}</strong> • ${b.phone} • <span class="font-mono text-amber-300">${b.id}</span> • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"}</div><div>${b.status}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีข้อมูล</div>';
         }
         if (activeTab === "checkin") {
-          document.getElementById("tab-checkin").innerHTML = bookings.map((b, idx) => `<div class="glass p-3 rounded-xl text-xs flex justify-between items-center"><div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name || "-"} • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"}</div><div>${b.checkedIn ? `<span class="text-emerald-400 font-bold">เช็กอินแล้ว</span>` : `<button data-ci="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1 rounded-lg font-bold">ยืนยันเข้างาน</button>`}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีรายการ</div>';
+          document.getElementById("tab-checkin").innerHTML = bookings.map((b, idx) => `<div class="glass p-3 rounded-xl text-xs flex justify-between items-center"><div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"}</div><div>${b.checkedIn ? `<span class="text-emerald-400 font-bold">เช็กอินแล้ว</span>` : `<button data-ci="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1 rounded-lg font-bold">ยืนยันเข้างาน</button>`}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีรายการ</div>';
           document.querySelectorAll("[data-ci]").forEach((btn) => btn.onclick = async () => {
             const i = Number(btn.dataset.ci);
             bookings[i].checkedIn = true; bookings[i].checkedInAt = new Date().toLocaleString("th-TH");
@@ -854,7 +866,7 @@
         if (activeTab === "finance") {
           document.getElementById("tab-finance").innerHTML = `<div class="glass p-5 rounded-2xl space-y-3 text-sm"><div>ยอดขายรวม: <strong class="text-orange-400">${f.grossSales.toLocaleString()} บาท</strong> • ชำระแล้ว: <strong>${f.paidAmount.toLocaleString()} บาท</strong></div><button id="expCsv" class="btn-gold px-4 py-2 rounded-xl font-bold text-xs">ดาวน์โหลด CSV</button></div>`;
           document.getElementById("expCsv").onclick = () => {
-            const rows = [["BookingID", "Name", "Phone", "TableNo", "Amount", "Status"], ...bookings.map((b) => [b.id || "", b.name || "", b.phone || "", b.tableNo || "", b.totalAmount || 0, b.status || ""])];
+            const rows = [["BookingID", "Name", "Phone", "TableNo", "Amount", "Status"], ...bookings.map((b) => [b.id, b.name, b.phone, b.tableNo || "", b.totalAmount, b.status])];
             const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
             const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "micemakers-bookings.csv"; a.click();
           };
@@ -864,16 +876,27 @@
           document.getElementById("tab-roles").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2"><div class="font-bold text-amber-300">Audit Log (${logs.length})</div>${logs.slice(0, 40).map((l) => `<div>[${l.time}] ${l.actor} → <strong>${l.action}</strong> ${l.target}</div>`).join("")}</div>`;
         }
         if (activeTab === "settings") {
-          document.getElementById("tab-settings").innerHTML = `<div class="glass p-4 rounded-2xl text-xs space-y-2"><button id="reset96Btn" class="bg-rose-600 px-3 py-2 rounded-lg font-bold">รีเซ็ตสถานะโต๊ะ 1–96 เป็นว่างทั้งหมด</button></div>`;
+          document.getElementById("tab-settings").innerHTML = `<div class="glass p-4 rounded-2xl text-xs flex flex-wrap gap-2">
+            <button id="reset96Btn" class="bg-rose-600 px-3.5 py-2 rounded-lg font-bold">ปล่อยทุกโต๊ะ 1–96 ให้ว่าง</button>
+            <button id="clearTestBookingsBtn" class="bg-amber-600 px-3.5 py-2 rounded-lg font-bold">ลบรายการจองทดลองทั้งหมด</button>
+          </div>`;
           document.getElementById("reset96Btn").onclick = async () => {
-            if (!confirm("ยืนยันรีเซ็ตสถานะโต๊ะ 1–96 เป็นว่างทั้งหมด?")) return;
-            await pushKey("mm_tables_96", buildDefault96Tables()); renderAll();
+            if (!confirm("ยืนยันปล่อยทุกโต๊ะ 1–96 ให้ว่างทั้งหมด?")) return;
+            await pushKey("mm_tables_96", buildDefault96Tables());
+            addAudit("RELEASE_ALL_TABLES", "1-96", null, "AVAILABLE");
+            renderAll();
+          };
+          document.getElementById("clearTestBookingsBtn").onclick = async () => {
+            if (!confirm("ยืนยันลบรายการจองทั้งหมดและคืนโต๊ะให้ว่าง?")) return;
+            await pushKey("mm_bookings", []);
+            await pushKey("mm_tables_96", buildDefault96Tables());
+            addAudit("CLEAR_ALL_BOOKINGS", "ALL", null, "EMPTY");
+            renderAll();
           };
         }
       }
 
       function renderAll() {
-        syncBookingsToTables();
         renderVenueLayer("venueTablesLayer", false);
         if (currentAdmin) renderAdminTab();
       }
@@ -881,9 +904,34 @@
       function showPage(name) {
         document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
         document.getElementById("page-" + name)?.classList.remove("hidden");
-        if (["vip-map", "admin", "check"].includes(name)) pullAll();
+        if (["vip-map", "admin", "check"].includes(name)) pullAll(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
         requestAnimationFrame(fitVenueBoards);
+      }
+
+      function compressSlipImage(file, maxW = 900, quality = 0.72) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            const scale = Math.min(1, maxW / (img.width || maxW));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
+            canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const out = canvas.toDataURL("image/jpeg", quality);
+            URL.revokeObjectURL(url);
+            resolve(out);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            const r = new FileReader();
+            r.onload = (ev) => resolve(ev.target.result);
+            r.readAsDataURL(file);
+          };
+          img.src = url;
+        });
       }
 
       function updateTicketAcceptUI() {
@@ -921,7 +969,7 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         renderPackages();
-        pullAll();
+        pullAll(true);
         fitVenueBoards();
         window.addEventListener("resize", fitVenueBoards);
         if ("ResizeObserver" in window) {
@@ -940,7 +988,7 @@
 
         if (sb) {
           sb.channel("mm_sync_96_full")
-            .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
+            .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll(false))
             .subscribe();
         }
         if (bc) bc.onmessage = () => renderAll();
@@ -951,7 +999,7 @@
         document.getElementById("heroBuyBtn").onclick = openBuy;
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
-        document.getElementById("refreshVipCloudBtn").onclick = pullAll;
+        document.getElementById("refreshVipCloudBtn").onclick = () => pullAll(true);
         document.getElementById("retrySaveBtn").onclick = () => { if (lastFailedSave) lastFailedSave(); };
 
         document.getElementById("openTicketTermsBtn").onclick = openTicketTermsModal;
@@ -996,22 +1044,19 @@
           goPay();
         };
 
-        document.getElementById("slipFile").onchange = (e) => {
+        document.getElementById("slipFile").onchange = async (e) => {
           const f = e.target.files?.[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = (ev) => {
-            draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, totalAmount: 159 };
-            draftBooking.slipData = ev.target.result; draftBooking.slipName = f.name;
-            const info = document.getElementById("slipFileInfo"); info.textContent = `เลือกไฟล์แล้ว: ${f.name}`; info.classList.remove("hidden");
-            const img = document.getElementById("slipPreview"); img.src = ev.target.result; img.classList.remove("hidden");
-          };
-          r.readAsDataURL(f);
+          const compressed = await compressSlipImage(f);
+          draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, totalAmount: 159 };
+          draftBooking.slipData = compressed; draftBooking.slipName = f.name;
+          const info = document.getElementById("slipFileInfo"); info.textContent = `เลือกไฟล์แล้ว: ${f.name}`; info.classList.remove("hidden");
+          const img = document.getElementById("slipPreview"); img.src = compressed; img.classList.remove("hidden");
         };
 
         document.getElementById("submitSlipBtn").onclick = async () => {
           if (!draftBooking?.slipData) return alert("กรุณาแนบสลิป");
           draftBooking.status = "PENDING_REVIEW";
-          const list = load("mm_bookings", []); list.unshift(draftBooking);
+          const list = getBookings(); list.unshift(draftBooking);
           await pushKey("mm_bookings", list);
           if (draftBooking.tableNo) {
             const nextTables = getTables96().map((t) => (t.no === draftBooking.tableNo ? { ...t, status: "BOOKED" } : t));
@@ -1033,28 +1078,36 @@
         };
         document.querySelectorAll(".admin-tab").forEach((b) => b.onclick = () => { activeTab = b.dataset.tab; renderAdminTab(); });
 
-        document.getElementById("forceWalkinOpen").onchange = async (e) => { await pushKey("mm_walkin_force_open", Boolean(e.target.checked)); renderAll(); };
-        document.getElementById("setTableStatusBtn").onclick = async () => {
+        const setTableByInput = async (status) => {
           const no = Number(document.getElementById("adminTableNum").value);
-          const st = document.getElementById("adminTableStatus").value;
-          if (!no || no < 1 || no > 96) return alert("กรอกเลขโต๊ะ 1–96");
-          const nextTables = getTables96().map((t) => (t.no === no ? { ...t, status: st } : t));
+          if (!no || no < 1 || no > 96) return alert("กรอกเบอร์โต๊ะ 1–96");
+          const nextTables = getTables96().map((t) => (t.no === no ? { ...t, status } : t));
           await pushKey("mm_tables_96", nextTables);
-          addAudit("SET_TABLE_96", `#${no}`, null, st);
+          addAudit(status === "BOOKED" ? "LOCK_TABLE" : "UNLOCK_TABLE", `#${no}`, null, status);
+          renderAll();
+        };
+
+        document.getElementById("forceWalkinOpen").onchange = async (e) => { await pushKey("mm_walkin_force_open", Boolean(e.target.checked)); renderAll(); };
+        document.getElementById("lockTableBtn").onclick = () => setTableByInput("BOOKED");
+        document.getElementById("unlockTableBtn").onclick = () => setTableByInput("AVAILABLE");
+        document.getElementById("releaseAllTablesBtn").onclick = async () => {
+          if (!confirm("ปล่อยทุกโต๊ะ 1–96 ให้ว่างทั้งหมด?")) return;
+          await pushKey("mm_tables_96", buildDefault96Tables());
+          addAudit("RELEASE_ALL_TABLES", "1-96", null, "AVAILABLE");
           renderAll();
         };
         document.getElementById("publishFloorBtn").onclick = async () => {
           const r1 = await pushKey("mm_tables_96", getTables96());
           const r2 = await pushKey("mm_walkin_force_open", load("mm_walkin_force_open", false) === true);
-          alert(r1.ok && r2.ok ? "บันทึกสถานะโต๊ะ 1–96 ขึ้น Supabase แล้ว" : "บันทึกไม่สำเร็จ: " + (r1.reason || r2.reason));
+          alert(r1.ok && r2.ok ? "บันทึกสถานะโต๊ะ 1–96 ขึ้น Supabase แล้ว" : "บันทึกในเครื่องแล้ว (Cloud ติดสิทธิ์: " + (r1.reason || r2.reason) + ")");
         };
 
         document.getElementById("lookupBtn").onclick = async () => {
-          await pullAll();
+          await pullAll(true);
           const q = document.getElementById("lookupInput").value.trim().toLowerCase();
-          const m = load("mm_bookings", []).filter((b) => (b.id || "").toLowerCase() === q || (b.phone || "").toLowerCase() === q);
+          const m = getBookings().filter((b) => (b.id || "").toLowerCase() === q || (b.phone || "").toLowerCase() === q);
           document.getElementById("lookupResult").innerHTML = m.length
-            ? m.map((b) => `<div class="bg-zinc-950 border border-white/10 rounded-xl p-3 mt-2"><strong>${b.id}</strong> • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"} • ${b.totalAmount || 0}฿ • ${b.status || "BOOKED"}</div>`).join("")
+            ? m.map((b) => `<div class="bg-zinc-950 border border-white/10 rounded-xl p-3 mt-2"><strong>${b.id}</strong> • ${b.name} • โต๊ะ ${b.tableNo ? "#" + b.tableNo : "-"} • ${b.totalAmount}฿ • ${b.status}</div>`).join("")
             : "ไม่พบรายการจอง";
         };
       });
