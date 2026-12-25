@@ -619,16 +619,23 @@
     </div>
   </div>
 
-  <script>
+   <script>
     (function () {
       const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("micemakers_sync") : null;
       const SESSION_ID = "SES-" + Math.random().toString(36).slice(2, 8);
 
+      const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+      const SUPABASE_ANON_KEY = "Supabase → Settings → API";
+      const sb = (window.supabase && SUPABASE_URL.startsWith("https://"))
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      const DEFAULT_ROLES = {
       const DEFAULT_ROLES = {
         "6811010082@tsu.ac.th": "Owner",
-        "6811010046@tsu.ac.th": "Admin",
-        "poopaesutida93@gmail.com": "Admin",
-        "muhsinah.1112@gmail.com": "Admin"
+        "6811010046@tsu.ac.th": "Owner",
+        "poopaesutida93@gmail.com": "Owner",
+        "muhsinah.1112@gmail.com": "Owner"
       };
       const DEFAULT_PACKAGES = [
         { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159 },
