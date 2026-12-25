@@ -242,6 +242,7 @@
           <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● กำลังเชื่อม Real-time ข้ามอุปกรณ์...</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl font-bold">↻ ดึงผังล่าสุด</button>
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการจองโต๊ะ VIP</button>
           <button type="button" id="fullscreenCustomerBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-3 py-2 rounded-xl font-bold">⛶ เต็มจอ</button>
           <button type="button" data-zoom="customer" data-delta="-0.15" class="glass px-2.5 py-2 rounded-xl">ซูม −</button>
@@ -424,7 +425,7 @@
               </label>
               <label class="space-y-1">
                 <span class="text-zinc-400">ประเภท</span>
-                <select id="inspType" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2 py-1.5">
+                <select id="inspType" class="w-full bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5">
                   <option value="table">โต๊ะ (table)</option>
                   <option value="zone">โซน (zone)</option>
                   <option value="stage">เวที (stage)</option>
@@ -707,24 +708,44 @@
       }
 
       async function pushKeyToCloud(k, v) {
-        if (!sb || !SYNC_KEYS.includes(k)) return;
+        if (!SYNC_KEYS.includes(k)) return { ok: true, skipped: true };
+        if (!sb) {
+          setSaveState("error", () => pushKeyToCloud(k, v));
+          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (อัปเดตได้เฉพาะเครื่องนี้)");
+          return { ok: false, reason: "NO_SUPABASE_CLIENT" };
+        }
         pendingCloudQueue[k] = v;
         persistQueue();
-        if (!navigator.onLine) return;
+        if (!navigator.onLine) {
+          setSaveState("error", () => pushKeyToCloud(k, v));
+          updateSyncBadge("● ออฟไลน์ (รอส่งขึ้นคลาวด์)");
+          return { ok: false, reason: "OFFLINE" };
+        }
         try {
           const { error } = await sb.from(CLOUD_TABLE).upsert({ key: k, value: v }, { onConflict: "key" });
-          if (!error) {
-            delete pendingCloudQueue[k];
-            persistQueue();
-            if (cloudChannel) {
-              cloudChannel.send({
-                type: "broadcast",
-                event: "state_updated",
-                payload: { sender: SESSION_ID, key: k, value: v, at: Date.now() }
-              }).catch(() => {});
-            }
+          if (error) {
+            console.error("Supabase upsert error:", k, error);
+            setSaveState("error", () => pushKeyToCloud(k, v));
+            updateSyncBadge(`● Supabase ปฏิเสธ (${error.code || error.message})`);
+            return { ok: false, reason: error.message };
           }
-        } catch (_) {}
+          delete pendingCloudQueue[k];
+          persistQueue();
+          setSaveState("saved");
+          if (cloudChannel) {
+            cloudChannel.send({
+              type: "broadcast",
+              event: "state_updated",
+              payload: { sender: SESSION_ID, key: k, value: v, at: Date.now() }
+            }).catch(() => {});
+          }
+          return { ok: true };
+        } catch (err) {
+          console.error("Supabase network error:", k, err);
+          setSaveState("error", () => pushKeyToCloud(k, v));
+          updateSyncBadge("● เชื่อมต่อ Supabase ไม่สำเร็จ");
+          return { ok: false, reason: String(err) };
+        }
       }
 
       async function flushCloudQueue() {
@@ -754,51 +775,68 @@
         }
       }
 
-      function applyCloudEntries(rows) {
-        if (!Array.isArray(rows) || !rows.length || isDraggingNode) return;
+      function applyCloudEntries(rows, forceOverwrite = false) {
+        if (!Array.isArray(rows) || !rows.length || isDraggingNode) return false;
         let changed = false;
         for (const row of rows) {
           if (!row?.key || !SYNC_KEYS.includes(row.key)) continue;
-          if (pendingCloudQueue[row.key] !== undefined) continue;
+          if (!forceOverwrite && pendingCloudQueue[row.key] !== undefined) continue;
           let parsed = row.value;
           if (typeof parsed === "string") {
             try { parsed = JSON.parse(parsed); } catch (_) {}
           }
           const nextStr = JSON.stringify(parsed);
           const prevStr = localStorage.getItem(row.key);
-          if (prevStr !== nextStr) {
+          if (prevStr !== nextStr || forceOverwrite) {
             try {
               localStorage.setItem(row.key, nextStr);
+              delete pendingCloudQueue[row.key];
+              persistQueue();
               changed = true;
             } catch (_) {}
           }
         }
-        if (!changed) return;
+        if (!changed) return false;
         gridSize = Number(load("mm_grid_size", 32)) || 32;
         applyGridSize(false);
         const s = getCanvasSize();
         setCanvasSize(s.w, s.h, false);
         syncLiveViews();
         const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
-        updateSyncBadge(`● อัปเดตสดข้ามอุปกรณ์แล้ว (${t})`);
+        updateSyncBadge(`● อัปเดตสดจากคลาวด์แล้ว (${t})`);
+        return true;
       }
 
       async function pullFromCloud(force = false) {
-        if (!sb || isPullingCloud || isDraggingNode) return;
+        if (isDraggingNode) return;
+        if (!sb) {
+          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (โหมดโลคอล)");
+          return;
+        }
+        if (isPullingCloud) return;
         if (!navigator.onLine) {
           updateSyncBadge("● ออฟไลน์ (ใช้ข้อมูลล่าสุดในเครื่อง)");
           return;
         }
         isPullingCloud = true;
         try {
-          await flushCloudQueue();
+          if (!force) await flushCloudQueue();
           const { data, error } = await sb.from(CLOUD_TABLE).select("key, value").in("key", SYNC_KEYS);
-          if (!error && Array.isArray(data)) {
-            applyCloudEntries(data);
+          if (error) {
+            console.error("Supabase select error:", error);
+            updateSyncBadge(`● อ่านคลาวด์ไม่ได้ (${error.code || error.message})`);
+            return;
+          }
+          if (Array.isArray(data) && data.length) {
+            applyCloudEntries(data, force);
             const t = new Date().toLocaleTimeString("th-TH", { hour12: false });
             updateSyncBadge(`● ซิงก์สดพร้อมใช้ (${t})`);
+          } else {
+            updateSyncBadge("● เชื่อมต่อแล้ว แต่ยังไม่พบข้อมูลใน app_state");
           }
-        } catch (_) {
+        } catch (err) {
+          console.error("Supabase pull error:", err);
+          updateSyncBadge("● ดึงข้อมูลคลาวด์ไม่สำเร็จ");
         } finally {
           isPullingCloud = false;
         }
@@ -806,18 +844,18 @@
 
       function startCloudRealtime() {
         if (!sb) {
-          updateSyncBadge("● โหมดโลคอล/ออฟไลน์");
+          updateSyncBadge("● ยังไม่ได้ตั้งค่า Supabase URL/Key (โหมดโลคอล)");
           return;
         }
         cloudChannel = sb
           .channel("mm_concert_realtime_v1", { config: { broadcast: { self: false } } })
           .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, (payload) => {
             const row = payload?.new || payload?.record;
-            if (row?.key) applyCloudEntries([row]);
+            if (row?.key) applyCloudEntries([row], false);
           })
           .on("broadcast", { event: "state_updated" }, ({ payload }) => {
             if (!payload || payload.sender === SESSION_ID || !payload.key) return;
-            applyCloudEntries([{ key: payload.key, value: payload.value }]);
+            applyCloudEntries([{ key: payload.key, value: payload.value }], false);
           })
           .subscribe((status) => {
             if (status === "SUBSCRIBED") {
@@ -1003,7 +1041,10 @@
         const main = document.getElementById("mainContainer");
         main.classList.toggle("floor-wide", name === "vip-map" || name === "admin");
         window.scrollTo({ top: 0, behavior: "smooth" });
-        if (name === "vip-map") pullFromCloud(true);
+        if (name === "vip-map") {
+          renderFloor("customerFloor", false);
+          pullFromCloud(true);
+        }
       }
       function getPackages() { return load("mm_packages", DEFAULT_PACKAGES); }
       function getFloor() { return load("mm_floor", DEFAULT_FLOOR); }
@@ -1519,6 +1560,8 @@
           if (document.visibilityState === "visible" && !isDraggingNode) pullFromCloud(false);
         }, 4000);
 
+        document.getElementById("refreshVipCloudBtn").onclick = () => pullFromCloud(true);
+
         document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
         const openBuy = () => { packQty = 1; pickedTable = null; ticketTermsAccepted = false; renderPackages(); showPage("ticket"); };
         document.getElementById("navBuyBtn").onclick = openBuy; document.getElementById("heroBuyBtn").onclick = openBuy;
@@ -1773,15 +1816,24 @@
           syncLiveViews();
         };
 
-        document.getElementById("publishFloorBtn").onclick = () => {
+        document.getElementById("publishFloorBtn").onclick = async () => {
           if (!canEditFloor()) return;
           const fl = getFloor();
           save("mm_floor", fl);
           save("mm_floor_size", getCanvasSize());
           save("mm_grid_size", gridSize);
-          flushCloudQueue();
-          addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, "LIVE");
-          alert("บันทึกและเผยแพร่ผังโต๊ะเรียบร้อยแล้ว! ทุกอุปกรณ์อัปเดตทันที");
+          const results = await Promise.all([
+            pushKeyToCloud("mm_floor", fl),
+            pushKeyToCloud("mm_floor_size", getCanvasSize()),
+            pushKeyToCloud("mm_grid_size", gridSize)
+          ]);
+          const failed = results.find((r) => !r.ok);
+          addAudit("PUBLISH_FLOOR", `${fl.filter((x) => x.type === "table").length} โต๊ะ`, null, failed ? "LOCAL_ONLY" : "LIVE");
+          if (failed) {
+            alert(`บันทึกในเครื่องนี้แล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ (${failed.reason}) — ลูกค้าในมือถือจะยังไม่เห็นผังใหม่จนกว่าจะแก้สิทธิ์/ค่า Supabase`);
+          } else {
+            alert("บันทึกและเผยแพร่ผังโต๊ะขึ้นคลาวด์เรียบร้อยแล้ว! ทุกอุปกรณ์อัปเดตทันที");
+          }
         };
         document.getElementById("closeSlipBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
       });
