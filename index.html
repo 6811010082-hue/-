@@ -8,6 +8,7 @@
   <meta http-equiv="Expires" content="0" />
   <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -34,8 +35,8 @@
       position: relative;
       width: 100%;
       height: 62vh;
-      min-height: 340px;
-      max-height: 760px;
+      min-height: 360px;
+      max-height: 780px;
       background: #0b0b0f;
       border: 1px solid rgba(249, 115, 22, 0.35);
       border-radius: 1rem;
@@ -82,6 +83,7 @@
       <div class="flex items-center gap-1.5 text-xs shrink-0">
         <button type="button" data-nav="vip-map" class="bg-emerald-500 text-zinc-950 font-bold px-3 py-2 rounded-xl">ผังโต๊ะ VIP</button>
         <button type="button" id="navBuyBtn" class="btn-gold font-bold px-3 py-2 rounded-xl">ซื้อบัตร</button>
+        <button type="button" data-nav="check" class="border border-white/15 px-2.5 py-2 rounded-xl text-zinc-200">เช็กบัตร</button>
         <button type="button" data-nav="admin-login" class="border border-amber-400/30 px-2.5 py-2 rounded-xl text-amber-200">/admin</button>
       </div>
     </div>
@@ -149,11 +151,11 @@
     <section id="page-vip-map" class="page hidden space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl font-bold">ผังโต๊ะ VIP (พร้อมใช้บนมือถือ)</h2>
-          <div id="customerFloorSyncBadge" class="text-xs text-emerald-300">● โหมดออฟไลน์/ลิงก์พกผัง (พร้อมใช้งานทันที)</div>
+          <h2 class="text-xl font-bold">ผังโต๊ะ VIP (ซิงก์ทุกเครื่อง)</h2>
+          <div id="customerFloorSyncBadge" class="text-xs text-emerald-300">● กำลังเชื่อม Supabase...</div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-1.5 rounded-xl font-bold">↻ รีเฟรชผัง</button>
+          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-1.5 rounded-xl font-bold">↻ ดึงผังล่าสุด</button>
           <label class="bg-sky-500 text-zinc-950 px-3 py-1.5 rounded-xl font-bold cursor-pointer">
             นำเข้า JSON
             <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
@@ -206,12 +208,18 @@
     <section id="page-admin" class="page hidden space-y-3">
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <button type="button" id="addTableBtn" class="btn-gold px-3 py-1.5 rounded-lg font-bold">+ โต๊ะ</button>
-        <button type="button" id="exportJsonBtn" class="bg-sky-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">ส่งออก JSON ผัง</button>
-        <button type="button" id="copyShareMapLinkBtn" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">คัดลอกลิงก์ผัง</button>
+        <button type="button" id="toggleTableStatusBtn" class="bg-amber-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">สลับสถานะโต๊ะ</button>
+        <button type="button" id="deleteNodeBtn" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบ</button>
+        <button type="button" id="publishFloorBtn" class="bg-emerald-500 text-zinc-950 px-3.5 py-1.5 rounded-lg font-bold">บันทึกขึ้น Supabase</button>
+        <button type="button" id="exportJsonBtn" class="bg-sky-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">ส่งออก JSON</button>
         <span id="saveStatusText" class="text-emerald-300 ml-auto">พร้อมใช้งาน</span>
       </div>
       <div class="floor-viewport" id="adminFloorViewport">
         <div id="adminFloor" class="floor-canvas"></div>
+      </div>
+      <div class="glass rounded-2xl p-4 space-y-2">
+        <div class="text-sm font-bold text-amber-300">รายการจองล่าสุด (ซิงก์ทุกเครื่อง)</div>
+        <div id="adminBookingsList" class="text-xs space-y-1.5 text-zinc-200"></div>
       </div>
     </section>
 
@@ -219,6 +227,16 @@
 
   <script>
     (function () {
+      const SUPABASE_URL = "https://zyaobwzzasgggtlpxaaj.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_ygd0ugy5QjTuGuofmbIWOg_KRxH07OO";
+      const CLOUD_TABLE = "app_state";
+      const SYNC_KEYS = ["mm_floor", "mm_floor_size", "mm_bookings"];
+
+      const sb =
+        window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 10
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null;
+
       const DEFAULT_ROLES = {
         "6811010082@tsu.ac.th": "Owner",
         "6811010046@tsu.ac.th": "Admin",
@@ -245,29 +263,68 @@
       let currentAdmin = null, selectedPkgId = "SINGLE", packQty = 1, pickedTable = null, selectedNodeId = null, draftBooking = null;
 
       const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
-      const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+      const saveLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
       const getFloor = () => load("mm_floor", DEFAULT_FLOOR);
       const getSize = () => load("mm_floor_size", DEFAULT_SIZE);
 
-      function decodeMapToken(raw) {
-        if (!raw) return null;
-        try {
-          const bin = atob(decodeURIComponent(raw));
-          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-          return JSON.parse(new TextDecoder().decode(bytes));
-        } catch (_) { return null; }
+      function setBadge(txt) {
+        const el = document.getElementById("customerFloorSyncBadge");
+        if (el) el.textContent = txt;
       }
 
-      function readMapFromUrl() {
-        const params = new URLSearchParams(location.search);
-        const hash = (location.hash || "").replace(/^#/, "");
-        const hToken = hash.startsWith("map=") ? hash.slice(4) : "";
-        const data = decodeMapToken(params.get("map") || hToken);
-        if (data && Array.isArray(data.floor)) {
-          save("mm_floor", data.floor);
-          if (data.size?.w && data.size?.h) save("mm_floor_size", data.size);
-          document.getElementById("customerFloorSyncBadge").textContent = "● โหลดผังจากลิงก์เรียบร้อย";
+      async function pushKey(k, v) {
+        saveLocal(k, v);
+        if (!sb) return { ok: false, reason: "NO_SUPABASE_CLIENT" };
+        try {
+          const { error } = await sb.from(CLOUD_TABLE).upsert({ key: k, value: v, updated_at: new Date().toISOString() }, { onConflict: "key" });
+          return error ? { ok: false, reason: error.message } : { ok: true };
+        } catch (e) {
+          return { ok: false, reason: String(e) };
         }
+      }
+
+      async function pullAll() {
+        if (!sb) {
+          setBadge("● โหมดในเครื่อง (ไม่พบ Supabase client)");
+          renderAll();
+          return;
+        }
+        try {
+          const { data, error } = await sb.from(CLOUD_TABLE).select("key, value").in("key", SYNC_KEYS);
+          if (error) {
+            setBadge("● อ่าน Supabase ไม่ได้: " + error.message);
+          } else if (Array.isArray(data) && data.length) {
+            for (const row of data) {
+              const val = typeof row.value === "string" ? JSON.parse(row.value) : row.value;
+              saveLocal(row.key, val);
+            }
+            setBadge("● ซิงก์สดจาก Supabase แล้ว (" + new Date().toLocaleTimeString("th-TH", { hour12: false }) + ")");
+          } else {
+            setBadge("● ต่อ Supabase แล้ว (ยังไม่มีแถวใน app_state)");
+          }
+        } catch (e) {
+          setBadge("● เครือข่ายมีปัญหา ใช้ข้อมูลในเครื่อง");
+        }
+        renderAll();
+      }
+
+      function applyBookingStatusesToFloor() {
+        const bookings = load("mm_bookings", []);
+        const floor = getFloor();
+        const map = {};
+        for (const b of bookings) {
+          if (!b.tableId) continue;
+          if (b.status === "CONFIRMED") map[b.tableId] = "CONFIRMED";
+          else if (!map[b.tableId]) map[b.tableId] = "PENDING";
+        }
+        let changed = false;
+        floor.forEach((n) => {
+          if (n.type === "table" && map[n.id] && n.status !== map[n.id]) {
+            n.status = map[n.id];
+            changed = true;
+          }
+        });
+        if (changed) saveLocal("mm_floor", floor);
       }
 
       function fitCanvas(viewportId, canvasId) {
@@ -294,15 +351,17 @@
           el.style.width = n.w + "%";
           el.style.height = n.h + "%";
           el.style.borderRadius = (n.radius ?? 10) + "px";
-          const bg = n.color || STATUS_COLOR[n.status] || "#16a34a";
+          const bg = n.type === "table" ? (STATUS_COLOR[n.status] || "#16a34a") : (n.color || "#ea580c");
           el.style.backgroundColor = bg;
-          el.style.border = pickedTable === n.id ? "3px solid #fde047" : "1px solid #fff";
+          const activeRing = isAdmin ? selectedNodeId === n.id : pickedTable === n.id;
+          el.style.border = activeRing ? "3px solid #fde047" : "1px solid #fff";
           el.style.color = bg === "#eab308" ? "#09090b" : "#fff";
           el.innerHTML = `<span>${n.label}</span>${n.type === "table" ? `<span style="font-size:12px">${n.status}</span>` : ""}`;
           if (isAdmin) {
             el.onpointerdown = (e) => {
               e.preventDefault();
               selectedNodeId = n.id;
+              renderFloor(elId, vpId, true);
               const rect = box.getBoundingClientRect();
               const move = (ev) => {
                 n.x = Math.min(95, Math.max(5, ((ev.clientX - rect.left) / rect.width) * 100));
@@ -313,8 +372,8 @@
               const up = () => {
                 window.removeEventListener("pointermove", move);
                 window.removeEventListener("pointerup", up);
-                save("mm_floor", floor);
-                document.getElementById("saveStatusText").textContent = "บันทึกในเครื่องแล้ว";
+                saveLocal("mm_floor", floor);
+                document.getElementById("saveStatusText").textContent = "แก้ในเครื่องแล้ว (กด บันทึกขึ้น Supabase เพื่อส่งทุกเครื่อง)";
               };
               window.addEventListener("pointermove", move);
               window.addEventListener("pointerup", up);
@@ -332,11 +391,55 @@
         fitCanvas(vpId, elId);
       }
 
+      function renderBookings() {
+        const box = document.getElementById("adminBookingsList");
+        if (!box) return;
+        const list = load("mm_bookings", []);
+        if (!list.length) {
+          box.textContent = "ยังไม่มีรายการจอง";
+          return;
+        }
+        box.innerHTML = list.map((b, idx) =>
+          `<div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 p-2.5 rounded-xl border border-white/10">
+            <div><strong>${b.id}</strong> • ${b.name || "-"} • โต๊ะ ${b.tableId || "-"} • ${b.totalAmount || 0}฿ • <span class="text-amber-300">${b.status || "PENDING"}</span></div>
+            <div class="flex gap-1.5">
+              <button type="button" data-confirm="${idx}" class="bg-emerald-500 text-zinc-950 px-2.5 py-1 rounded-lg font-bold">อนุมัติ</button>
+              <button type="button" data-release="${idx}" class="bg-zinc-700 text-white px-2.5 py-1 rounded-lg">ปล่อยโต๊ะ</button>
+            </div>
+          </div>`
+        ).join("");
+        box.querySelectorAll("[data-confirm]").forEach((btn) => btn.onclick = async () => {
+          const i = Number(btn.dataset.confirm);
+          list[i].status = "CONFIRMED";
+          await pushKey("mm_bookings", list);
+          applyBookingStatusesToFloor();
+          await pushKey("mm_floor", getFloor());
+          renderAll();
+        });
+        box.querySelectorAll("[data-release]").forEach((btn) => btn.onclick = async () => {
+          const i = Number(btn.dataset.release);
+          const tid = list[i].tableId;
+          list[i].status = "RELEASED";
+          await pushKey("mm_bookings", list);
+          const fl = getFloor().map((n) => n.id === tid ? { ...n, status: "AVAILABLE" } : n);
+          await pushKey("mm_floor", fl);
+          renderAll();
+        });
+      }
+
+      function renderAll() {
+        applyBookingStatusesToFloor();
+        renderFloor("customerFloor", "customerFloorViewport", false);
+        if (currentAdmin) {
+          renderFloor("adminFloor", "adminFloorViewport", true);
+          renderBookings();
+        }
+      }
+
       function showPage(name) {
         document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
         document.getElementById("page-" + name)?.classList.remove("hidden");
-        if (name === "vip-map") renderFloor("customerFloor", "customerFloorViewport", false);
-        if (name === "admin") renderFloor("adminFloor", "adminFloorViewport", true);
+        if (name === "vip-map" || name === "admin" || name === "check") pullAll();
       }
 
       function renderPackages() {
@@ -355,9 +458,13 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        readMapFromUrl();
         renderPackages();
-        renderFloor("customerFloor", "customerFloorViewport", false);
+        pullAll();
+        if (sb) {
+          sb.channel("mm_sync_all")
+            .on("postgres_changes", { event: "*", schema: "public", table: CLOUD_TABLE }, () => pullAll())
+            .subscribe();
+        }
         window.addEventListener("resize", () => {
           fitCanvas("customerFloorViewport", "customerFloor");
           fitCanvas("adminFloorViewport", "adminFloor");
@@ -367,18 +474,18 @@
         document.getElementById("heroBuyBtn").onclick = () => showPage("ticket");
         document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
         document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
-        document.getElementById("refreshVipCloudBtn").onclick = () => { readMapFromUrl(); renderFloor("customerFloor", "customerFloorViewport", false); };
-        document.getElementById("importJsonInput").onchange = (e) => {
+        document.getElementById("refreshVipCloudBtn").onclick = pullAll;
+        document.getElementById("importJsonInput").onchange = async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
           const r = new FileReader();
-          r.onload = (ev) => {
+          r.onload = async (ev) => {
             try {
               const data = JSON.parse(ev.target.result);
-              if (Array.isArray(data.floor)) save("mm_floor", data.floor);
-              if (data.size?.w && data.size?.h) save("mm_floor_size", data.size);
-              renderFloor("customerFloor", "customerFloorViewport", false);
-              document.getElementById("customerFloorSyncBadge").textContent = "● โหลดไฟล์ JSON ผังแล้ว";
+              if (Array.isArray(data.floor)) await pushKey("mm_floor", data.floor);
+              if (data.size?.w && data.size?.h) await pushKey("mm_floor_size", data.size);
+              renderAll();
+              setBadge("● นำเข้า JSON และอัปเดตแล้ว");
             } catch (_) { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
           };
           r.readAsText(f);
@@ -388,11 +495,11 @@
           const phone = document.getElementById("custPhone").value.trim();
           if (!name || !phone) return alert("กรอกชื่อและเบอร์โทร");
           const pkg = DEFAULT_PACKAGES.find((p) => p.id === selectedPkgId) || DEFAULT_PACKAGES[0];
-          draftBooking = { id: "MM-" + Date.now().toString().slice(-6), name, phone, pkg, seats: pkg.seats * packQty, ticketAmount: pkg.price * packQty, tableId: null };
+          draftBooking = { id: "MM-" + Date.now().toString().slice(-6), name, phone, pkg, seats: pkg.seats * packQty, ticketAmount: pkg.price * packQty, tableId: null, status: "PENDING" };
           showPage("vip-map");
         };
         document.getElementById("skipVipFromMapBtn").onclick = () => {
-          draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159 };
+          draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, status: "PENDING" };
           draftBooking.totalAmount = draftBooking.ticketAmount;
           document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>ยอดรวม: <strong>${draftBooking.totalAmount} บาท</strong></div>`;
           showPage("payment");
@@ -401,7 +508,7 @@
           if (!pickedTable) return alert("เลือกโต๊ะก่อน");
           if (!document.getElementById("acceptVip").checked) return alert("ติ๊กยอมรับเงื่อนไขก่อน");
           const node = getFloor().find((x) => x.id === pickedTable);
-          draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159 };
+          draftBooking = draftBooking || { id: "MM-" + Date.now().toString().slice(-6), ticketAmount: 159, status: "PENDING" };
           draftBooking.tableId = pickedTable;
           draftBooking.totalAmount = draftBooking.ticketAmount + (node?.vipPrice ?? 500);
           document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>โต๊ะ VIP: <strong>${pickedTable}</strong></div><div>ยอดรวม: <strong>${draftBooking.totalAmount} บาท</strong></div>`;
@@ -419,13 +526,17 @@
           };
           r.readAsDataURL(f);
         };
-        document.getElementById("submitSlipBtn").onclick = () => {
+        document.getElementById("submitSlipBtn").onclick = async () => {
           if (!draftBooking?.slipData) return alert("แนบสลิปก่อน");
           const list = load("mm_bookings", []);
           list.unshift(draftBooking);
-          save("mm_bookings", list);
+          const res = await pushKey("mm_bookings", list);
+          if (draftBooking.tableId) {
+            const fl = getFloor().map((n) => n.id === draftBooking.tableId ? { ...n, status: "PENDING" } : n);
+            await pushKey("mm_floor", fl);
+          }
           document.getElementById("doneBookingId").textContent = draftBooking.id;
-          document.getElementById("doneTicketMeta").textContent = `โต๊ะ VIP: ${draftBooking.tableId || "-"} • ยอดรวม: ${draftBooking.totalAmount} บาท`;
+          document.getElementById("doneTicketMeta").textContent = `โต๊ะ VIP: ${draftBooking.tableId || "-"} • ซิงก์คลาวด์: ${res.ok ? "สำเร็จ" : res.reason}`;
           showPage("success");
         };
         document.getElementById("adminLoginBtn").onclick = () => {
@@ -438,8 +549,38 @@
           const fl = getFloor();
           const id = "VIP-" + String(fl.filter((x) => x.type === "table").length + 1).padStart(2, "0");
           fl.push({ id, type: "table", label: id, x: 82, y: 66, w: 15, h: 16, radius: 10, capacity: 4, vipPrice: 500, status: "AVAILABLE" });
-          save("mm_floor", fl);
+          selectedNodeId = id;
+          saveLocal("mm_floor", fl);
           renderFloor("adminFloor", "adminFloorViewport", true);
+        };
+        document.getElementById("toggleTableStatusBtn").onclick = () => {
+          if (!selectedNodeId) return alert("เลือกโต๊ะก่อน");
+          const order = ["AVAILABLE", "PENDING", "CONFIRMED", "CLOSED"];
+          const fl = getFloor().map((n) => {
+            if (n.id !== selectedNodeId || n.type !== "table") return n;
+            const next = order[(order.indexOf(n.status) + 1) % order.length];
+            return { ...n, status: next };
+          });
+          saveLocal("mm_floor", fl);
+          renderFloor("adminFloor", "adminFloorViewport", true);
+        };
+        document.getElementById("deleteNodeBtn").onclick = () => {
+          if (!selectedNodeId) return;
+          saveLocal("mm_floor", getFloor().filter((x) => x.id !== selectedNodeId));
+          selectedNodeId = null;
+          renderFloor("adminFloor", "adminFloorViewport", true);
+        };
+        document.getElementById("publishFloorBtn").onclick = async () => {
+          const r1 = await pushKey("mm_floor", getFloor());
+          const r2 = await pushKey("mm_floor_size", getSize());
+          const el = document.getElementById("saveStatusText");
+          if (r1.ok && r2.ok) {
+            el.textContent = "บันทึกขึ้น Supabase สำเร็จ";
+            alert("อัปเดตผังขึ้น Supabase แล้ว ทุกเครื่องจะเห็นตรงกัน");
+          } else {
+            el.textContent = "ติดคลาวด์: " + (r1.reason || r2.reason);
+            alert("บันทึกขึ้น Supabase ไม่สำเร็จ: " + (r1.reason || r2.reason));
+          }
         };
         document.getElementById("exportJsonBtn").onclick = () => {
           const blob = new Blob([JSON.stringify({ floor: getFloor(), size: getSize() }, null, 2)], { type: "application/json" });
@@ -448,20 +589,12 @@
           a.download = "floor-map.json";
           a.click();
         };
-        document.getElementById("copyShareMapLinkBtn").onclick = () => {
-          const bytes = new TextEncoder().encode(JSON.stringify({ floor: getFloor(), size: getSize() }));
-          let bin = "";
-          bytes.forEach((b) => (bin += String.fromCharCode(b)));
-          const token = encodeURIComponent(btoa(bin));
-          const url = `${location.origin}${location.pathname}?map=${token}`;
-          navigator.clipboard?.writeText(url).catch(() => {});
-          prompt("คัดลอกลิงก์นี้:", url);
-        };
-        document.getElementById("lookupBtn").onclick = () => {
+        document.getElementById("lookupBtn").onclick = async () => {
+          await pullAll();
           const q = document.getElementById("lookupInput").value.trim().toLowerCase();
-          const m = load("mm_bookings", []).filter((b) => b.id.toLowerCase() === q || (b.phone || "").toLowerCase() === q);
+          const m = load("mm_bookings", []).filter((b) => (b.id || "").toLowerCase() === q || (b.phone || "").toLowerCase() === q);
           document.getElementById("lookupResult").innerHTML = m.length
-            ? m.map((b) => `<div><strong>${b.id}</strong> • โต๊ะ ${b.tableId || "-"} • ${b.totalAmount} บาท</div>`).join("")
+            ? m.map((b) => `<div><strong>${b.id}</strong> • โต๊ะ ${b.tableId || "-"} • ${b.totalAmount || 0}฿ • ${b.status || "PENDING"}</div>`).join("")
             : "ไม่พบรายการจอง";
         };
       });
