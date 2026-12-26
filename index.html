@@ -215,7 +215,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold">เลือกโต๊ะจากผัง 96 โต๊ะ</h2>
-          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● แพ็กเกจ 4 คน สามารถเลือกจองได้ทุกโต๊ะ (1–96) ที่ยังว่างอยู่ • บัตรเดี่ยวเลือกโต๊ะได้หน้างาน</div>
+          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● โต๊ะสีส้ม VIP (1–37) ค่าจอง +500฿ • โต๊ะสีฟ้าปกติ (38–96) ไม่มีค่าจอง (0฿) • จองออนไลน์ได้เฉพาะแพ็กเกจ 4 ใบ</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการรับโต๊ะ</button>
@@ -229,7 +229,8 @@
       <div class="glass rounded-3xl p-2.5 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-zinc-200">
           <div class="flex flex-wrap gap-2.5">
-            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-orange-500 inline-block"></i> ว่าง (จองได้เฉพาะแพ็ก 4 คน)</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-orange-500 inline-block"></i> 1–37 โต๊ะ VIP (+500฿)</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-sky-500 inline-block"></i> 38–96 โต๊ะปกติ (ไม่มีค่าจอง)</span>
             <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-rose-600 inline-block"></i> ไม่ว่าง / ล็อกแล้ว</span>
           </div>
           <div class="flex items-center gap-1">
@@ -415,7 +416,8 @@
       <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
         <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
         <li>การจองโต๊ะล่วงหน้าบนผัง 96 โต๊ะ สงวนสิทธิ์เฉพาะแพ็กเกจ 4 ใบเท่านั้น</li>
-        <li>บัตรเดี่ยว (1 ใบ) สามารถเลือกที่นั่ง/โต๊ะได้หน้างาน</li>
+        <li>โต๊ะสีส้ม (VIP หมายเลข 1–37) ค่าจองโต๊ะ +500 บาท (รวม 1,099 บาท) • โต๊ะสีฟ้า (หมายเลข 38–96) ไม่มีค่าจอง 0 บาท (รวม 599 บาท)</li>
+        <li>บัตรเดี่ยว (159 บาท) ไม่สามารถเลือกโต๊ะล่วงหน้าได้ — เลือกที่นั่ง/โต๊ะหน้างาน</li>
         <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป และไม่คืนเงินค่าบัตรทุกกรณี</li>
         <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
       </ol>
@@ -438,9 +440,10 @@
       </div>
       <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
         <li>แพ็กเกจ 4 ใบ สามารถเลือกจองได้ทุกโต๊ะ (หมายเลข 1–96) ที่ยังว่างอยู่</li>
+        <li>โต๊ะสีส้ม (VIP 1–37) มีค่าจองโต๊ะ +500 บาท • โต๊ะสีฟ้า (38–96) ไม่มีค่าจองโต๊ะ</li>
         <li>ลูกค้าต้องแสดงหลักฐานการจองหรือ Booking ID ต่อเจ้าหน้าที่ก่อนเข้าใช้โต๊ะ</li>
-        <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะก่อนเวลา 20.00 น.</li>
-        <li>หากยังไม่มาแสดงตัวเมื่อถึงเวลา 20.00 น. โต๊ะจะหลุดทันที</li>
+        <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะก่อนเวลา 20.00 น. หากไม่มาตามเวลาโต๊ะจะหลุดทันที</li>
+        <li>ค่าจองโต๊ะไม่สามารถขอคืนเงินได้ทุกกรณี</li>
       </ol>
       <label class="flex items-start gap-3 bg-zinc-950 border border-amber-400/40 rounded-2xl p-4 text-sm font-semibold text-white cursor-pointer">
         <input id="acceptVipTermsModal" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
@@ -531,6 +534,10 @@
       let currentAdmin = null, currentRole = null, activeTab = "dashboard";
       let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null;
       let draftBooking = null, ticketTermsAccepted = false, zoomMode = "fit";
+      let realtimeChannel = null, syncTimer = null, pollingTimer = null;
+
+      const isVipTable = (no) => Number(no) <= 37;
+      const getTableFee = (no) => (isVipTable(no) ? 500 : 0);
 
       function setStatus(text, isErr = false) {
         const el = document.getElementById("saveStatusText");
@@ -560,7 +567,7 @@
         if (Array.isArray(data) && data.length) {
           tablesCache = data;
           const badge = document.getElementById("customerFloorSyncBadge");
-          if (badge) badge.textContent = `● ซิงก์สดแล้ว (${new Date().toLocaleTimeString("th-TH", { hour12: false })}) • จองได้ทุกโต๊ะ 1–96 เฉพาะแพ็กเกจ 4 ใบ`;
+          if (badge) badge.textContent = `● ซิงก์สดแล้ว (${new Date().toLocaleTimeString("th-TH", { hour12: false })}) • โต๊ะส้ม VIP +500฿ | โต๊ะฟ้าไม่มีค่าจอง (0฿)`;
         }
       }
 
@@ -572,9 +579,47 @@
 
       async function refreshAllData() {
         await Promise.all([fetchTables(), fetchBookings()]);
-        setStatus("ซิงก์ข้อมูลล่าสุดแล้ว");
         renderVenueLayer("venueTablesLayer", false);
         if (currentAdmin) renderAdminTab();
+      }
+
+      function scheduleRealtimeRefresh() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          await refreshAllData();
+          if (currentAdmin) {
+            setStatus("● อัปเดตสดแล้ว (" + new Date().toLocaleTimeString("th-TH", { hour12: false }) + ")");
+          }
+        }, 150);
+      }
+
+      function startRealtimeSync() {
+        if (realtimeChannel) {
+          sb.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        realtimeChannel = sb
+          .channel("micemakers_live_" + Date.now())
+          .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, (payload) => {
+            if (currentAdmin && payload.eventType === "INSERT" && payload.new) {
+              const b = payload.new;
+              setStatus(`● จองใหม่: ${b.name || "-"} (${b.id || ""})`);
+            }
+            scheduleRealtimeRefresh();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "tables_96" }, () => scheduleRealtimeRefresh())
+          .subscribe((status) => {
+            if (!currentAdmin) return;
+            if (status === "SUBSCRIBED") setStatus("● เรียลไทม์พร้อมใช้งาน");
+            else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setStatus("● Realtime หลุด (ใช้โหมดดึงข้อมูลอัตโนมัติ)", true);
+          });
+
+        clearInterval(pollingTimer);
+        pollingTimer = setInterval(() => {
+          if (document.visibilityState === "visible" && (currentAdmin || !document.getElementById("page-vip-map")?.classList.contains("hidden"))) {
+            refreshAllData();
+          }
+        }, 8000);
       }
 
       function showNotice(msg, isError) {
@@ -597,6 +642,7 @@
         tablesCache.forEach((t) => {
           const coord = LAYOUT_COORDS[t.no] || [50, 50];
           const isBooked = t.status === "BOOKED";
+          const vip = isVipTable(t.no);
 
           const btn = document.createElement("button");
           btn.type = "button";
@@ -604,8 +650,9 @@
           btn.style.left = coord[0] + "px";
           btn.style.top = coord[1] + "px";
 
-          let bg = isBooked ? "#dc2626" : "#ea580c";
-          let sub = isBooked ? "ล็อก" : "ว่าง";
+          let bg = vip ? "#ea580c" : "#0284c7";
+          let sub = vip ? "+500" : "ฟรี";
+          if (isBooked) { bg = "#dc2626"; sub = "ล็อก"; }
           if (!isAdminMode && pickedTable === t.no) btn.style.boxShadow = "0 0 0 3px #fde047";
 
           btn.style.backgroundColor = bg;
@@ -624,7 +671,7 @@
               return;
             }
             if (!canBookOnline) {
-              showNotice("บัตรเดี่ยว (1 ใบ) ไม่สามารถจองโต๊ะล่วงหน้าได้ — กรุณาเลือกแพ็กเกจ 4 ใบเพื่อจองโต๊ะ หรือเลือกโต๊ะหน้างาน", false);
+              showNotice("บัตรเดี่ยว (159฿) ไม่สามารถเลือกโต๊ะล่วงหน้าได้ — กรุณาเลือกแพ็กเกจ 4 ใบเพื่อจองโต๊ะ หรือเลือกโต๊ะหน้างาน", false);
               return;
             }
             if (isBooked) {
@@ -632,7 +679,10 @@
               return;
             }
             pickedTable = t.no;
-            document.getElementById("pickedTableText").textContent = `โต๊ะ #${t.no}`;
+            const fee = getTableFee(t.no);
+            document.getElementById("pickedTableText").textContent = fee > 0
+              ? `โต๊ะ VIP #${t.no} (+500฿)`
+              : `โต๊ะ #${t.no} (ไม่มีค่าจอง 0฿)`;
             document.getElementById("tableNoticeBanner")?.classList.add("hidden");
             renderVenueLayer(layerId, false);
           };
@@ -674,7 +724,7 @@
           const target = document.getElementById("tab-" + activeTab);
           target.innerHTML = bList.length ? bList.map((b, idx) => `
             <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • ${b.package_name} × ${b.qty} • โต๊ะ: <strong>${b.table_no ? "#" + b.table_no : "หน้างาน"}</strong> • <strong>${b.status}</strong></div>
+              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • ${b.package_name} × ${b.qty} • โต๊ะ: <strong>${b.table_no ? "#" + b.table_no + (b.vip_amount > 0 ? " (VIP +500฿)" : " (ฟรี)") : "หน้างาน"}</strong> • ยอด <strong>${Number(b.total_amount || 0).toLocaleString()}฿</strong> • <strong>${b.status}</strong></div>
               <div class="flex flex-wrap gap-2">
                 ${b.slip_url ? `<button data-view-slip="${idx}" class="bg-sky-600 px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>` : ""}
                 <button data-approve="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
@@ -731,7 +781,7 @@
         if (activeTab === "finance") {
           document.getElementById("tab-finance").innerHTML = `<div class="glass p-5 rounded-2xl space-y-3 text-sm"><div>ยอดขายรวม: <strong class="text-orange-400">${gross.toLocaleString()} บาท</strong></div><button id="expCsv" class="btn-gold px-4 py-2 rounded-xl font-bold text-xs">ดาวน์โหลด CSV</button></div>`;
           document.getElementById("expCsv").onclick = () => {
-            const rows = [["BookingID", "Name", "Phone", "Package", "Qty", "TableNo", "Amount", "Status"], ...bList.map((b) => [b.id, b.name, b.phone, b.package_name, b.qty, b.table_no || "หน้างาน", b.total_amount, b.status])];
+            const rows = [["BookingID", "Name", "Phone", "Package", "Qty", "TableNo", "TableFee", "TotalAmount", "Status"], ...bList.map((b) => [b.id, b.name, b.phone, b.package_name, b.qty, b.table_no || "หน้างาน", b.vip_amount || 0, b.total_amount, b.status])];
             const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
             const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "micemakers-bookings.csv"; a.click();
           };
@@ -784,10 +834,10 @@
         const notice = document.getElementById("packageRuleNotice");
         const nextBtn = document.getElementById("toNextStepBtn");
         if (pkg.canReserveTable) {
-          notice.textContent = "✓ แพ็กเกจ 4 ใบ: สามารถเลือกจองโต๊ะหมายเลข 1–96 บนผังได้ในขั้นตอนถัดไป";
+          notice.textContent = "✓ แพ็กเกจ 4 ใบ: จองออนไลน์ได้ทุกโต๊ะ 1–96 (โต๊ะส้ม VIP 1–37 +500฿ รวม 1,099฿ | โต๊ะฟ้า 38–96 ไม่มีค่าจอง 0฿ รวม 599฿)";
           nextBtn.textContent = "ดำเนินการต่อไปเลือกโต๊ะบนผัง (1–96) →";
         } else {
-          notice.textContent = "ℹ บัตรเดี่ยว (1 ใบ): ไม่เปิดจองโต๊ะล่วงหน้า — สามารถเลือกที่นั่ง/โต๊ะได้หน้างาน";
+          notice.textContent = "ℹ บัตรเดี่ยว (159฿): ไม่สามารถเลือกโต๊ะล่วงหน้าได้ — ข้ามไปหน้าชำระเงิน (เลือกที่นั่ง/โต๊ะหน้างาน)";
           nextBtn.textContent = "ดำเนินการต่อไปหน้าชำระเงิน & แนบสลิป →";
         }
         updateTicketAcceptUI();
@@ -796,7 +846,15 @@
       function goPay() {
         document.getElementById("vipTermsModal").classList.add("hidden");
         draftBooking.total_amount = (draftBooking.ticket_amount || 0) + (draftBooking.vip_amount || 0);
-        document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>ชื่อ: <strong>${draftBooking.name}</strong> (${draftBooking.phone})</div><div>แพ็กเกจ: <strong>${draftBooking.package_name} × ${draftBooking.qty}</strong></div><div>โต๊ะ: <strong>${draftBooking.table_no ? "#" + draftBooking.table_no : "เลือกโต๊ะหน้างาน"}</strong></div><div>ยอดรวม: <strong class="text-orange-400">${draftBooking.total_amount.toLocaleString()} บาท</strong></div>`;
+        const tableLabel = draftBooking.table_no
+          ? `#${draftBooking.table_no} (${draftBooking.vip_amount > 0 ? "โต๊ะ VIP +500 บาท" : "ไม่มีค่าจอง 0 บาท"})`
+          : "เลือกโต๊ะหน้างาน";
+        document.getElementById("paySummary").innerHTML = `
+          <div>Booking: <strong>${draftBooking.id}</strong></div>
+          <div>ชื่อ: <strong>${draftBooking.name}</strong> (${draftBooking.phone})</div>
+          <div>แพ็กเกจ: <strong>${draftBooking.package_name} × ${draftBooking.qty}</strong> (${draftBooking.ticket_amount.toLocaleString()} บาท)</div>
+          <div>โต๊ะ: <strong>${tableLabel}</strong></div>
+          <div>ยอดชำระรวม: <strong class="text-orange-400">${draftBooking.total_amount.toLocaleString()} บาท</strong></div>`;
         showPage("payment");
       }
 
@@ -815,13 +873,8 @@
       document.addEventListener("DOMContentLoaded", () => {
         renderPackages();
         refreshAllData();
+        startRealtimeSync();
         window.addEventListener("resize", fitVenueBoards);
-
-        // Realtime sync จาก Supabase
-        sb.channel("public_sync")
-          .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => refreshAllData())
-          .on("postgres_changes", { event: "*", schema: "public", table: "tables_96" }, () => refreshAllData())
-          .subscribe();
 
         document.querySelectorAll(".zoom-btn").forEach((btn) => {
           btn.onclick = () => {
@@ -884,8 +937,8 @@
           document.getElementById("vipTermsModal").classList.add("hidden");
           showPage("vip-map");
         };
-        document.getElementById("skipVipFromModalBtn").onclick = () => { draftBooking.table_no = null; goPay(); };
-        document.getElementById("skipVipFromMapBtn").onclick = () => { if (!draftBooking) return showPage("ticket"); draftBooking.table_no = null; goPay(); };
+        document.getElementById("skipVipFromModalBtn").onclick = () => { draftBooking.table_no = null; draftBooking.vip_amount = 0; goPay(); };
+        document.getElementById("skipVipFromMapBtn").onclick = () => { if (!draftBooking) return showPage("ticket"); draftBooking.table_no = null; draftBooking.vip_amount = 0; goPay(); };
 
         document.getElementById("confirmVipBtn").onclick = async () => {
           if (!pickedTable) return alert("เลือกโต๊ะก่อน");
@@ -894,6 +947,7 @@
           const t = tablesCache.find((x) => x.no === pickedTable);
           if (!t || t.status === "BOOKED") return alert("โต๊ะนี้เพิ่งถูกจองไปแล้ว กรุณาเลือกโต๊ะอื่น");
           draftBooking.table_no = t.no;
+          draftBooking.vip_amount = getTableFee(t.no);
           goPay();
         };
 
@@ -935,975 +989,9 @@
           const role = DEFAULT_ROLES[email]; if (!role) return alert("อีเมลนี้ไม่มีสิทธิ์");
           currentAdmin = email; currentRole = role;
           document.getElementById("adminRoleBadge").textContent = `${email} • สิทธิ์: ${role}`;
-          activeTab = "dashboard"; showPage("admin");
-        };
-        document.querySelectorAll(".admin-tab").forEach((b) => b.onclick = () => { activeTab = b.dataset.tab; renderAdminTab(); });
-
-        const setTableByInput = async (status) => {
-          const no = Number(document.getElementById("adminTableNum").value);
-          if (!no || no < 1 || no > 96) return alert("กรอกเบอร์โต๊ะ 1–96");
-          const { error } = await sb.from("tables_96").update({ status, updated_at: new Date().toISOString() }).eq("no", no);
-          if (error) return setStatus("แก้โต๊ะไม่สำเร็จ: " + error.message, true);
-          await refreshAllData();
-        };
-        document.getElementById("lockTableBtn").onclick = () => setTableByInput("BOOKED");
-        document.getElementById("unlockTableBtn").onclick = () => setTableByInput("AVAILABLE");
-        document.getElementById("releaseAllTablesBtn").onclick = async () => {
-          if (!confirm("ยืนยันปล่อยทุกโต๊ะ 1–96 ให้ว่างทั้งหมด?")) return;
-          await sb.from("tables_96").update({ status: "AVAILABLE" }).gte("no", 1);
-          await refreshAllData();
-        };
-
-        document.getElementById("lookupBtn").onclick = async () => {
-          await fetchBookings();
-          const q = document.getElementById("lookupInput").value.trim().toLowerCase();
-          const m = bookingsCache.filter((b) => (b.id || "").toLowerCase() === q || (b.phone || "").toLowerCase() === q);
-          document.getElementById("lookupResult").innerHTML = m.length
-            ? m.map((b) => `<div class="bg-zinc-950 border border-white/10 rounded-xl p-3 mt-2"><strong>${b.id}</strong> • ${b.name} • โต๊ะ ${b.table_no ? "#" + b.table_no : "หน้างาน"} • ${b.total_amount}฿ • ${b.status}</div>`).join("")
-            : "ไม่พบรายการจอง";
-        };
-      });
-    })();
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>MICEMAKERS – คืนนี้มีหรอย CONCERT | วงทัพห้า</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Anuphan', sans-serif;
-      background:
-        radial-gradient(ellipse at 78% 18%, rgba(249, 115, 22, 0.24), transparent 46%),
-        radial-gradient(ellipse at 18% 82%, rgba(234, 179, 8, 0.14), transparent 44%),
-        #050507;
-      color: #f8fafc;
-      min-height: 100vh;
-    }
-    .glass {
-      background: linear-gradient(180deg, rgba(26, 24, 28, 0.92), rgba(14, 14, 18, 0.9));
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(251, 191, 36, 0.16);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #f97316 0%, #f59e0b 55%, #fde047 100%);
-      color: #09090b;
-      box-shadow: 0 10px 30px rgba(249, 115, 22, 0.28);
-    }
-    .btn-gold:hover { filter: brightness(1.06); }
-    .venue-scroll {
-      width: 100%;
-      overflow: auto;
-      border-radius: 1rem;
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      background:
-        linear-gradient(180deg, rgba(16, 12, 9, 0.88), rgba(10, 10, 14, 0.96)),
-        repeating-linear-gradient(90deg, rgba(120, 72, 32, 0.16) 0 18px, rgba(64, 38, 18, 0.16) 18px 36px);
-      -webkit-overflow-scrolling: touch;
-    }
-    .venue-scale-wrap {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-    }
-    .venue-scale-inner {
-      transform-origin: top left;
-      width: 1080px;
-      height: 890px;
-    }
-    .venue-board {
-      position: relative;
-      width: 1080px;
-      height: 890px;
-      user-select: none;
-    }
-    .venue-landmark {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      pointer-events: none;
-    }
-    .table-node {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 48px;
-      height: 36px;
-      border-radius: 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      line-height: 1.05;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    .table-node[aria-disabled="true"] { opacity: 0.92; }
-  </style>
-</head>
-<body class="flex flex-col">
-
-  <header class="sticky top-0 z-40 border-b border-amber-400/15 bg-black/80 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left shrink-0">
-        <span class="w-10 h-10 rounded-xl btn-gold flex items-center justify-center font-bold text-sm">MM</span>
-        <span class="leading-tight">
-          <span class="block font-bold text-sm sm:text-base"><span class="text-orange-400">MICE</span>MAKERS</span>
-          <span class="block text-[11px] text-amber-200/70">คืนนี้มีหรอย CONCERT</span>
-        </span>
-      </button>
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm shrink-0">
-        <button type="button" data-nav="home" class="hidden sm:inline px-2.5 py-1.5 text-zinc-300 hover:text-amber-300">หน้าแรก</button>
-        <button type="button" data-nav="check" class="border border-white/15 px-2.5 sm:px-3 py-2 rounded-xl text-zinc-200 hover:border-amber-400">เช็กบัตร</button>
-        <button type="button" id="navBuyBtn" class="btn-gold font-bold px-3.5 sm:px-4 py-2 rounded-xl">ซื้อบัตร</button>
-        <button type="button" data-nav="admin-login" class="border border-amber-400/25 px-2.5 sm:px-3 py-2 rounded-xl text-amber-200 hover:border-amber-400">/admin</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-10">
-
-    <!-- HOME -->
-    <section id="page-home" class="page grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-      <div class="lg:col-span-6 space-y-5 order-2 lg:order-1 min-w-0">
-        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold tracking-widest text-amber-300">
-          MICEMAKERS PRESENTS • 96 TABLES
-        </div>
-        <h1 class="text-4xl sm:text-6xl font-bold leading-tight tracking-tight break-words">
-          คืนนี้มีหรอย <span class="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent">CONCERT</span>
-        </h1>
-        <p class="text-zinc-300 text-base sm:text-lg">เตรียมพบกับค่ำคืนแห่งเสียงเพลงและความสนุกแบบจัดเต็ม</p>
-        <div class="glass rounded-2xl p-5 space-y-1 border-l-4 border-l-amber-400">
-          <div class="text-xs tracking-widest text-amber-400 font-semibold">SPECIAL ARTIST</div>
-          <div class="text-2xl sm:text-3xl font-bold">วงทัพห้า</div>
-          <div class="text-sm text-zinc-300 pt-1">27 FEBRUARY 2570 • LA MER SONGKHLA</div>
-        </div>
-        <p class="text-amber-200/90 text-sm sm:text-base italic">
-          “เตรียมตัวให้พร้อม แล้วมาสนุกไปด้วยกันในค่ำคืนที่เต็มไปด้วยเสียงเพลงและความมันส์”
-        </p>
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" id="heroBuyBtn" class="btn-gold rounded-2xl px-7 py-4 font-bold text-left shrink-0">
-            <span class="block text-base sm:text-lg leading-none">BUY TICKET</span>
-            <span class="block text-xs font-semibold mt-1">ซื้อบัตรเลย</span>
-          </button>
-          <button type="button" data-nav="vip-map" class="glass rounded-2xl px-5 py-4 text-sm font-semibold text-zinc-100 hover:border-amber-400 shrink-0">
-            ดูผัง 96 โต๊ะ
-          </button>
-          <button type="button" data-nav="check" class="glass rounded-2xl px-5 py-4 text-sm font-semibold text-zinc-100 hover:border-amber-400 shrink-0">
-            ตรวจสอบสถานะบัตร
-          </button>
-          <a href="https://maps.app.goo.gl/ja8qQRFB72kuUdSk6?g_st=ic" target="_blank" rel="noopener"
-            class="glass rounded-2xl px-5 py-4 flex items-center text-sm font-semibold text-amber-200 hover:border-amber-400 shrink-0">
-            แผนที่ร้าน LA MER
-          </a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6 order-1 lg:order-2 min-w-0">
-        <div class="rounded-3xl p-[2px] bg-gradient-to-br from-amber-300 via-orange-500 to-transparent shadow-2xl overflow-hidden">
-          <div class="rounded-3xl overflow-hidden bg-zinc-950 aspect-[4/5] max-h-[540px] w-full flex items-center justify-center">
-            <img src="https://i.postimg.cc/nLgy8YhN/IMG-6035.jpg" alt="วงทัพห้า" class="w-full h-full object-cover object-top block" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CUSTOMER CHECK STATUS -->
-    <section id="page-check" class="page hidden max-w-2xl mx-auto space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold">ตรวจสอบสถานะการจอง / ทิกเก็ต</h2>
-        <button type="button" data-nav="home" class="text-xs border border-white/15 px-3 py-1.5 rounded-lg">กลับหน้าแรก</button>
-      </div>
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <div class="flex gap-2">
-          <input id="lookupInput" type="text" placeholder="กรอก Booking ID (เช่น MM-123456) หรือเบอร์โทร" class="flex-1 bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
-          <button type="button" id="lookupBtn" class="btn-gold px-5 rounded-xl font-bold text-sm">ค้นหา</button>
-        </div>
-        <div id="lookupResult" class="text-sm text-zinc-300"></div>
-      </div>
-    </section>
-
-    <!-- STEP 1: PACKAGES -->
-    <section id="page-ticket" class="page hidden max-w-3xl mx-auto space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold">เลือกแพ็กเกจ & กรอกข้อมูล</h2>
-        <button type="button" data-nav="home" class="text-xs border border-white/15 px-3 py-1.5 rounded-lg">กลับหน้าแรก</button>
-      </div>
-      <div class="glass rounded-3xl p-6 space-y-5">
-        <div id="packageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        <div id="packageRuleNotice" class="rounded-2xl px-4 py-3 text-xs sm:text-sm border border-sky-400/40 bg-sky-950/60 text-sky-100"></div>
-
-        <div class="flex items-center justify-between bg-zinc-950 border border-white/10 rounded-2xl p-4">
-          <button type="button" id="packQtyMinus" class="w-11 h-11 rounded-xl bg-zinc-800 text-xl font-bold">−</button>
-          <div class="text-center">
-            <div id="packQtyVal" class="text-3xl font-bold text-amber-400">1</div>
-            <div id="packSeatsSummary" class="text-xs text-zinc-400">แพ็กเกจ × 1 (1 ที่นั่ง)</div>
-          </div>
-          <button type="button" id="packQtyPlus" class="w-11 h-11 rounded-xl btn-gold text-xl font-bold">+</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="custName" type="text" placeholder="ชื่อ-นามสกุล *" class="bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
-          <input id="custPhone" type="tel" placeholder="เบอร์โทรศัพท์ *" class="bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
-        </div>
-        <input id="custNote" type="text" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
-        <div class="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4 flex justify-between text-sm">
-          <span id="priceText" class="text-amber-200"></span>
-          <strong id="priceTotal" class="text-orange-400"></strong>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950 border border-amber-400/30 rounded-2xl p-4 text-xs sm:text-sm">
-          <div>
-            <div class="font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</div>
-            <div id="ticketAcceptStatus" class="text-zinc-400 text-xs">ยังไม่ได้กดยอมรับเงื่อนไขการซื้อบัตร</div>
-          </div>
-          <button type="button" id="openTicketTermsBtn" class="border border-amber-400/50 text-amber-300 px-3.5 py-2 rounded-xl font-semibold">อ่านเงื่อนไขจอใหญ่</button>
-        </div>
-
-        <button type="button" id="toNextStepBtn" class="w-full btn-gold rounded-2xl py-4 font-bold">ดำเนินการต่อ →</button>
-      </div>
-    </section>
-
-    <!-- STEP 2: 96 TABLES MAP (BUNDLE4 ONLY) -->
-    <section id="page-vip-map" class="page hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold">เลือกโต๊ะจากผัง 96 โต๊ะ</h2>
-          <div id="customerFloorSyncBadge" class="text-[11px] text-emerald-300">● แพ็กเกจ 4 คน สามารถเลือกจองได้ทุกโต๊ะ (1–96) ที่ยังว่างอยู่ • บัตรเดี่ยวเลือกโต๊ะได้หน้างาน</div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" id="reopenVipTermsBtn" class="border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl font-semibold">เงื่อนไขการรับโต๊ะ</button>
-          <button type="button" id="refreshVipCloudBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl font-bold">↻ รีเฟรช</button>
-          <button type="button" id="skipVipFromMapBtn" class="bg-zinc-900 border border-white/15 px-3.5 py-2 rounded-xl">ข้าม (เลือกโต๊ะหน้างาน)</button>
-        </div>
-      </div>
-
-      <div id="tableNoticeBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/50 bg-sky-950/80 text-sky-100"></div>
-
-      <div class="glass rounded-3xl p-2.5 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-zinc-200">
-          <div class="flex flex-wrap gap-2.5">
-            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-orange-500 inline-block"></i> ว่าง (จองได้เฉพาะแพ็ก 4 คน)</span>
-            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-rose-600 inline-block"></i> ไม่ว่าง / ล็อกแล้ว</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <button type="button" data-zoom="fit" class="zoom-btn px-2.5 py-1 rounded-lg bg-amber-400 text-zinc-950 font-bold">พอดีจอ</button>
-            <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">100%</button>
-            <button type="button" data-zoom="1.4" class="zoom-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200">ซูม</button>
-          </div>
-        </div>
-
-        <div class="venue-scroll" data-venue-scroll>
-          <div class="venue-scale-wrap">
-            <div class="venue-scale-inner">
-              <div id="venueBoard" class="venue-board">
-                <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
-                <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
-                <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-                <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
-                <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
-                <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
-                <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
-                <div id="venueTablesLayer"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-950 p-3.5 sm:p-4 rounded-2xl border border-white/10 text-sm">
-          <div>โต๊ะที่เลือก: <strong id="pickedTableText" class="text-amber-400">ยังไม่ได้เลือก</strong></div>
-          <label class="flex items-center gap-2 text-xs text-red-200 cursor-pointer">
-            <input id="acceptVip" type="checkbox" class="accent-orange-500" />
-            <span>ยอมรับเงื่อนไข 20.00 น. โต๊ะหลุดทันที</span>
-          </label>
-          <button type="button" id="confirmVipBtn" class="btn-gold px-5 py-2.5 rounded-xl font-bold w-full sm:w-auto">ยืนยันโต๊ะที่เลือก</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 3: PAYMENT & SLIP -->
-    <section id="page-payment" class="page hidden max-w-4xl mx-auto space-y-5">
-      <h2 class="text-2xl font-bold">ชำระเงิน & แนบสลิป</h2>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 glass rounded-3xl p-5 space-y-4">
-          <div id="paySummary" class="bg-zinc-950 rounded-2xl p-4 text-sm space-y-1.5 border border-white/10"></div>
-          <div class="bg-white rounded-2xl p-3 text-center">
-            <img src="https://i.postimg.cc/T2g66Sgv/FEF2DC73-0B7B-4D96-BE0E-3E993F010E5F.jpg" alt="QR ชำระเงิน" class="max-h-72 mx-auto object-contain" />
-          </div>
-        </div>
-        <div class="lg:col-span-6 glass rounded-3xl p-5 space-y-4">
-          <label class="block cursor-pointer bg-zinc-950 border border-dashed border-amber-400/50 hover:border-amber-400 rounded-2xl p-5 text-center space-y-1.5">
-            <div class="text-sm font-bold text-amber-300">แตะเพื่อเลือกรูปสลิปการโอนเงิน</div>
-            <div class="text-[11px] text-zinc-400">รองรับ JPG, PNG, WEBP และรูปจาก iPhone (ย่อขนาดอัตโนมัติ)</div>
-            <input id="slipFile" type="file" accept="image/*" class="sr-only" />
-          </label>
-          <div id="slipFileInfo" class="hidden text-xs text-amber-300 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2"></div>
-          <img id="slipPreview" src="" alt="" class="hidden max-h-56 mx-auto rounded-xl border border-white/10" />
-          <button type="button" id="submitSlipBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold">ส่งหลักฐานการจอง</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SUCCESS / E-TICKET -->
-    <section id="page-success" class="page hidden max-w-2xl mx-auto">
-      <div class="glass rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-400/35">
-        <div class="text-center space-y-3">
-          <h2 class="text-2xl sm:text-3xl font-bold text-emerald-400">ส่งหลักฐานการจองเรียบร้อยแล้ว</h2>
-          <p class="text-xs text-amber-200">กรุณาแคปหน้าจอทิกเก็ตนี้ไว้ เพื่อใช้ยืนยันสิทธิ์รับริสต์แบนด์และโต๊ะ</p>
-          <div id="doneBookingId" class="text-3xl sm:text-4xl font-mono font-bold text-amber-400 bg-zinc-950 py-4 rounded-2xl border border-orange-500/40"></div>
-          <div id="doneQrText" class="text-xs text-zinc-300 font-mono"></div>
-          <div id="doneTicketMeta" class="text-xs text-zinc-300 bg-zinc-950/80 rounded-2xl p-3.5 border border-white/10 space-y-1"></div>
-          <div class="flex flex-wrap justify-center gap-2 pt-1">
-            <button type="button" id="openWristbandModalBtn" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold">ดูเงื่อนไขริสต์แบนด์</button>
-            <button type="button" id="copyBookingIdBtn" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">COPY BOOKING ID</button>
-            <button type="button" onclick="window.print()" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs font-semibold">พิมพ์ทิกเก็ต</button>
-            <button type="button" data-nav="home" class="bg-zinc-900 border border-white/15 px-5 py-2 rounded-xl font-semibold text-xs">กลับหน้าแรก</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ADMIN LOGIN -->
-    <section id="page-admin-login" class="page hidden max-w-md mx-auto">
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <h2 class="text-xl font-bold text-center">เข้าสู่ระบบแอดมิน (/admin)</h2>
-        <input id="adminEmail" type="email" placeholder="อีเมลแอดมินเท่านั้น บุคคลภายนอกห้ามเข้า" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-4 py-3 text-sm" />
-        <button type="button" id="adminLoginBtn" class="w-full btn-gold rounded-2xl py-3 font-bold">เข้าสู่ระบบ</button>
-      </div>
-    </section>
-
-    <!-- ADMIN DASHBOARD -->
-    <section id="page-admin" class="page hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-2xl font-bold">Admin Dashboard</h2>
-          <div id="adminRoleBadge" class="text-xs text-amber-300"></div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="adminRefreshBtn" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">↻ รีเฟรชข้อมูล</button>
-          <div id="saveStatusBanner" class="text-xs px-3 py-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
-            <span id="saveStatusText">พร้อมใช้งาน</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="adminNav" class="flex flex-wrap gap-1.5 text-xs">
-        <button data-tab="dashboard" class="admin-tab btn-gold px-3 py-2 rounded-xl font-bold">1. Dashboard</button>
-        <button data-tab="floor" class="admin-tab glass px-3 py-2 rounded-xl">2. ผังโต๊ะ (96 โต๊ะ)</button>
-        <button data-tab="bookings" class="admin-tab glass px-3 py-2 rounded-xl">3. รายการจอง</button>
-        <button data-tab="crm" class="admin-tab glass px-3 py-2 rounded-xl">4. รายชื่อลูกค้า</button>
-        <button data-tab="slips" class="admin-tab glass px-3 py-2 rounded-xl">5. ตรวจสอบสลิป</button>
-        <button data-tab="checkin" class="admin-tab glass px-3 py-2 rounded-xl">6. ระบบเช็กอิน</button>
-        <button data-tab="finance" class="admin-tab glass px-3 py-2 rounded-xl">7. รายงานยอดขาย</button>
-      </div>
-
-      <div id="tab-dashboard" class="admin-panel space-y-4"></div>
-
-      <div id="tab-floor" class="admin-panel hidden space-y-3">
-        <div class="glass rounded-2xl p-3 flex flex-wrap items-center gap-2 text-xs">
-          <input id="adminTableNum" type="number" min="1" max="96" placeholder="เบอร์โต๊ะ 1–96" class="w-28 bg-zinc-950 border border-white/15 rounded-lg px-2.5 py-1.5" />
-          <button type="button" id="lockTableBtn" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ล็อกโต๊ะ</button>
-          <button type="button" id="unlockTableBtn" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">ปลดล็อก (ว่าง)</button>
-          <button type="button" id="releaseAllTablesBtn" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-lg font-bold">ปล่อยทุกโต๊ะให้ว่าง</button>
-        </div>
-        <div id="adminTablesSummary" class="text-xs text-zinc-300"></div>
-        <div class="venue-scroll" data-venue-scroll>
-          <div class="venue-scale-wrap">
-            <div class="venue-scale-inner">
-              <div id="adminVenueBoard" class="venue-board">
-                <div class="venue-landmark bg-sky-950/85 text-amber-200 text-lg tracking-wide" style="left:160px;top:16px;width:440px;height:44px;">≈ ริมทะเลสาบสงขลา ≈</div>
-                <div class="venue-landmark bg-zinc-900/90 text-amber-100 text-sm [writing-mode:vertical-rl]" style="left:992px;top:76px;width:62px;height:185px;">จอโปรเจคเตอร์</div>
-                <div class="venue-landmark bg-zinc-950/95 text-amber-300 text-2xl leading-tight" style="left:838px;top:352px;width:210px;height:190px;">เวที<br><span class="text-base text-white">วงทัพห้า</span></div>
-                <div class="venue-landmark bg-amber-500/20 text-amber-300 text-4xl tracking-widest" style="left:755px;top:634px;width:92px;height:170px;">VIP</div>
-                <div class="venue-landmark bg-amber-100/95 text-zinc-950 text-2xl italic" style="left:865px;top:642px;width:170px;height:150px;">Bar</div>
-                <div class="venue-landmark bg-zinc-900/95 text-white text-sm" style="left:18px;top:312px;width:96px;height:230px;">🚻 ห้องน้ำ</div>
-                <div class="venue-landmark bg-zinc-950/90 text-amber-200 text-xl" style="left:220px;top:834px;width:460px;height:42px;">≈ ทางเข้า ≈</div>
-                <div id="adminVenueTablesLayer"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="tab-bookings" class="admin-panel hidden space-y-2"></div>
-      <div id="tab-crm" class="admin-panel hidden space-y-3"></div>
-      <div id="tab-slips" class="admin-panel hidden space-y-2"></div>
-      <div id="tab-checkin" class="admin-panel hidden space-y-3"></div>
-      <div id="tab-finance" class="admin-panel hidden space-y-3"></div>
-    </section>
-  </main>
-
-  <footer class="border-t border-amber-400/20 bg-black/90 mt-12">
-    <div class="max-w-7xl mx-auto px-4 py-7 grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-xs">
-      <div class="md:col-span-5 space-y-1.5">
-        <div class="text-amber-400 font-semibold">ติดต่อทีมงาน MICEMAKERS</div>
-        <div class="flex flex-wrap gap-2">
-          <a href="tel:0612098616" class="glass px-3 py-1.5 rounded-lg">061-209-8616</a>
-          <a href="tel:0627399501" class="glass px-3 py-1.5 rounded-lg">062-739-9501</a>
-          <a href="tel:0966162270" class="glass px-3 py-1.5 rounded-lg">096-616-2270</a>
-        </div>
-        <a href="https://maps.app.goo.gl/ja8qQRFB72kuUdSk6?g_st=ic" target="_blank" rel="noopener" class="underline text-amber-300 inline-block">แผนที่ร้าน LA MER สงขลา</a>
-      </div>
-      <div class="md:col-span-3 flex md:justify-center">
-        <div class="bg-white rounded-xl p-2 text-center">
-          <img src="https://i.postimg.cc/jSsKvXD9/IMG-5937.png" alt="QR LINE" class="w-24 h-24 object-contain mx-auto" />
-          <div class="text-[10px] text-zinc-800 font-semibold">QR LINE ทีมงาน</div>
-        </div>
-      </div>
-      <div class="md:col-span-4 md:text-right text-zinc-300">
-        จัดทำโดยนิสิตวิทยาลัยการจัดการเพื่อการพัฒนา สาขาการท่องเที่ยวและไมซ์ มหาวิทยาลัยทักษิณ วิทยาเขตสงขลา
-      </div>
-    </div>
-  </footer>
-
-  <!-- Modals -->
-  <div id="ticketTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-    <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/50">
-      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div class="text-xs tracking-widest text-amber-400 font-semibold">TICKET TERMS</div>
-          <h3 class="text-xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการซื้อบัตรคอนเสิร์ต</h3>
-        </div>
-        <button type="button" id="closeTicketTermsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">ปิด</button>
-      </div>
-      <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
-        <li>โต๊ะนั่งปกติ โต๊ะละ 4 คน</li>
-        <li>การจองโต๊ะล่วงหน้าบนผัง 96 โต๊ะ สงวนสิทธิ์เฉพาะแพ็กเกจ 4 ใบเท่านั้น</li>
-        <li>บัตรเดี่ยว (1 ใบ) สามารถเลือกที่นั่ง/โต๊ะได้หน้างาน</li>
-        <li>เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป และไม่คืนเงินค่าบัตรทุกกรณี</li>
-        <li>ลูกค้าต้องสั่งเครื่องดื่มเปิดโต๊ะตามที่ทางร้านกำหนด</li>
-      </ol>
-      <label class="flex items-start gap-3 bg-zinc-950 border border-amber-400/40 rounded-2xl p-4 text-sm font-semibold text-white cursor-pointer">
-        <input id="acceptTicketTermsModal" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
-        <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการซื้อบัตรคอนเสิร์ตทั้งหมด</span>
-      </label>
-      <button type="button" id="confirmTicketTermsGoNextBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold text-sm">ยอมรับเงื่อนไขและดำเนินการต่อ →</button>
-    </div>
-  </div>
-
-  <div id="vipTermsModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-    <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/50">
-      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div class="text-xs tracking-widest text-amber-400 font-semibold">TABLE TERMS</div>
-          <h3 class="text-xl sm:text-3xl font-bold text-amber-300">เงื่อนไขการจองและรับโต๊ะ</h3>
-        </div>
-        <button type="button" id="closeVipTermsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">ปิด</button>
-      </div>
-      <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-zinc-100 bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-5">
-        <li>แพ็กเกจ 4 ใบ สามารถเลือกจองได้ทุกโต๊ะ (หมายเลข 1–96) ที่ยังว่างอยู่</li>
-        <li>ลูกค้าต้องแสดงหลักฐานการจองหรือ Booking ID ต่อเจ้าหน้าที่ก่อนเข้าใช้โต๊ะ</li>
-        <li>ลูกค้าต้องมาแสดงตัวและรับสิทธิ์ใช้โต๊ะก่อนเวลา 20.00 น.</li>
-        <li>หากยังไม่มาแสดงตัวเมื่อถึงเวลา 20.00 น. โต๊ะจะหลุดทันที</li>
-      </ol>
-      <label class="flex items-start gap-3 bg-zinc-950 border border-amber-400/40 rounded-2xl p-4 text-sm font-semibold text-white cursor-pointer">
-        <input id="acceptVipTermsModal" type="checkbox" class="mt-1 w-4 h-4 accent-orange-500 shrink-0" />
-        <span>ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการจองและรับโต๊ะเรียบร้อยแล้ว</span>
-      </label>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button type="button" id="confirmVipTermsGoMapBtn" class="flex-1 btn-gold rounded-2xl py-3.5 font-bold text-sm">ยอมรับและไปเลือกโต๊ะบนผัง →</button>
-        <button type="button" id="skipVipFromModalBtn" class="bg-zinc-900 border border-white/15 rounded-2xl py-3.5 px-5 font-semibold text-sm">ข้าม (เลือกโต๊ะหน้างาน)</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="wristbandModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-    <div class="glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 border border-amber-400/45">
-      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div class="text-xs tracking-widest text-amber-400 font-semibold">WRISTBAND & TICKET TERMS</div>
-          <h3 class="text-xl sm:text-2xl font-bold text-amber-300">เงื่อนไขการรับริสต์แบนด์เข้างาน</h3>
-          <div id="modalBookingId" class="text-xs font-mono text-zinc-300 mt-1"></div>
-        </div>
-        <button type="button" id="closeWristbandBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">ปิด</button>
-      </div>
-      <div class="bg-zinc-950/90 border border-amber-400/30 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
-        <ol class="list-decimal list-inside space-y-1.5 text-zinc-100">
-          <li>ผู้จองสามารถมารับริสต์แบนด์แทนสมาชิกภายในกลุ่มได้</li>
-          <li>ตัวแทนรับริสต์แบนด์ต้องแสดง QR Code หรือหมายเลขการจอง</li>
-          <li>สามารถรับริสต์แบนด์ได้ตามจำนวนบัตรที่จองและชำระเงินเรียบร้อยแล้วเท่านั้น</li>
-          <li>ริสต์แบนด์ที่รับไปแล้วไม่สามารถเปลี่ยนหรือคืนได้</li>
-        </ol>
-      </div>
-      <button type="button" id="confirmCloseWristbandBtn" class="w-full btn-gold rounded-2xl py-3.5 font-bold text-sm">รับทราบและปิดหน้าต่างนี้</button>
-    </div>
-  </div>
-
-  <div id="slipModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="glass rounded-3xl max-w-lg w-full p-5 space-y-3 border border-amber-400/40">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="font-bold text-amber-400">สลิปหลักฐานการชำระเงิน</h3>
-        <div class="flex gap-2">
-          <a id="dlSlipLink" href="#" download="slip.jpg" class="bg-emerald-500 text-zinc-950 px-3 py-1 rounded-lg text-xs font-bold">ดาวน์โหลดสลิป</a>
-          <button type="button" id="closeSlipBtn" class="bg-zinc-800 px-3 py-1 rounded-lg text-xs">ปิด</button>
-        </div>
-      </div>
-      <img id="slipImg" src="" alt="" class="max-h-96 mx-auto rounded-xl object-contain" />
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const SUPABASE_URL = "https://zyaobwzzasgggtlpxaaj.supabase.co";
-      const SUPABASE_ANON_KEY = "sb_publishable_ygd0ugy5QjTuGuofmbIWOg_KRxH07OO";
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      const BASE_W = 1080;
-      const BASE_H = 890;
-
-      const DEFAULT_ROLES = {
-        "6811010082@tsu.ac.th": "Owner",
-        "6811010046@tsu.ac.th": "Admin",
-        "poopaesutida93@gmail.com": "Admin",
-        "muhsinah.1112@gmail.com": "Admin"
-      };
-      const PACKAGES = [
-        { id: "SINGLE", name: "บัตรเดี่ยว", seats: 1, price: 159, canReserveTable: false },
-        { id: "BUNDLE4", name: "แพ็กเกจ 4 ใบ", seats: 4, price: 599, canReserveTable: true }
-      ];
-
-      const LAYOUT_COORDS = {
-        46: [738, 92], 47: [806, 92],
-        53: [188, 162], 52: [252, 162], 51: [316, 162], 50: [380, 162], 49: [444, 162], 48: [508, 162], 45: [738, 138], 44: [806, 138],
-        54: [188, 208], 55: [252, 208], 56: [316, 208], 57: [380, 208], 58: [444, 208], 59: [508, 208], 42: [738, 184], 43: [806, 184],
-        41: [738, 230], 40: [806, 230],
-        38: [738, 276], 39: [806, 276],
-        64: [162, 332], 63: [226, 332], 62: [290, 332], 61: [354, 332], 60: [418, 332], 37: [504, 332], 32: [568, 332], 27: [644, 332], 26: [708, 332], 25: [772, 332],
-        65: [162, 378], 66: [226, 378], 67: [290, 378], 68: [354, 378], 69: [418, 378], 36: [504, 378], 31: [568, 378], 23: [644, 378], 24: [708, 378],
-        74: [162, 424], 73: [226, 424], 72: [290, 424], 71: [354, 424], 70: [418, 424], 35: [504, 424], 30: [568, 424], 22: [644, 424], 21: [708, 424],
-        75: [162, 470], 76: [226, 470], 77: [290, 470], 78: [354, 470], 79: [418, 470], 34: [504, 470], 29: [568, 470], 19: [644, 470], 20: [708, 470],
-        84: [162, 516], 83: [226, 516], 82: [290, 516], 81: [354, 516], 80: [418, 516], 33: [504, 516], 28: [568, 516], 18: [644, 516], 17: [708, 516], 16: [772, 516],
-        85: [316, 580], 86: [380, 580],  5: [504, 580], 6: [568, 580], 15: [644, 580],
-        88: [316, 622], 87: [380, 622],  4: [504, 622], 7: [568, 622], 14: [644, 622],
-        89: [316, 664], 90: [380, 664],  3: [504, 664], 8: [568, 664], 13: [644, 664],
-        93: [252, 706], 92: [316, 706], 91: [380, 706], 2: [504, 706], 9: [568, 706], 12: [644, 706],
-        94: [252, 748], 95: [316, 748], 96: [380, 748], 1: [504, 748], 10: [568, 748], 11: [644, 748]
-      };
-
-      let tablesCache = Array.from({ length: 96 }, (_, i) => ({ no: i + 1, status: "AVAILABLE" }));
-      let bookingsCache = [];
-      let currentAdmin = null, currentRole = null, activeTab = "dashboard";
-      let selectedPkgId = "SINGLE", packQty = 1, pickedTable = null;
-      let draftBooking = null, ticketTermsAccepted = false, zoomMode = "fit";
-
-      function setStatus(text, isErr = false) {
-        const el = document.getElementById("saveStatusText");
-        if (!el) return;
-        el.textContent = text;
-        el.parentElement.className = isErr
-          ? "text-xs px-3 py-1.5 rounded-xl border border-rose-400/50 bg-rose-500/15 text-rose-200"
-          : "text-xs px-3 py-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-300";
-      }
-
-      function fitVenueBoards() {
-        document.querySelectorAll("[data-venue-scroll]").forEach((scroller) => {
-          const wrap = scroller.querySelector(".venue-scale-wrap");
-          const inner = scroller.querySelector(".venue-scale-inner");
-          if (!wrap || !inner) return;
-          const availW = Math.max(240, scroller.clientWidth);
-          const scale = zoomMode === "fit" ? Math.min(1, availW / BASE_W) : (Number(zoomMode) || 1);
-          inner.style.transform = `scale(${scale})`;
-          wrap.style.width = `${Math.max(availW, Math.round(BASE_W * scale))}px`;
-          wrap.style.height = `${Math.round(BASE_H * scale)}px`;
-        });
-      }
-
-      async function fetchTables() {
-        const { data, error } = await sb.from("tables_96").select("*").order("no", { ascending: true });
-        if (error) { setStatus("โหลดโต๊ะไม่สำเร็จ: " + error.message, true); return; }
-        if (Array.isArray(data) && data.length) {
-          tablesCache = data;
-          const badge = document.getElementById("customerFloorSyncBadge");
-          if (badge) badge.textContent = `● ซิงก์สดแล้ว (${new Date().toLocaleTimeString("th-TH", { hour12: false })}) • จองได้ทุกโต๊ะ 1–96 เฉพาะแพ็กเกจ 4 ใบ`;
-        }
-      }
-
-      async function fetchBookings() {
-        const { data, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false });
-        if (error) { setStatus("โหลดรายชื่อไม่สำเร็จ: " + error.message, true); return; }
-        bookingsCache = Array.isArray(data) ? data : [];
-      }
-
-      async function refreshAllData() {
-        await Promise.all([fetchTables(), fetchBookings()]);
-        setStatus("ซิงก์ข้อมูลล่าสุดแล้ว");
-        renderVenueLayer("venueTablesLayer", false);
-        if (currentAdmin) renderAdminTab();
-      }
-
-      function showNotice(msg, isError) {
-        const el = document.getElementById("tableNoticeBanner");
-        if (!el) return;
-        el.textContent = msg;
-        el.className = isError
-          ? "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-rose-400/60 bg-rose-950/85 text-rose-100"
-          : "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border border-sky-400/60 bg-sky-950/85 text-sky-100";
-        el.classList.remove("hidden");
-      }
-
-      function renderVenueLayer(layerId, isAdminMode) {
-        const layer = document.getElementById(layerId);
-        if (!layer) return;
-        const pkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[0];
-        const canBookOnline = isAdminMode || pkg.canReserveTable;
-        layer.innerHTML = "";
-
-        tablesCache.forEach((t) => {
-          const coord = LAYOUT_COORDS[t.no] || [50, 50];
-          const isBooked = t.status === "BOOKED";
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "table-node text-xs transition";
-          btn.style.left = coord[0] + "px";
-          btn.style.top = coord[1] + "px";
-
-          let bg = isBooked ? "#dc2626" : "#ea580c";
-          let sub = isBooked ? "ล็อก" : "ว่าง";
-          if (!isAdminMode && pickedTable === t.no) btn.style.boxShadow = "0 0 0 3px #fde047";
-
-          btn.style.backgroundColor = bg;
-          btn.style.color = "#ffffff";
-          btn.setAttribute("aria-disabled", String(!isAdminMode && (isBooked || !canBookOnline)));
-          btn.innerHTML = `<span>${t.no}</span><span style="font-size:8.5px;opacity:.95">${sub}</span>`;
-
-          btn.onclick = async () => {
-            if (isAdminMode) {
-              const input = document.getElementById("adminTableNum");
-              if (input) input.value = String(t.no);
-              const nextStatus = isBooked ? "AVAILABLE" : "BOOKED";
-              const { error } = await sb.from("tables_96").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("no", t.no);
-              if (error) return setStatus("แก้โต๊ะไม่สำเร็จ: " + error.message, true);
-              await refreshAllData();
-              return;
-            }
-            if (!canBookOnline) {
-              showNotice("บัตรเดี่ยว (1 ใบ) ไม่สามารถจองโต๊ะล่วงหน้าได้ — กรุณาเลือกแพ็กเกจ 4 ใบเพื่อจองโต๊ะ หรือเลือกโต๊ะหน้างาน", false);
-              return;
-            }
-            if (isBooked) {
-              showNotice(`โต๊ะหมายเลข ${t.no} ไม่ว่าง / ถูกล็อกแล้ว`, true);
-              return;
-            }
-            pickedTable = t.no;
-            document.getElementById("pickedTableText").textContent = `โต๊ะ #${t.no}`;
-            document.getElementById("tableNoticeBanner")?.classList.add("hidden");
-            renderVenueLayer(layerId, false);
-          };
-          layer.appendChild(btn);
-        });
-        fitVenueBoards();
-      }
-
-      function renderAdminTab() {
-        if (!currentAdmin) return;
-        const bList = bookingsCache;
-        const active = bList.filter((b) => !["CANCELLED", "REJECTED", "RELEASED"].includes(b.status));
-        const gross = active.reduce((s, b) => s + Number(b.total_amount || 0), 0);
-        const uniq = new Set(active.map((b) => b.phone || b.id)).size;
-        const checkedIn = bList.filter((b) => b.checked_in).length;
-
-        document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
-        document.getElementById("tab-" + activeTab)?.classList.remove("hidden");
-        document.querySelectorAll(".admin-tab").forEach((b) => {
-          b.className = "admin-tab " + (b.dataset.tab === activeTab ? "btn-gold px-3 py-2 rounded-xl font-bold" : "glass px-3 py-2 rounded-xl");
-        });
-
-        const sumEl = document.getElementById("adminTablesSummary");
-        if (sumEl) {
-          const locked = tablesCache.filter((t) => t.status === "BOOKED").length;
-          sumEl.textContent = `ทั้งหมด 96 โต๊ะ • ล็อก/ไม่ว่าง ${locked}/96 โต๊ะ • ว่าง ${96 - locked}/96 โต๊ะ`;
-        }
-
-        if (activeTab === "dashboard") {
-          document.getElementById("tab-dashboard").innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">รายการจอง</div><div class="text-2xl font-bold text-amber-400">${bList.length}</div></div>
-            <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">ลูกค้าไม่ซ้ำ</div><div class="text-2xl font-bold">${uniq}</div></div>
-            <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">ยอดขายรวม</div><div class="text-2xl font-bold text-orange-400">${gross.toLocaleString()}</div></div>
-            <div class="glass p-4 rounded-2xl"><div class="text-zinc-400">เช็กอินแล้ว</div><div class="text-2xl font-bold text-emerald-400">${checkedIn}</div></div>
-          </div>`;
-        }
-        if (activeTab === "floor") renderVenueLayer("adminVenueTablesLayer", true);
-        if (activeTab === "bookings" || activeTab === "slips") {
-          const target = document.getElementById("tab-" + activeTab);
-          target.innerHTML = bList.length ? bList.map((b, idx) => `
-            <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} (${b.phone}) • ${b.package_name} × ${b.qty} • โต๊ะ: <strong>${b.table_no ? "#" + b.table_no : "หน้างาน"}</strong> • <strong>${b.status}</strong></div>
-              <div class="flex flex-wrap gap-2">
-                ${b.slip_url ? `<button data-view-slip="${idx}" class="bg-sky-600 px-3 py-1.5 rounded-lg font-bold">ดูสลิป</button>` : ""}
-                <button data-approve="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1.5 rounded-lg font-bold">อนุมัติ</button>
-                <button data-reject="${idx}" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">ไม่อนุมัติ</button>
-                <button data-release="${idx}" class="bg-zinc-700 px-3 py-1.5 rounded-lg font-bold">ปล่อยโต๊ะ</button>
-                <button data-delete="${idx}" class="bg-rose-600 text-white px-3 py-1.5 rounded-lg font-bold">ลบถาวร</button>
-              </div>
-            </div>`).join("") : '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ยังไม่มีรายการจอง</div>';
-
-          target.querySelectorAll("[data-view-slip]").forEach((btn) => btn.onclick = () => {
-            const b = bList[Number(btn.dataset.viewSlip)];
-            if (!b?.slip_url) return;
-            document.getElementById("slipImg").src = b.slip_url;
-            document.getElementById("dlSlipLink").href = b.slip_url;
-            document.getElementById("slipModal").classList.remove("hidden");
-          });
-          target.querySelectorAll("[data-approve]").forEach((btn) => btn.onclick = async () => {
-            const b = bList[Number(btn.dataset.approve)];
-            await sb.from("bookings").update({ status: "CONFIRMED" }).eq("id", b.id);
-            if (b.table_no) await sb.from("tables_96").update({ status: "BOOKED" }).eq("no", b.table_no);
-            await refreshAllData();
-          });
-          target.querySelectorAll("[data-reject]").forEach((btn) => btn.onclick = async () => {
-            const b = bList[Number(btn.dataset.reject)];
-            await sb.from("bookings").update({ status: "REJECTED" }).eq("id", b.id);
-            if (b.table_no) await sb.from("tables_96").update({ status: "AVAILABLE" }).eq("no", b.table_no);
-            await refreshAllData();
-          });
-          target.querySelectorAll("[data-release]").forEach((btn) => btn.onclick = async () => {
-            const b = bList[Number(btn.dataset.release)];
-            if (b.table_no) await sb.from("tables_96").update({ status: "AVAILABLE" }).eq("no", b.table_no);
-            await sb.from("bookings").update({ table_no: null, status: "RELEASED" }).eq("id", b.id);
-            await refreshAllData();
-          });
-          target.querySelectorAll("[data-delete]").forEach((btn) => btn.onclick = async () => {
-            const b = bList[Number(btn.dataset.delete)];
-            if (!confirm(`ยืนยันลบรายการ ${b.id} (${b.name}) ถาวร?`)) return;
-            await sb.from("bookings").delete().eq("id", b.id);
-            if (b.table_no) await sb.from("tables_96").update({ status: "AVAILABLE" }).eq("no", b.table_no);
-            await refreshAllData();
-          });
-        }
-        if (activeTab === "crm") {
-          document.getElementById("tab-crm").innerHTML = bList.map((b) => `<div class="glass p-3 rounded-xl text-xs flex justify-between"><div><strong>${b.name}</strong> • ${b.phone} • <span class="font-mono text-amber-300">${b.id}</span> • โต๊ะ ${b.table_no ? "#" + b.table_no : "หน้างาน"}</div><div>${b.status}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีข้อมูล</div>';
-        }
-        if (activeTab === "checkin") {
-          document.getElementById("tab-checkin").innerHTML = bList.map((b, idx) => `<div class="glass p-3 rounded-xl text-xs flex justify-between items-center"><div><strong class="font-mono text-amber-400">${b.id}</strong> • ${b.name} • โต๊ะ ${b.table_no ? "#" + b.table_no : "หน้างาน"}</div><div>${b.checked_in ? `<span class="text-emerald-400 font-bold">เช็กอินแล้ว</span>` : `<button data-ci="${idx}" class="bg-emerald-500 text-zinc-950 px-3 py-1 rounded-lg font-bold">ยืนยันเข้างาน</button>`}</div></div>`).join("") || '<div class="glass p-4 rounded-2xl text-xs text-zinc-400">ไม่มีรายการ</div>';
-          document.querySelectorAll("[data-ci]").forEach((btn) => btn.onclick = async () => {
-            const b = bList[Number(btn.dataset.ci)];
-            await sb.from("bookings").update({ checked_in: true }).eq("id", b.id);
-            await refreshAllData();
-          });
-        }
-        if (activeTab === "finance") {
-          document.getElementById("tab-finance").innerHTML = `<div class="glass p-5 rounded-2xl space-y-3 text-sm"><div>ยอดขายรวม: <strong class="text-orange-400">${gross.toLocaleString()} บาท</strong></div><button id="expCsv" class="btn-gold px-4 py-2 rounded-xl font-bold text-xs">ดาวน์โหลด CSV</button></div>`;
-          document.getElementById("expCsv").onclick = () => {
-            const rows = [["BookingID", "Name", "Phone", "Package", "Qty", "TableNo", "Amount", "Status"], ...bList.map((b) => [b.id, b.name, b.phone, b.package_name, b.qty, b.table_no || "หน้างาน", b.total_amount, b.status])];
-            const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "micemakers-bookings.csv"; a.click();
-          };
-        }
-      }
-
-      function showPage(name) {
-        document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
-        document.getElementById("page-" + name)?.classList.remove("hidden");
-        if (["vip-map", "admin", "check"].includes(name)) refreshAllData();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        requestAnimationFrame(fitVenueBoards);
-      }
-
-      function compressSlipImage(file, maxW = 900, quality = 0.72) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          const url = URL.createObjectURL(file);
-          img.onload = () => {
-            const scale = Math.min(1, maxW / (img.width || maxW));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
-            canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            const out = canvas.toDataURL("image/jpeg", quality);
-            URL.revokeObjectURL(url);
-            resolve(out);
-          };
-          img.onerror = () => { URL.revokeObjectURL(url); const r = new FileReader(); r.onload = (ev) => resolve(ev.target.result); r.readAsDataURL(file); };
-          img.src = url;
-        });
-      }
-
-      function updateTicketAcceptUI() {
-        const el = document.getElementById("ticketAcceptStatus");
-        if (!el) return;
-        el.textContent = ticketTermsAccepted ? "✓ ยอมรับเงื่อนไขการซื้อบัตรเรียบร้อยแล้ว" : "ยังไม่ได้กดยอมรับเงื่อนไขการซื้อบัตร";
-        el.className = ticketTermsAccepted ? "text-emerald-400 text-xs font-semibold" : "text-zinc-400 text-xs";
-      }
-
-      function renderPackages() {
-        const grid = document.getElementById("packageGrid");
-        grid.innerHTML = PACKAGES.map((p) => `<button type="button" data-pkg="${p.id}" class="p-4 rounded-2xl text-left border ${p.id === selectedPkgId ? "btn-gold border-amber-300" : "bg-zinc-950 border-white/15"}"><div class="font-bold">${p.name} (${p.seats} ที่นั่ง/แพ็ก)</div><div class="text-xs opacity-85">${p.price.toLocaleString()} บาท</div></button>`).join("");
-        grid.querySelectorAll("[data-pkg]").forEach((b) => b.onclick = () => { selectedPkgId = b.dataset.pkg; pickedTable = null; renderPackages(); });
-        const pkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[0];
-        document.getElementById("packQtyVal").textContent = packQty;
-        document.getElementById("packSeatsSummary").textContent = `${pkg.name} × ${packQty} (${pkg.seats * packQty} ที่นั่ง)`;
-        document.getElementById("priceText").textContent = `${pkg.name} × ${packQty}`;
-        document.getElementById("priceTotal").textContent = `${(pkg.price * packQty).toLocaleString()} บาท`;
-        const notice = document.getElementById("packageRuleNotice");
-        const nextBtn = document.getElementById("toNextStepBtn");
-        if (pkg.canReserveTable) {
-          notice.textContent = "✓ แพ็กเกจ 4 ใบ: สามารถเลือกจองโต๊ะหมายเลข 1–96 บนผังได้ในขั้นตอนถัดไป";
-          nextBtn.textContent = "ดำเนินการต่อไปเลือกโต๊ะบนผัง (1–96) →";
-        } else {
-          notice.textContent = "ℹ บัตรเดี่ยว (1 ใบ): ไม่เปิดจองโต๊ะล่วงหน้า — สามารถเลือกที่นั่ง/โต๊ะได้หน้างาน";
-          nextBtn.textContent = "ดำเนินการต่อไปหน้าชำระเงิน & แนบสลิป →";
-        }
-        updateTicketAcceptUI();
-      }
-
-      function goPay() {
-        document.getElementById("vipTermsModal").classList.add("hidden");
-        draftBooking.total_amount = (draftBooking.ticket_amount || 0) + (draftBooking.vip_amount || 0);
-        document.getElementById("paySummary").innerHTML = `<div>Booking: <strong>${draftBooking.id}</strong></div><div>ชื่อ: <strong>${draftBooking.name}</strong> (${draftBooking.phone})</div><div>แพ็กเกจ: <strong>${draftBooking.package_name} × ${draftBooking.qty}</strong></div><div>โต๊ะ: <strong>${draftBooking.table_no ? "#" + draftBooking.table_no : "เลือกโต๊ะหน้างาน"}</strong></div><div>ยอดรวม: <strong class="text-orange-400">${draftBooking.total_amount.toLocaleString()} บาท</strong></div>`;
-        showPage("payment");
-      }
-
-      function proceedAfterTerms() {
-        const pkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[0];
-        if (pkg.canReserveTable) {
-          document.getElementById("acceptVipTermsModal").checked = Boolean(document.getElementById("acceptVip").checked);
-          document.getElementById("vipTermsModal").classList.remove("hidden");
-        } else {
-          draftBooking.table_no = null;
-          draftBooking.vip_amount = 0;
-          goPay();
-        }
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        renderPackages();
-        refreshAllData();
-        window.addEventListener("resize", fitVenueBoards);
-
-        // Realtime sync จาก Supabase
-        sb.channel("public_sync")
-          .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => refreshAllData())
-          .on("postgres_changes", { event: "*", schema: "public", table: "tables_96" }, () => refreshAllData())
-          .subscribe();
-
-        document.querySelectorAll(".zoom-btn").forEach((btn) => {
-          btn.onclick = () => {
-            zoomMode = btn.dataset.zoom;
-            document.querySelectorAll(".zoom-btn").forEach((b) => {
-              b.className = "zoom-btn px-2.5 py-1 rounded-lg " + (b.dataset.zoom === zoomMode ? "bg-amber-400 text-zinc-950 font-bold" : "bg-zinc-800 text-zinc-200");
-            });
-            fitVenueBoards();
-          };
-        });
-
-        document.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => showPage(b.dataset.nav));
-        const openBuy = () => { packQty = 1; pickedTable = null; ticketTermsAccepted = false; renderPackages(); showPage("ticket"); };
-        document.getElementById("navBuyBtn").onclick = openBuy;
-        document.getElementById("heroBuyBtn").onclick = openBuy;
-        document.getElementById("packQtyMinus").onclick = () => { packQty = Math.max(1, packQty - 1); renderPackages(); };
-        document.getElementById("packQtyPlus").onclick = () => { packQty += 1; renderPackages(); };
-        document.getElementById("refreshVipCloudBtn").onclick = refreshAllData;
-        document.getElementById("adminRefreshBtn").onclick = refreshAllData;
-
-        document.getElementById("openTicketTermsBtn").onclick = () => { document.getElementById("acceptTicketTermsModal").checked = ticketTermsAccepted; document.getElementById("ticketTermsModal").classList.remove("hidden"); };
-        document.getElementById("closeTicketTermsBtn").onclick = () => document.getElementById("ticketTermsModal").classList.add("hidden");
-        document.getElementById("closeVipTermsBtn").onclick = () => document.getElementById("vipTermsModal").classList.add("hidden");
-        document.getElementById("reopenVipTermsBtn").onclick = () => document.getElementById("vipTermsModal").classList.remove("hidden");
-        document.getElementById("closeWristbandBtn").onclick = () => document.getElementById("wristbandModal").classList.add("hidden");
-        document.getElementById("confirmCloseWristbandBtn").onclick = () => document.getElementById("wristbandModal").classList.add("hidden");
-        document.getElementById("openWristbandModalBtn").onclick = () => document.getElementById("wristbandModal").classList.remove("hidden");
-        document.getElementById("closeSlipBtn").onclick = () => document.getElementById("slipModal").classList.add("hidden");
-
-        const prepareDraft = () => {
-          const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
-          if (!name || !phone) { alert("กรอกชื่อและเบอร์โทร"); return false; }
-          const pkg = PACKAGES.find((p) => p.id === selectedPkgId) || PACKAGES[0];
-          draftBooking = {
-            id: "MM-" + Date.now().toString().slice(-6),
-            name, phone,
-            note: document.getElementById("custNote").value.trim(),
-            package_id: pkg.id, package_name: pkg.name,
-            qty: packQty, seats: pkg.seats * packQty,
-            table_no: null, ticket_amount: pkg.price * packQty, vip_amount: 0,
-            total_amount: pkg.price * packQty, slip_url: "", status: "PENDING_REVIEW"
-          };
-          return true;
-        };
-
-        document.getElementById("toNextStepBtn").onclick = () => {
-          if (!prepareDraft()) return;
-          if (!ticketTermsAccepted) { document.getElementById("ticketTermsModal").classList.remove("hidden"); return; }
-          proceedAfterTerms();
-        };
-        document.getElementById("confirmTicketTermsGoNextBtn").onclick = () => {
-          if (!document.getElementById("acceptTicketTermsModal").checked) return alert("กรุณายอมรับเงื่อนไขการซื้อบัตรก่อน");
-          ticketTermsAccepted = true; updateTicketAcceptUI();
-          document.getElementById("ticketTermsModal").classList.add("hidden");
-          if (prepareDraft()) proceedAfterTerms();
-        };
-        document.getElementById("confirmVipTermsGoMapBtn").onclick = () => {
-          if (!document.getElementById("acceptVipTermsModal").checked) return alert("กรุณายอมรับเงื่อนไขการจองโต๊ะก่อน");
-          document.getElementById("acceptVip").checked = true;
-          document.getElementById("vipTermsModal").classList.add("hidden");
-          showPage("vip-map");
-        };
-        document.getElementById("skipVipFromModalBtn").onclick = () => { draftBooking.table_no = null; goPay(); };
-        document.getElementById("skipVipFromMapBtn").onclick = () => { if (!draftBooking) return showPage("ticket"); draftBooking.table_no = null; goPay(); };
-
-        document.getElementById("confirmVipBtn").onclick = async () => {
-          if (!pickedTable) return alert("เลือกโต๊ะก่อน");
-          if (!document.getElementById("acceptVip").checked) return alert("ติ๊กยอมรับเงื่อนไข 20.00 น. โต๊ะหลุดก่อน");
-          await fetchTables();
-          const t = tablesCache.find((x) => x.no === pickedTable);
-          if (!t || t.status === "BOOKED") return alert("โต๊ะนี้เพิ่งถูกจองไปแล้ว กรุณาเลือกโต๊ะอื่น");
-          draftBooking.table_no = t.no;
-          goPay();
-        };
-
-        document.getElementById("slipFile").onchange = async (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          const compressed = await compressSlipImage(f);
-          draftBooking.slip_url = compressed;
-          const info = document.getElementById("slipFileInfo"); info.textContent = `เลือกไฟล์แล้ว: ${f.name}`; info.classList.remove("hidden");
-          const img = document.getElementById("slipPreview"); img.src = compressed; img.classList.remove("hidden");
-        };
-
-        document.getElementById("submitSlipBtn").onclick = async () => {
-          if (!draftBooking?.slip_url) return alert("กรุณาแนบสลิปการโอนเงิน");
-          const btn = document.getElementById("submitSlipBtn");
-          btn.disabled = true; btn.textContent = "กำลังส่งข้อมูล...";
-
-          const { error: bErr } = await sb.from("bookings").insert([draftBooking]);
-          if (bErr) {
-            btn.disabled = false; btn.textContent = "ส่งหลักฐานการจอง";
-            return alert("บันทึกไม่สำเร็จ: " + bErr.message);
-          }
-          if (draftBooking.table_no) {
-            await sb.from("tables_96").update({ status: "BOOKED", updated_at: new Date().toISOString() }).eq("no", draftBooking.table_no);
-          }
-          await refreshAllData();
-          btn.disabled = false; btn.textContent = "ส่งหลักฐานการจอง";
-
-          document.getElementById("doneBookingId").textContent = draftBooking.id;
-          document.getElementById("doneQrText").textContent = `QR-PASS: ${draftBooking.id}|${draftBooking.phone}|${draftBooking.seats}SEATS`;
-          document.getElementById("doneTicketMeta").innerHTML = `<div>ผู้จอง: <strong>${draftBooking.name}</strong> • โต๊ะ: <strong>${draftBooking.table_no ? "#" + draftBooking.table_no : "เลือกโต๊ะหน้างาน"}</strong> • ยอดรวม: <strong class="text-orange-400">${draftBooking.total_amount.toLocaleString()} บาท</strong></div>`;
-          document.getElementById("modalBookingId").textContent = `หมายเลขการจอง: ${draftBooking.id}`;
-          showPage("success");
-          document.getElementById("wristbandModal").classList.remove("hidden");
-        };
-
-        document.getElementById("copyBookingIdBtn").onclick = () => { navigator.clipboard.writeText(document.getElementById("doneBookingId").textContent); alert("คัดลอก Booking ID แล้ว"); };
-        document.getElementById("adminLoginBtn").onclick = () => {
-          const email = document.getElementById("adminEmail").value.trim().toLowerCase();
-          const role = DEFAULT_ROLES[email]; if (!role) return alert("อีเมลนี้ไม่มีสิทธิ์");
-          currentAdmin = email; currentRole = role;
-          document.getElementById("adminRoleBadge").textContent = `${email} • สิทธิ์: ${role}`;
-          activeTab = "dashboard"; showPage("admin");
+          activeTab = "dashboard";
+          startRealtimeSync();
+          showPage("admin");
         };
         document.querySelectorAll(".admin-tab").forEach((b) => b.onclick = () => { activeTab = b.dataset.tab; renderAdminTab(); });
 
