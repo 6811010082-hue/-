@@ -464,7 +464,7 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = "https://zyaobwzzasgggtlpxaaj.supabase.co";
+      const SUPABASE_URL = "https://zyaobkrzasgggtlpxaaj.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_ygd0ugy5QjTuGuofmbIWOg_KRxH07OO";
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -688,7 +688,7 @@
           return true;
         } catch (err) {
           setStatus(`บันทึกโต๊ะ #${num} ในเครื่องแล้ว (DB ล้มเหลว: ${err?.message || "Load failed"})`, true);
-          return true; // ไม่บล็อกการทำงานของแอดมิน
+          return true;
         }
       }
 
